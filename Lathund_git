@@ -1,0 +1,38 @@
+Git:
+
+Tanken är att vi alla har varsin gren där man kan jobba fritt, när man har skrivit kod som man vill dela till hela gruppen publicerar man det på maingrenen så att alla kan ta del av infon.
+
+Lathund:
+Första gången:
+git clone <repo-URL>
+cd "projektnamn" - gå till 
+git checkout -b hugan383 - skapa en egen branch att arbete i 
+git push -u origin hugan383
+
+git status - 
+
+Flytta till mappen där projektet ligger, det är alltid bra att skriva "git status" för att kontrollera så man är på rätt plats.
+
+Git branch - Visar i vilken gren man står i med *
+Git checkout "plats" - flyttar sig till grenen, t.ex main/hugan383
+
+Git add "filename" - Lägger till de valda filerna man har modiferat i
+
+git push -u origin "liu-id" - pushar upp dina commits till din branch på servern
+
+
+Ett exempel på startrutin:
+
+git checkout main - ställ dig i main
+git pull - hämtar allt nytt från servern
+git checkout "liu-id" - flyttar sig till sin branch 
+git merge main - slå ihop dina dina filer med ändringarna från main
+
+Sedan under processens gång
+git status - de filer som är markerade med rött är modiferade
+git add "filename" /"." - "."
+git commit -m "Beskrivning här" -
+git push -u origin "liu-id" -
+git checkout main
+git merge "din branch" 
+git push
