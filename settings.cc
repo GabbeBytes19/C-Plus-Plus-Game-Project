@@ -17,3 +17,7 @@ void Settings::set_volume()
 {
     return;
 }
+
+ 
+
+//g++ State.cc -lsfml-graphics -lsfml-window -lsfml-system
