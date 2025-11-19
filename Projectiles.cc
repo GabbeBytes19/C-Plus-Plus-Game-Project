@@ -111,16 +111,13 @@ int main()
     float speed{0.01};
     bool oscillate{false};
     bool width{false};
-    bool blank_space{false};
-    bool blank_space_second_time{false};
     float x_arrow{0.1};
-    float y_arrow{0.1};
-    
+    int state{0};
     
     while ( window.isOpen() )
     {
 
-	if ( blank_space == false )
+	if ( state == 0 )
 	{
 	    if ( angle < 280 )
 	    {
@@ -145,7 +142,7 @@ int main()
 
 
 	}
-	if ( blank_space == true and blank_space_second_time == false )
+	if ( state == 1 )
 
 	{
 	    if ( x_arrow < 0.05 )
@@ -161,12 +158,12 @@ int main()
 	    if ( width == true )
 	    {
 
-		x_arrow += 0.005;
+		x_arrow += 0.0001;
 	    }
 
 	    if ( width == false)
 	    {
-		x_arrow -= 0.005;
+		x_arrow -= 0.0001;
 	    }
 	}
 
@@ -186,29 +183,23 @@ int main()
 	    if ( event.type == sf::Event::KeyPressed )
 	    {
 
-		if ( sf::Keyboard::Space)
+		if ( event.key.code == sf::Keyboard::Space)
 		{
-		   blank_space = true;
+		   state = 1;
 		}
 
 		
-		if ( sf::Keyboard::Space and blank_space == true)
+		if (event.key.code ==  sf::Keyboard::Enter)
 		{  
-		   blank_space_second_time = true;
+		    state = 2;
 		}
-
-
-
-		
-
-
-	      
-        }
+	    }
+	}
  
 	window.clear(sf::Color::White);
 	window.draw(sight);
 	window.display();
 	
     }
- 
+}
   
