@@ -3,34 +3,41 @@
 using namespace std;
 
 Player::Player()
-    :Gameobject{}, velocity{}, projectiles{}, health{}
+    :velocity{},activeProjectile{}, projectiles{}, health{}
 {}
 
-void swap_projectile()
+void Player::swap_projectile()
 {
+    return;
 }
 
-void shoot() const
+void Player::shoot() const
 {
+    return;
 }
 
-void move(sf::Vector2f direction)
+void Player::move(sf::Vector2f /*direction*/)
 {
+    return;
 }
 
-void takeDamage(int amount)
+void Player::takeDamage(int /*amount*/)
 {
+    return;
 }
 
-bool handle(sf::Event event) override
+void Player::handle(const sf::Event& /*event*/)
 {
-    return true;
+    return;
 }
 
-void update(sf::Time delta) override
+void Player::update(sf::Time /*dt*/)
 {
+    return;
 }
 
-void render(sf::RenderWindow& window) override
+void Player::render(sf::RenderWindow& /*window*/)
 {
+    return;
 }
+

@@ -1,31 +1,37 @@
 #include "gameobjects.h"
+#include <SFML/Graphics.hpp>
+#include <SFML/Window.hpp>
+#include <SFML/System.hpp>
 
-Gameobjects::Gameobjects() 
-{
+GameObjects::GameObjects() 
+{};
 
-}
 
+/*
 bool Gameobjects::collides() 
 {
     return false;
 }
+*/
 
-bool Gameobjects::handle(const sf::Event& event) 
+void GameObjects::handle(const sf::Event& /*event*/) //tog bort const
 {
-    return false;
+    return ;
 }
 
-void Gameobjects::update(const sf::Time& delta) 
+void GameObjects::update(sf::Time /*dt*/) 
 {
-
+    return;
 }
 
-void Gameobjects::render(sf::RenderWindow& window) 
+void GameObjects::render(sf::RenderWindow& /*window*/) 
 {
-
+    return;
 }
 
+/*
 Gameobjects::~Gameobjects() 
 {
 
 }
+*/

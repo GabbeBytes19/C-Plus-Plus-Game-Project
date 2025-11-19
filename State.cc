@@ -31,17 +31,18 @@ void State::clear()
     return;
 }
 
-void State::update(sf::Time dt)
+void State::update(sf::Time /*dt*/)
 {
     return;
 }
 
-void State::render(sf::RenderWindow& window)
+void State::render(sf::RenderWindow& /*window*/)
 {
+    
     return;
 }
 
-void State::handle(const sf::Event& event)
+void State::handle(const sf::Event& /*event*/)
 {
     return;
 }
@@ -65,17 +66,17 @@ void PauseState::pushState()
     return;
 }
 
-void PauseState::update(sf::Time dt)
+void PauseState::update(sf::Time /*dt*/)
 {
     return;
 }
 
-void PauseState::render(sf::RenderWindow& window)
+void PauseState::render(sf::RenderWindow& /*window*/)
 {
     return;
 }
 
-void PauseState::handle(const sf::Event& event)
+void PauseState::handle(const sf::Event& /*event*/)
 {
     return;
 }
@@ -99,17 +100,17 @@ void MenuState::pushState()
     return;
 }
 
-void MenuState::update(sf::Time dt)
+void MenuState::update(sf::Time /*dt*/)
 {
     return;
 }
 
-void MenuState::render(sf::RenderWindow& window)
+void MenuState::render(sf::RenderWindow& /*window*/)
 {
     return;
 }
 
-void MenuState::handle(const sf::Event& event)
+void MenuState::handle(const sf::Event& /*event*/)
 {
     return;
 }
@@ -138,17 +139,17 @@ void GameState::pushState()
     return;
 }
 
-void GameState::update(sf::Time dt)
+void GameState::update(sf::Time /*dt*/)
 {
     return;
 }
 
-void GameState::render(sf::RenderWindow& window)
+void GameState::render(sf::RenderWindow& /*window*/)
 {
     return;
 }
 
-void GameState::handle(const sf::Event& event)
+void GameState::handle(const sf::Event& /*event*/)
 {
     return;
 }
@@ -173,10 +174,11 @@ void GameState::collision()
     return;
 }
 
-/*
+
 int main()
 {
     sf::RenderWindow window(sf::VideoMode(800,600), "exempel");
+
     while (window.isOpen())
     {
         sf::Event event; //T.ex. tangetinput 
@@ -209,6 +211,6 @@ int main()
     }
     return 0;
 }
-    */
+    
 
 
