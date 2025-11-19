@@ -88,7 +88,8 @@ Defualt_Weapon::Defualt_Weapon(float deg, float pow)
 
 
 
-
+///////7
+//tog bort main
 
 int main()
 {
@@ -211,6 +212,3 @@ int main()
     }
  
   
-
-    return 0;
-}

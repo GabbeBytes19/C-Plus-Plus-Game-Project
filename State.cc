@@ -174,7 +174,9 @@ void GameState::collision()
     return;
 }
 
-
+///////
+//flyttat till main funktion
+/*
 int main()
 {
     sf::RenderWindow window(sf::VideoMode(800,600), "exempel");
@@ -211,6 +213,7 @@ int main()
     }
     return 0;
 }
-    
+
+*/
 
 

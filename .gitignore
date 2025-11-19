@@ -3,3 +3,5 @@
 *.code-workspace
 a.out
 *#
+.vscode/
+*.o
