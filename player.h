@@ -9,12 +9,12 @@
 class Player : public GameObjects
 {
 public:
-    Player();
+    Player(float pos_x, float pos_y);
     void swap_projectile();
     void shoot() const;
     void move(sf::Vector2f direction);
     void takeDamage(int amount);
-    void handle(const sf::Event& event) override;
+    void handle(sf::Event& event) override;
     void update(sf::Time dt) override;
     void render(sf::RenderWindow& window) override;
 private:
@@ -22,6 +22,7 @@ private:
     int activeProjectile{};
     std::vector<GameObjects*> projectiles{};
     int health{};
+    sf::Texture texture;
 };
 
 #endif

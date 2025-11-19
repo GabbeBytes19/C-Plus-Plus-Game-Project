@@ -1,21 +1,19 @@
-#include "Terrain.h"
+#include "terrain.h"
 
 Terrain::Terrain() 
-{
+{};
 
+void Terrain::handle(sf::Event& /*event*/) 
+{
+    return;
 }
 
-bool Terrain::handle(const sf::Event& event) 
+void Terrain::update(sf::Time /*dt*/) 
 {
-    return false;
+    return;
 }
 
-void Terrain::update(const sf::Time& delta) 
+void Terrain::render(sf::RenderWindow& /*window*/) 
 {
-
-}
-
-void Terrain::render(sf::RenderWindow& window) 
-{
-
+    return;
 }

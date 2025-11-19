@@ -20,7 +20,7 @@ public:
     virtual void popState(); //&Stack ska tas in
     virtual void pushState(); //&Stack ska tas in
     void clear();
-    virtual void update(float dt);
+    virtual void update(sf::Time dt);
     virtual void render(sf::RenderWindow& window);
     virtual void handle(const sf::Event& event); //ref? const?
 private:
@@ -48,7 +48,7 @@ class PauseState :public State
 {
 public:
     PauseState();
-    void update(float dt) override; 
+    void update(sf::Time dt) override; 
     void render(sf::RenderWindow& window) override;
     void handle(const sf::Event& event) override;  //ref? const?
 
@@ -62,7 +62,7 @@ class MenuState :public State
 {
 public:
     MenuState();
-    void update(float dt) override;
+    void update(sf::Time dt) override;
     void render(sf::RenderWindow& window) override;
     void handle(const sf::Event& event) override;
 
@@ -78,7 +78,7 @@ class GameState :public State
 {
 public:
     GameState();
-    void update(float dt) override; //sf::Time
+    void update(sf::Time dt) override; //sf::Time
     void render(sf::RenderWindow& window) override;
     void handle(const sf::Event& event) override; 
 

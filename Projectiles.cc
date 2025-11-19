@@ -88,23 +88,93 @@ Defualt_Weapon::Defualt_Weapon(float deg, float pow)
 
 
 
-
-
+///////7
+//tog bort main
+/*
 int main()
 {
- /*
+ 
     sf::Texture texture;
-    if (!texture.loadFromFile("black_sight.png"))
+    if (!texture.loadFromFile("arrow.jpg"))
     {
 	std::cout << "Fel:" << std::endl;
     }
     sf::Sprite sight;
     sight.setTexture(texture);
-    sight.setScale(1000,1000);
+    sight.setScale(0.1,0.1);
+    sight.setPosition(0,560);
+
+
     
     sf::RenderWindow window(sf::VideoMode(800, 600), "My window");
+    float angle{359};
+    float speed{0.01};
+    bool oscillate{false};
+    bool width{false};
+    bool blank_space{false};
+    bool blank_space_second_time{false};
+    float x_arrow{0.1};
+    float y_arrow{0.1};
+    
+    
     while ( window.isOpen() )
     {
+
+	if ( blank_space == false )
+	{
+	    if ( angle < 280 )
+	    {
+		oscillate = true;
+	    }
+
+	    if ( angle > 359)
+	    {
+		oscillate = false;
+	    }
+	
+	    if ( oscillate == true )
+	    {
+
+		angle += speed;
+	    }
+
+	    if ( oscillate == false)
+	    {
+		angle -= speed;
+	    }
+
+
+	}
+	if ( blank_space == true and blank_space_second_time == false )
+
+	{
+	    if ( x_arrow < 0.05 )
+	    {
+		width = true;
+	    }
+
+	    if ( x_arrow > 0.5)
+	    {
+		width = false;
+	    }
+	
+	    if ( width == true )
+	    {
+
+		x_arrow += 0.005;
+	    }
+
+	    if ( width == false)
+	    {
+		x_arrow -= 0.005;
+	    }
+	}
+
+	
+	
+	  sight.setRotation(angle);
+	  sight.setScale(x_arrow, 0.1);
+	
 	sf::Event event;
         while ( window.pollEvent(event) )
         {
@@ -112,6 +182,27 @@ int main()
 	    {
                 window.close();
 	    }
+
+	    if ( event.type == sf::Event::KeyPressed )
+	    {
+
+		if ( sf::Keyboard::Space)
+		{
+		   blank_space = true;
+		}
+
+		
+		if ( sf::Keyboard::Space and blank_space == true)
+		{  
+		   blank_space_second_time = true;
+		}
+
+
+
+		
+
+
+	      
         }
  
 	window.clear(sf::Color::White);
@@ -119,8 +210,7 @@ int main()
 	window.display();
 	
     }
- */
-  
 
-    return 0;
-}
+*/
+ 
+  

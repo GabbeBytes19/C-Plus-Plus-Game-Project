@@ -2,6 +2,9 @@
 #include <SFML/Graphics.hpp>
 #include <SFML/Window.hpp>
 #include <SFML/System.hpp>
+#include "gameobjects.h"
+#include "player.h"
+#include <vector>
 
 ////////////////////////////
 
@@ -32,7 +35,7 @@ void State::clear()
     return;
 }
 
-void State::update(float dt)
+void State::update(sf::Time dt)
 {
     return;
 }
@@ -67,7 +70,7 @@ void PauseState::pushState()
     return;
 }
 
-void PauseState::update(float dt) 
+void PauseState::update(sf::Time dt) 
 {
     return;
 }
@@ -101,7 +104,7 @@ void MenuState::pushState()
     return;
 }
 
-void MenuState::update(float dt)
+void MenuState::update(sf::Time dt)
 {
     return;
 }
@@ -122,14 +125,13 @@ void MenuState::showhighscore()
 }
 /////////////////////////////
 GameState::GameState()
-    //:object{}  
+    :object{}  
 {
-    if (!texture.loadFromFile("pngegg.png"))
-    {
-        std::cerr << "Kunde inte ladda pngegg.png\n";
-    }
+    Player* player_1{new Player(1.0f, 2.0f)};
+    Player* player_2{new Player(400.0f, 250.0f)};
+    object.push_back(player_1);
+    object.push_back(player_2);
 
-    sprite.setTexture(texture);
 };
 
 void GameState::changeState()
@@ -147,20 +149,26 @@ void GameState::pushState()
     return;
 }
 
-void GameState::update(float dt)
+void GameState::update(sf::Time dt)
 {
     if (goPause)
     {
-        sprite.move(velocity * dt);
         std::cout << "Lösningar för att komma till menu" << std::endl;
     }
-        //loopa igenom hela vectorn 
+
+    for (GameObjects* obj : object) //tar in alla spel objekt, och uppdaterar
+    {
+        obj->update(dt); 
+    }
     return;
 }
 
 void GameState::render(sf::RenderWindow& window)
 {
-    window.draw(sprite);
+    for (GameObjects* obj : object) //tar in alla spel objekt, och uppdaterar window
+    {
+        obj->render(window); 
+    }
     return;
 }
 
@@ -196,71 +204,20 @@ void GameState::collision()
     return;
 }
 
+
+
+
 /*
 int main()
 {
     sf::RenderWindow window(sf::VideoMode(800,600), "exempel");
-
-    while (window.isOpen())
-    {
-        sf::Event event; //T.ex. tangetinput 
-        sf::Texture texture;
-
-        if (!texture.loadFromFile("pngegg.png"))
-        {
-            return -1;
-        }
-
-        sf::Sprite sprite; //Objektrepresation, bild i detta fall
-        sprite.setTexture(texture); //sätter denna sprite till får svamp
-
-        //Centrerar bilden i mitten av fönstret
-        sf::Vector2u size = texture.getSize(); //2-D vektor som vi tar in storleken på bilden
-        sprite.setOrigin(size.x / 2.f, size.y / 2.f); //sätter origo i mitten på bilden
-        sprite.setPosition(window.getSize().x / 2.f, window.getSize().y / 2.f); //sätter
-        //objektets origo i vald position på window (centrum)
-
-        while (window.pollEvent(event)) //kö med händelser i fönstret
-        {
-            if (event.type == sf::Event::Closed) 
-            {
-                window.close();
-            }
-        }
-        window.clear();
-        window.draw(sprite);
-        window.display();
-    }
-    return 0;
-}
-*/
-
-int main()
-{
-    sf::RenderWindow window(sf::VideoMode(800,600), "exempel");
-    sf::Event event;
-    //sf::Texture texture;
     GameState s2{};
-    /*if (!texture.loadFromFile("pngegg.png"))
-    {
-        return -1;
-    }
-    sf::Sprite sprite;
-    sprite.setTexture(texture);
-
-    sf::Vector2u size = texture.getSize(); //2-D vektor som vi tar in storleken på bilden
-    sprite.setOrigin(size.x / 2.f, size.y / 2.f); //sätter origo i mitten på bilden
-    sprite.setPosition(window.getSize().x / 2.f, window.getSize().y / 2.f); //sätter
-
-    sf::Vector2f velocity;
-    velocity = sf::Vector2f(100.f, 0.f);
-*/
     sf::Clock clock;
 
     while (window.isOpen())
     {
-        float dt = clock.restart().asSeconds();
         sf::Event event;
+        sf::Time dt{clock.restart()};
 
         while (window.pollEvent(event)) //kö med händelser i fönstret
         {
@@ -270,6 +227,7 @@ int main()
             }
             s2.handle(event);
         }
+
         s2.update(dt);
         window.clear();
         s2.render(window);
@@ -277,5 +235,6 @@ int main()
     }
     return 0;
 }
-    
+
+*/
 
