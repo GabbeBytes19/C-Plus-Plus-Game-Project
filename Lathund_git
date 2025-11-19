@@ -38,4 +38,4 @@ git merge "din branch"
 git push
 
 Om man får upp Vim, någon konstig grej med lite blå text, 
-'skriv ":wq" för att få bort fönstret
+'skriv ":q" för att få bort fönstret
