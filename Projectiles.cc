@@ -2,6 +2,8 @@
 #include <SFML/System.hpp>
 #include <SFML/Graphics.hpp>
 #include <SFML/Window.hpp>
+#include <SFML/Window.hpp>
+#include <iostream>
 
 
 /////////////////////////Projectiles-Klassen//////////////////////////////////
@@ -21,6 +23,10 @@ bool Projectiles::empty_ammo()
 }
 void Projectiles::shoot()
 {
+
+
+
+
     
 }
 
@@ -86,6 +92,35 @@ Defualt_Weapon::Defualt_Weapon(float deg, float pow)
 
 int main()
 {
+ /*
+    sf::Texture texture;
+    if (!texture.loadFromFile("black_sight.png"))
+    {
+	std::cout << "Fel:" << std::endl;
+    }
+    sf::Sprite sight;
+    sight.setTexture(texture);
+    sight.setScale(1000,1000);
+    
+    sf::RenderWindow window(sf::VideoMode(800, 600), "My window");
+    while ( window.isOpen() )
+    {
+	sf::Event event;
+        while ( window.pollEvent(event) )
+        {
+            if (event.type == sf::Event::Closed )
+	    {
+                window.close();
+	    }
+        }
+ 
+	window.clear(sf::Color::White);
+	window.draw(sight);
+	window.display();
+	
+    }
+ */
+  
 
     return 0;
 }
