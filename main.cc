@@ -17,7 +17,7 @@ int main()
         {
             return -1;
         }
-        ////////////7
+        ////////////Från Projectil
 
         sf::Texture texture_sight;
         if (!texture_sight.loadFromFile("black_sight.png"))
@@ -26,9 +26,10 @@ int main()
         }
         sf::Sprite sight;
         sight.setTexture(texture_sight);
-        sight.setScale(1000,1000);
+        sight.setScale(0.1, 0.1);
+        
 
-        ////////////
+        /////////////////
 
         sf::Sprite sprite_shroom; //Objektrepresation, bild i detta fall
         sprite_shroom.setTexture(texture_shroom); //sätter denna sprite till får svamp
@@ -46,7 +47,7 @@ int main()
                 window.close();
             }
         }
-        window.clear();
+        window.clear(sf::Color::White);
         window.draw(sprite_shroom);
         window.draw(sight);
         window.display();
@@ -54,29 +55,3 @@ int main()
     }
     return 0;
 }
-/*
-    sf::Texture texture;
-    if (!texture.loadFromFile("black_sight.png"))
-    {
-	std::cout << "Fel:" << std::endl;
-    }
-    sf::Sprite sight;
-    sight.setTexture(texture);
-    sight.setScale(1000,1000);
-    
-    sf::RenderWindow window(sf::VideoMode(800, 600), "My window");
-    while ( window.isOpen() )
-    {
-	sf::Event event;
-        while ( window.pollEvent(event) )
-        {
-            if (event.type == sf::Event::Closed )
-	    {
-                window.close();
-	    }
-        }
- 
-	window.clear(sf::Color::White);
-	window.draw(sight);
-	window.display();
-*/
