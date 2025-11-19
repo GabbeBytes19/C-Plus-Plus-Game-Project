@@ -26,7 +26,7 @@ void Player::takeDamage(int /*amount*/)
     return;
 }
 
-void Player::handle(const sf::Event& /*event*/)
+void Player::handle(sf::Event& /*event*/)
 {
     return;
 }

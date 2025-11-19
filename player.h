@@ -14,7 +14,7 @@ public:
     void shoot() const;
     void move(sf::Vector2f direction);
     void takeDamage(int amount);
-    void handle(const sf::Event& event) override;
+    void handle(sf::Event& event) override;
     void update(sf::Time dt) override;
     void render(sf::RenderWindow& window) override;
 private:
