@@ -4,6 +4,7 @@
 #include <SFML/System.hpp>
 
 ////////////////////////////
+
 State::State()
     :state_stack{},highscore_list{}
 {};
@@ -31,7 +32,7 @@ void State::clear()
     return;
 }
 
-void State::update(sf::Time /*dt*/)
+void State::update(float dt)
 {
     return;
 }
@@ -66,7 +67,7 @@ void PauseState::pushState()
     return;
 }
 
-void PauseState::update(sf::Time /*dt*/)
+void PauseState::update(float dt) 
 {
     return;
 }
@@ -100,7 +101,7 @@ void MenuState::pushState()
     return;
 }
 
-void MenuState::update(sf::Time /*dt*/)
+void MenuState::update(float dt)
 {
     return;
 }
@@ -122,7 +123,14 @@ void MenuState::showhighscore()
 /////////////////////////////
 GameState::GameState()
     //:object{}  
-{};
+{
+    if (!texture.loadFromFile("pngegg.png"))
+    {
+        std::cerr << "Kunde inte ladda pngegg.png\n";
+    }
+
+    sprite.setTexture(texture);
+};
 
 void GameState::changeState()
 {
@@ -139,18 +147,32 @@ void GameState::pushState()
     return;
 }
 
-void GameState::update(sf::Time /*dt*/)
+void GameState::update(float dt)
 {
+    if (goPause)
+    {
+        sprite.move(velocity * dt);
+        std::cout << "Lösningar för att komma till menu" << std::endl;
+    }
+        //loopa igenom hela vectorn 
     return;
 }
 
-void GameState::render(sf::RenderWindow& /*window*/)
+void GameState::render(sf::RenderWindow& window)
 {
+    window.draw(sprite);
     return;
 }
 
-void GameState::handle(const sf::Event& /*event*/)
+void GameState::handle(const sf::Event& event)
 {
+    if (event.type == sf::Event::KeyPressed)
+    {
+        if (event.key.code == sf::Keyboard::Escape)
+        {
+            goPause = true;
+        }
+    }
     return;
 }
 
@@ -174,7 +196,7 @@ void GameState::collision()
     return;
 }
 
-
+/*
 int main()
 {
     sf::RenderWindow window(sf::VideoMode(800,600), "exempel");
@@ -211,6 +233,49 @@ int main()
     }
     return 0;
 }
-    
+*/
 
+int main()
+{
+    sf::RenderWindow window(sf::VideoMode(800,600), "exempel");
+    sf::Event event;
+    //sf::Texture texture;
+    GameState s2{};
+    /*if (!texture.loadFromFile("pngegg.png"))
+    {
+        return -1;
+    }
+    sf::Sprite sprite;
+    sprite.setTexture(texture);
+
+    sf::Vector2u size = texture.getSize(); //2-D vektor som vi tar in storleken på bilden
+    sprite.setOrigin(size.x / 2.f, size.y / 2.f); //sätter origo i mitten på bilden
+    sprite.setPosition(window.getSize().x / 2.f, window.getSize().y / 2.f); //sätter
+
+    sf::Vector2f velocity;
+    velocity = sf::Vector2f(100.f, 0.f);
+*/
+    sf::Clock clock;
+
+    while (window.isOpen())
+    {
+        float dt = clock.restart().asSeconds();
+        sf::Event event;
+
+        while (window.pollEvent(event)) //kö med händelser i fönstret
+        {
+            if (event.type == sf::Event::Closed) 
+            {
+                window.close();
+            }
+            s2.handle(event);
+        }
+        s2.update(dt);
+        window.clear();
+        s2.render(window);
+        window.display();
+    }
+    return 0;
+}
+    
 
