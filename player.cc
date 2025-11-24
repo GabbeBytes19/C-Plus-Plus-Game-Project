@@ -62,24 +62,28 @@ void Player::takeDamage(int /*amount*/)
     return;
 }
 
-void Player::handle(sf::Event& /*event*/)
+void Player::handle(const sf::Event& /*event*/)
 {
+    
     return;
 }
 
 void Player::update(sf::Time dt)
 {
-    float speed {dt.asSeconds() * velocity};
-    
-    if(sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Right))
+    if (active_turn)
     {
-        sprite.setScale(4.f,4.f);
-        sprite.move(speed, 0);
-    }
-    if(sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Left))
-    {
-        sprite.setScale(-4.f,4.f);
-        sprite.move(-speed, 0);
+        float speed {dt.asSeconds() * velocity};
+        
+        if(sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Right))
+        {
+            sprite.setScale(4.f,4.f);
+            sprite.move(speed, 0);
+        }
+        if(sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Left))
+        {
+            sprite.setScale(-4.f,4.f);
+            sprite.move(-speed, 0);
+        }
     }
     return;
 }
@@ -88,6 +92,12 @@ void Player::render(sf::RenderWindow& window)
 {
     window.draw(sprite);
     return;
+}
+
+void Player::set_turn(bool state)
+{
+    active_turn = state;
+    return ;
 }
 
 /*int main()

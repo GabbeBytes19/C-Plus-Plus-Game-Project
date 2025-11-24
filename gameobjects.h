@@ -16,7 +16,7 @@ class GameObjects
         GameObjects(); 
 
         //virtual bool collides();
-        virtual void handle(sf::Event& event); //ändrad
+        virtual void handle(const sf::Event& event); //ändrad
         virtual void update(sf::Time dt);
         virtual void render(sf::RenderWindow& window);
         

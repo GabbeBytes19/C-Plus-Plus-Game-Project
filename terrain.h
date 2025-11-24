@@ -9,7 +9,7 @@ class Terrain : public GameObjects
 {
     public:
         Terrain();
-        void handle(sf::Event& event) override;
+        void handle(const sf::Event& event) override;
         void update(sf::Time dt) override;
         void render(sf::RenderWindow& window) override;
 };

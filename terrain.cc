@@ -3,7 +3,7 @@
 Terrain::Terrain() 
 {};
 
-void Terrain::handle(sf::Event& /*event*/) 
+void Terrain::handle(const sf::Event& /*event*/) 
 {
     return;
 }

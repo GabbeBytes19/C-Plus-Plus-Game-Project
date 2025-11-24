@@ -14,9 +14,10 @@ public:
     void shoot() const;
     void move(sf::Vector2f direction);
     void takeDamage(int amount);
-    void handle(sf::Event& event) override;
+    void handle(const sf::Event& event) override;
     void update(sf::Time dt) override;
     void render(sf::RenderWindow& window) override;
+    void set_turn(bool state);
 private:
     float velocity{};
     int activeProjectile{};
@@ -24,6 +25,7 @@ private:
     int health{};
     sf::Texture texture{};
     int player_id{};
+    bool active_turn{false};
 };
 
 #endif

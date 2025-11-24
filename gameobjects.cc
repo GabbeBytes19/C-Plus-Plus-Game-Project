@@ -14,7 +14,7 @@ bool Gameobjects::collides()
 }
 */
 
-void GameObjects::handle(sf::Event& /*event*/) //tog bort const
+void GameObjects::handle(const sf::Event& /*event*/) //tog bort const
 {
     return ;
 }
