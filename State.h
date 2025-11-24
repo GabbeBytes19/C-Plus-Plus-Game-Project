@@ -8,6 +8,7 @@
 #include <SFML/Window/Event.hpp>
 #include <SFML/Graphics.hpp>
 #include "gameobjects.h"
+#include "player.h"
 
 
 
@@ -93,4 +94,7 @@ public:
 
 private:
     std::vector<GameObjects*> object {};
+    std::vector<Player*> players {}; //denna knasar
+    void next_turn();
+    std::size_t player_index = 0;
 };

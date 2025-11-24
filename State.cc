@@ -35,7 +35,7 @@ void State::clear()
     return;
 }
 
-void State::update(sf::Time dt)
+void State::update(sf::Time /*dt*/)
 {
     return;
 }
@@ -70,7 +70,7 @@ void PauseState::pushState()
     return;
 }
 
-void PauseState::update(sf::Time dt) 
+void PauseState::update(sf::Time /*dt*/) 
 {
     return;
 }
@@ -104,7 +104,7 @@ void MenuState::pushState()
     return;
 }
 
-void MenuState::update(sf::Time dt)
+void MenuState::update(sf::Time /*dt*/)
 {
     return;
 }
@@ -129,8 +129,12 @@ GameState::GameState()
 {
     Player* player_1{new Player(1.0f, 2.0f, 1)};
     Player* player_2{new Player(400.0f, 250.0f, 2)};
-    object.push_back(player_1);
-    object.push_back(player_2);
+    //object.push_back(player_1);
+    //object.push_back(player_2);
+    players.push_back(player_1);
+    players.push_back(player_2);
+    players[player_index] -> set_turn(true); //player 1 startar
+
 
 };
 
@@ -155,6 +159,12 @@ void GameState::update(sf::Time dt)
     {
         std::cout << "Lösningar för att komma till menu" << std::endl;
     }
+    
+    for (Player* play_id : players) //tar in alla spel objekt, och uppdaterar window
+    {
+        play_id -> update(dt);  
+    }
+        
 
     for (GameObjects* obj : object) //tar in alla spel objekt, och uppdaterar
     {
@@ -165,6 +175,12 @@ void GameState::update(sf::Time dt)
 
 void GameState::render(sf::RenderWindow& window)
 {
+    
+    for (Player* play_id : players) //tar in alla spel objekt, och uppdaterar window
+    {
+        play_id -> render(window); 
+    }
+        
     for (GameObjects* obj : object) //tar in alla spel objekt, och uppdaterar window
     {
         obj->render(window); 
@@ -180,7 +196,21 @@ void GameState::handle(const sf::Event& event)
         {
             goPause = true;
         }
+        
+        if (event.key.code == sf::Keyboard::Space)
+        {
+            next_turn();
+            //Vi byter tur genom space
+        }
+            
     }
+    //object[player_index] -> handle(event);
+    
+    for (GameObjects* obj : object) //tar in alla spel objekt, och skickar med input
+    {
+        obj->handle(event); 
+    }
+        
     return;
 }
 
@@ -204,6 +234,14 @@ void GameState::collision()
     return;
 }
 
+void GameState::next_turn()
+{
+    players[player_index] -> set_turn(false);
+    player_index = (player_index + 1) % players.size();
+    players[player_index] -> set_turn(true);
+
+    return;
+}
 
 
 
