@@ -3,21 +3,37 @@
 
 using namespace std;
 
-Player::Player(float pos_x, float pos_y)
-    :GameObjects{}, velocity{}, activeProjectile{}, projectiles{}, health{}, texture{}
+Player::Player(float pos_x,float pos_y,int id)
+    :GameObjects{}, velocity{}, activeProjectile{}, projectiles{}, health{}, texture{}, player_id{id}
 {
     velocity = 100.f;
 
     health = 100;
 
-    if (!texture.loadFromFile("pngegg.png"))
+    if(player_id == 1)
     {
+        if (!texture.loadFromFile("player_sprite.png"))
+        {
         throw runtime_error("Kunde inte ladda textur");
+        }
     }
+    else if(player_id == 2)
+    {
+        if (!texture.loadFromFile("builder_sprite.png"))
+        {
+            throw runtime_error("Kunde inte ladda textur");
+        }
+    }
+    else
+    {
+        throw logic_error("Spelar_ID existerar ej, välj 1 eller 2");
+    }
+    
 
     sprite.setTexture(texture);
     sf::Vector2u size = texture.getSize();
     sprite.setOrigin(size.x / 2.f, size.y / 2.f);
+    sprite.setScale(4.f,4.f);
 
     position.x = pos_x;
     position.y = pos_y;
@@ -57,12 +73,12 @@ void Player::update(sf::Time dt)
     
     if(sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Right))
     {
-        sprite.setScale(1.f,1.f);
+        sprite.setScale(4.f,4.f);
         sprite.move(speed, 0);
     }
     if(sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Left))
     {
-        sprite.setScale(-1.f,1.f);
+        sprite.setScale(-4.f,4.f);
         sprite.move(-speed, 0);
     }
     return;
@@ -79,7 +95,7 @@ void Player::render(sf::RenderWindow& window)
     sf::RenderWindow window(sf::VideoMode(1500,1000), "exempel");
     sf::Clock clock;
 
-    Player p{100.f,600.f};
+    Player p{100.f,600.f,2};
 
     while (window.isOpen())
     {
@@ -95,7 +111,7 @@ void Player::render(sf::RenderWindow& window)
             }
         }
         p.update(delta);
-        window.clear();
+        window.clear(sf::Color::White);
         p.render(window);
         window.display();
     }
