@@ -15,8 +15,7 @@ public:
     void shoot(sf::Time &dt);
     void projectile_calculate(sf::Time &dt );
     void setup();
-    
-    
+
     // Dessa ska du fixa så du kan ärva !
     void handle(const sf::Event&) override; 
     void update(sf::Time dt) override;
