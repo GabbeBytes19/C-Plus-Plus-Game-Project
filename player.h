@@ -1,0 +1,27 @@
+#ifndef PLAYER_H
+#define PLAYER_H
+#include <vector>
+#include "gameobjects.h"
+#include <SFML/Graphics.hpp>
+#include <SFML/Window.hpp>
+#include <SFML/System.hpp>
+
+class Player : public GameObjects
+{
+public:
+    Player();
+    void swap_projectile();
+    void shoot() const;
+    void move(sf::Vector2f direction);
+    void takeDamage(int amount);
+    void handle(sf::Event& event) override;
+    void update(sf::Time dt) override;
+    void render(sf::RenderWindow& window) override;
+private:
+    float velocity{};
+    int activeProjectile{};
+    std::vector<GameObjects*> projectiles{};
+    int health{};
+};
+
+#endif

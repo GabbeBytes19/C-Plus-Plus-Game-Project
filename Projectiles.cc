@@ -30,10 +30,15 @@ void Projectiles::shoot()
     
 }
 
-sf::Vector2f projectile_calculate()
+sf::Vector2f Projectiles:: projectile_calculate()
 {
+    //Ta in angle, för vinkeln och x_arrow för kraften
+    // Vinkeln kan vi räkna ut genom att ta 360 - angle
+    // X-arrow är ett flytall mellan 0 och 1?
 
-
+     float real_angle = 360 - degree;
+    
+ 
     return sf::Vector2f(1,2);
 }
 
@@ -88,23 +93,109 @@ Defualt_Weapon::Defualt_Weapon(float deg, float pow)
 
 
 
-
+///////7
+//tog bort main
 
 int main()
 {
- /*
+ 
+
+
+
     sf::Texture texture;
-    if (!texture.loadFromFile("black_sight.png"))
+    sf::Texture kofot_texture;
+    if (!texture.loadFromFile("arrow.jpg"))
     {
 	std::cout << "Fel:" << std::endl;
     }
+
+     if (!kofot_texture.loadFromFile("kofot.png"))
+    {
+	std::cout << "Fel:" << std::endl;
+    }
+
+
+
+    
     sf::Sprite sight;
     sight.setTexture(texture);
-    sight.setScale(1000,1000);
+    sight.setScale(0.1,0.1);
+    sight.setPosition(0,560);
+
+    sf::Sprite kofot;
+    kofot.setTexture(kofot_texture);
+    kofot.setScale(0.05,0.05);
+    kofot.setPosition(20,540);
+	
+
+
     
     sf::RenderWindow window(sf::VideoMode(800, 600), "My window");
+    float degree{360};
+    float speed{0.01};
+    bool oscillate{false};
+    bool width{false};
+    float power{0.1};
+    int state{0};
+    
     while ( window.isOpen() )
     {
+
+	if ( state == 0 )
+	{
+	    if ( degree < 280 )
+	    {
+		oscillate = true;
+	    }
+
+	    if ( degree > 360)
+	    {
+		oscillate = false;
+	    }
+	
+	    if ( oscillate == true )
+	    {
+
+		degree += speed;
+	    }
+
+	    if ( oscillate == false)
+	    {
+		degree -= speed;
+	    }
+
+
+	}
+	if ( state == 1 )
+
+	{
+	    if ( power < 0.05 )
+	    {
+		width = true;
+	    }
+
+	    if ( power > 0.5)
+	    {
+		width = false;
+	    }
+	
+	    if ( width == true )
+	    {
+
+		power += 0.0001;
+	    }
+
+	    if ( width == false)
+	    {
+		power -= 0.0001;
+	    }
+	}
+
+	
+	
+	  sight.setRotation(degree);
+	  sight.setScale(power, 0.1);
+	
 	sf::Event event;
         while ( window.pollEvent(event) )
         {
@@ -112,15 +203,29 @@ int main()
 	    {
                 window.close();
 	    }
-        }
+
+	    if ( event.type == sf::Event::KeyPressed )
+	    {
+
+		if ( event.key.code == sf::Keyboard::Space)
+		{
+		   state += 1;
+		}
+
+		/*
+		if (event.key.code ==  sf::Keyboard::Enter)
+		{  
+		    state = 2;
+		}
+		*/
+	    }
+	}
  
 	window.clear(sf::Color::White);
 	window.draw(sight);
+	window.draw(kofot);
 	window.display();
 	
     }
- */
-  
-
-    return 0;
 }
+  

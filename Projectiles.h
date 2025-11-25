@@ -1,5 +1,5 @@
-#include <SFML/System.hpp>
 #pragma once
+#include <SFML/System.hpp>
 class Projectiles
 {
 
