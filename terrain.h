@@ -14,6 +14,8 @@ public:
     void update(sf::Time dt) override;
     void render(sf::RenderWindow& window) override;
     sf::FloatRect bounds() const override; 
+    sf::Vector2f get_position() const override;
+    void set_position(const sf::Vector2f& new_pos) override;
 
 private: 
     sf::RectangleShape shape;

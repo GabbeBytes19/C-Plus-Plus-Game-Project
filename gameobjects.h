@@ -10,7 +10,8 @@ class GameObjects
     protected: 
         sf::Vector2f position {}; 
         sf::Sprite sprite {}; 
-        sf::FloatRect hitbox {}; 
+        sf::FloatRect hitbox {};
+
 
     public: 
         GameObjects(); 
@@ -22,6 +23,9 @@ class GameObjects
         virtual void render(sf::RenderWindow& window);
         bool collides(GameObjects* const other) const;
         virtual sf::FloatRect bounds() const = 0;
+        virtual void set_turn(bool state);
+        virtual sf::Vector2f get_position() const = 0;
+        virtual void set_position(const sf::Vector2f& new_pos) = 0;
         
         
 }; 

@@ -33,3 +33,13 @@ sf::FloatRect Terrain::bounds() const
     return shape.getGlobalBounds();
 }
 
+sf::Vector2f Terrain::get_position() const
+{
+    return position;
+}
+
+
+void Terrain::set_position(const sf::Vector2f& /*new_pos*/)
+{
+    return ;
+}

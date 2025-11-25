@@ -146,8 +146,8 @@ void MenuState::showhighscore()
 GameState::GameState()
     :object{}  
 {
-    Player* player_1{new Player(100.0f, 100.0f, 1)};
-    Player* player_2{new Player(700.0f, 100.0f, 2)};
+    GameObjects* player_1{new Player(100.0f, 100.0f, 1)};
+    GameObjects* player_2{new Player(700.0f, 100.0f, 2)};
 
     sf::Vector2f size{800,100};
     sf::Vector2f pos{0, 500};
@@ -179,12 +179,13 @@ void GameState::pushState()
 
 void GameState::update(sf::Time dt)
 {
+    sf::Vector2f old_position {(players[1] -> get_position())};
     if (goPause)
     {
         std::cout << "Lösningar för att komma till menu" << std::endl;
     }
     
-    for (Player* play_id : players) //tar in alla spel objekt, och uppdaterar window
+    for (GameObjects* play_id : players) //tar in alla spel objekt, och uppdaterar window
     {
         play_id -> update(dt);  
     }
@@ -194,13 +195,20 @@ void GameState::update(sf::Time dt)
     {
         obj->update(dt); 
     }
+    for (GameObjects* obj : object)
+    {
+        if ( obj -> collides(players[1]) )
+        {
+            players[1] -> set_position(old_position);
+        }
+    }
     return;
 }
 
 void GameState::render(sf::RenderWindow& window)
 {
     
-    for (Player* play_id : players) //tar in alla spel objekt, och uppdaterar window
+    for (GameObjects* play_id : players) //tar in alla spel objekt, och uppdaterar window
     {
         play_id -> render(window); 
     }
