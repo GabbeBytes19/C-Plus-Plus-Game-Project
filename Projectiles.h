@@ -10,7 +10,7 @@ public:
 
     Projectiles(float deg, float pow, int ammo, float dmg, float r);
 
-    float area_damage();
+    float virtual area_damage();
     bool empty_ammo();
     void shoot(sf::Time &dt);
     void projectile_calculate(sf::Time &dt );
@@ -56,6 +56,7 @@ class Bomb :public Projectiles
 public:
     Bomb(float deg, float pow);
     bool bounce();
+    float area_damage() override;
 
 
 };
@@ -64,6 +65,7 @@ class Missile : public Projectiles
 {
 public:
     Missile(float deg, float pow);
+    float area_damage() override;
     
 };
 
@@ -75,6 +77,7 @@ public:
     bool have_splitted();
     sf::Vector2f get_split_position();
     void split_fire();
+    float area_damage() override;
    
 
 };
@@ -84,6 +87,7 @@ class Defualt_Weapon : public Projectiles
 
 public:
     Defualt_Weapon(float deg, float pow);
+    float area_damage() override;
 
 
 };
