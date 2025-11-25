@@ -19,7 +19,8 @@ public:
     void render(sf::RenderWindow& window) override;
     void set_turn(bool state);
 private:
-    float velocity{};
+    float velocityX{};
+    float velocityY{};
     int activeProjectile{};
     std::vector<GameObjects*> projectiles{};
     int health{};
@@ -27,6 +28,8 @@ private:
     int player_id{};
     bool active_turn{};
     float stamina{};
+    float groundY{};
+    bool onGround{};
 };
 
 #endif

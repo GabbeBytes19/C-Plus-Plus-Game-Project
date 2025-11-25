@@ -1,19 +1,35 @@
 #include "terrain.h"
 
-Terrain::Terrain() 
-{};
+Terrain::Terrain(const sf::Vector2f& size, const sf::Vector2f& position) 
+    :GameObjects{}, shape{}
+{
+    shape.setSize(size);
+    shape.setPosition(position);
+
+    shape.setFillColor(sf::Color(100, 200, 100)); 
+
+    shape.setOutlineThickness(1.f);
+    shape.setOutlineColor(sf::Color::Black); 
+
+}
 
 void Terrain::handle(const sf::Event& /*event*/) 
 {
-    return;
+
 }
 
 void Terrain::update(sf::Time /*dt*/) 
 {
-    return;
+
 }
 
-void Terrain::render(sf::RenderWindow& /*window*/) 
+void Terrain::render(sf::RenderWindow& window) 
 {
-    return;
+    window.draw(shape);
 }
+
+sf::FloatRect Terrain::getBounds() const
+{
+    return shape.getGlobalBounds();
+}
+
