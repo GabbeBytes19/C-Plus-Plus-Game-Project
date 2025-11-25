@@ -5,14 +5,22 @@
 #include <SFML/Window.hpp>
 #include <iostream>
 #include <cmath>
+#include <math.h>
+#include <numbers>
+
+
+//g++ Projectiles.cc -lsfml-graphics -lsfml-window -lsfml-system
+
+
+
+
 
 
 /////////////////////////Projectiles-Klassen//////////////////////////////////
 Projectiles::Projectiles(float deg, float pow, int ammo, float dmg, float r)
     :degree(deg),power(pow),ammunution(ammo),damage(dmg),radius(r),speed(0.01f),
-      oscillate(false),width(false),state(0)
+      oscillate(false),width(false),state(0),sight{}, kofot{},texture{},kofot_texture{}
 {
-
     if (!texture.loadFromFile("arrow.jpg"))
     {
 	std::cout << "Fel:" << std::endl;
@@ -35,6 +43,7 @@ Projectiles::Projectiles(float deg, float pow, int ammo, float dmg, float r)
 
 }
 
+
 float Projectiles::area_damage()
 {
 
@@ -49,13 +58,12 @@ bool Projectiles::empty_ammo()
 void Projectiles::setup()
 {
 
-
-
 }
 
-void Projectiles::update_input(sf::Event &event)
-{	
-	if ( event.type == sf::Event::KeyPressed )
+
+void Projectiles::handle(const sf::Event& event)
+{
+if ( event.type == sf::Event::KeyPressed )
 	    	{
 
 			if ( event.key.code == sf::Keyboard::Space)
@@ -64,7 +72,45 @@ void Projectiles::update_input(sf::Event &event)
 			}
 		}
 }
-void Projectiles::shoot()
+
+void Projectiles::render(sf::RenderWindow& window)
+{
+
+	window.draw(sight);
+	window.draw(kofot);
+
+}
+
+void Projectiles::update(sf::Time dt)
+{
+
+	shoot(dt);
+
+}
+
+void Projectiles::projectile_calculate(sf::Time &dt )
+
+{
+
+ 	 float g = 9.82;
+	 float pi = 3.14159265358979323846;
+     
+	 float real_angle = 360 - degree;
+	 float radius_angle = real_angle * pi/ 180;
+	
+	 
+	 float v_y = std::sin(radius_angle) * power * 100;
+	 float v_x = std::cos(radius_angle) * power * 100;
+
+	 float x_movement = v_x * dt.asSeconds()*100 ;
+	 float y_movement = v_y* dt.asSeconds() - (g*dt.asSeconds() * dt.asSeconds())*0.5;
+	
+	kofot.move(x_movement,y_movement);
+
+}
+
+
+void Projectiles::shoot(sf::Time &dt)
 {
 
 if ( state == 0 )
@@ -122,37 +168,15 @@ if ( state == 0 )
 	  sight.setRotation(degree);
 	  sight.setScale(power, 0.1);
 
+	if (state == 2)
+	{
+		projectile_calculate(dt);
+
+	}
     
 }
 
-void Projectiles::draw(sf::RenderWindow &window)
-{
-	window.draw(sight);
-	window.draw(kofot);
-	
-}
 
-sf::Vector2f Projectiles:: projectile_calculate()
-{
-    //Ta in angle, för vinkeln och x_arrow för kraften
-    // Vinkeln kan vi räkna ut genom att ta 360 - angle
-    // X-arrow är ett flytall mellan 0 och 1?
-
-     float real_angle = 360 - degree;
-
-	 // time == t
-	 
-	 float v_y = sin(real_angle) * power;
-	 float v_x = cos(real_angle) * power;
-
-
-
-
-
-	
- 
-    return sf::Vector2f(1,2);
-}
 
 
 //////////////////////////////Bomb-Klassen/////////////////////
@@ -218,26 +242,28 @@ int main()
     while (window.isOpen())
     {
         sf::Event event;
+		sf::Time dt{clock.restart()};
         while (window.pollEvent(event))
         {
-			float time = clock.restart().asSeconds();
             if (event.type == sf::Event::Closed)
             {
                 window.close();
             }
 
-            p.update_input(event);
+            p.handle(event);
+		
         }
-
-        p.shoot();
-
+	
+		
+		p.update(dt);
         window.clear(sf::Color::White);
-        p.draw(window);
+        p.render(window);
         window.display();
-		p.projectile_calculate();
+
     }
 		
 }
-
 */
-  
+
+
+

@@ -1,8 +1,9 @@
 #pragma once
 #include <SFML/System.hpp>
 #include <SFML/Graphics.hpp>
+#include "gameobjects.h"
 
-class Projectiles
+class Projectiles : public GameObjects
 {
 
 public:
@@ -11,14 +12,13 @@ public:
 
     float area_damage();
     bool empty_ammo();
-    void shoot();
-    sf::Vector2f projectile_calculate();
-    void update_input(sf::Event &event);
+    void shoot(sf::Time &dt);
+    void projectile_calculate(sf::Time &dt );
     void setup();
-    //void draw(sf::RenderWindow &window); blir render istället
+    
     
     // Dessa ska du fixa så du kan ärva !
-    void handle(sf::Event& event) override; 
+    void handle(const sf::Event&) override; 
     void update(sf::Time dt) override;
     void render(sf::RenderWindow& window) override;
 
