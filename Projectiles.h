@@ -1,5 +1,7 @@
-#include <SFML/System.hpp>
 #pragma once
+#include <SFML/System.hpp>
+#include <SFML/Graphics.hpp>
+
 class Projectiles
 {
 
@@ -11,6 +13,14 @@ public:
     bool empty_ammo();
     void shoot();
     sf::Vector2f projectile_calculate();
+    void update_input(sf::Event &event);
+    void setup();
+    //void draw(sf::RenderWindow &window); blir render istället
+    
+    // Dessa ska du fixa så du kan ärva !
+    void handle(sf::Event& event) override; 
+    void update(sf::Time dt) override;
+    void render(sf::RenderWindow& window) override;
 
 
 protected:
@@ -20,6 +30,17 @@ protected:
     int ammunution;
     float damage;
     float radius;
+
+    float speed;
+    bool oscillate;
+    bool width;
+    int state;
+
+    sf::Sprite sight;
+    sf::Sprite kofot;
+    sf::Texture texture;
+    sf::Texture kofot_texture;
+
 
 };
 
