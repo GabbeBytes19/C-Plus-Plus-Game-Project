@@ -18,6 +18,7 @@ public:
     void update(sf::Time dt) override;
     void render(sf::RenderWindow& window) override;
     void set_turn(bool state);
+    sf::FloatRect bounds() const override;
 private:
     float velocityX{};
     float velocityY{};

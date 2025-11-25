@@ -28,7 +28,7 @@ void Terrain::render(sf::RenderWindow& window)
     window.draw(shape);
 }
 
-sf::FloatRect Terrain::getBounds() const
+sf::FloatRect Terrain::bounds() const
 {
     return shape.getGlobalBounds();
 }

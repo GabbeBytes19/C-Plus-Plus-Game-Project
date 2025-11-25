@@ -4,6 +4,7 @@
 #include <SFML/System.hpp>
 #include "gameobjects.h"
 #include "player.h"
+#include "terrain.h"
 #include <vector>
 
 ////////////////////////////
@@ -146,7 +147,12 @@ GameState::GameState()
     :object{}  
 {
     Player* player_1{new Player(100.0f, 100.0f, 1)};
-    Player* player_2{new Player(400.0f, 100.0f, 2)};
+    Player* player_2{new Player(700.0f, 100.0f, 2)};
+
+    sf::Vector2f size{800,100};
+    sf::Vector2f pos{0, 500};
+    GameObjects* ground{new Terrain(size, pos)};
+    object.push_back(ground);
     //object.push_back(player_1);
     //object.push_back(player_2);
     players.push_back(player_1);

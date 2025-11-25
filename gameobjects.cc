@@ -6,11 +6,10 @@
 GameObjects::GameObjects() 
 {};
 
-
 /*
-bool Gameobjects::collides() 
+Gameobjects::~Gameobjects() 
 {
-    return false;
+
 }
 */
 
@@ -29,9 +28,9 @@ void GameObjects::render(sf::RenderWindow& /*window*/)
     return;
 }
 
-/*
-Gameobjects::~Gameobjects() 
+bool GameObjects::collides(GameObjects* const other) const
 {
-
+    return bounds().intersects(other->bounds());
 }
-*/
+
+
