@@ -157,6 +157,8 @@ GameState::GameState()
     //object.push_back(player_2);
     players.push_back(player_1);
     players.push_back(player_2);
+    object.push_back(player_1);
+    object.push_back(player_2);
     players[player_index] -> set_turn(true); //player 1 startar
 
 
@@ -185,34 +187,28 @@ void GameState::update(sf::Time dt)
         std::cout << "Lösningar för att komma till menu" << std::endl;
     }
     
-    for (GameObjects* play_id : players) //tar in alla spel objekt, och uppdaterar window
-    {
-        play_id -> update(dt);  
-    }
-        
-
     for (GameObjects* obj : object) //tar in alla spel objekt, och uppdaterar
     {
         obj->update(dt); 
     }
-    for (GameObjects* obj : object)
+    for (GameObjects* obj1 : object)
     {
-        if ( obj -> collides(players[1]) )
+        for (GameObjects* obj2 : object)
         {
-            players[1] -> set_position(old_position);
+            if(obj1 != obj2)
+            {
+                if ( obj1 -> collides(obj2) )
+                {
+                    obj2 -> set_position(old_position);
+                }
+            }
         }
     }
     return;
 }
 
 void GameState::render(sf::RenderWindow& window)
-{
-    
-    for (GameObjects* play_id : players) //tar in alla spel objekt, och uppdaterar window
-    {
-        play_id -> render(window); 
-    }
-        
+{     
     for (GameObjects* obj : object) //tar in alla spel objekt, och uppdaterar window
     {
         obj->render(window); 

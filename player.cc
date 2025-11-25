@@ -50,12 +50,13 @@ Player::Player(float pos_x,float pos_y,int id)
 
 sf::Vector2f Player::get_position() const
 {
-    return position;
+    return sprite.getPosition();
 }
 
 void Player::set_position(const sf::Vector2f& new_pos)
 {
-    position = new_pos;
+    sf::Vector2f new_x {get_position()};
+    sprite.setPosition(new_x.x , new_pos.y);
 }
 
 void Player::swap_projectile()
@@ -136,21 +137,10 @@ void Player::update(sf::Time dt)
         } 
     }
 
-    if(!onGround)
-    {
-        velocityY += gravity * dt.asSeconds();
-        sprite.move(0, velocityY * dt.asSeconds());
-    }
 
-    if(sprite.getPosition().y >= groundY)
-    {
-        velocityY = 0.f;
-        onGround = true;
-    }
-    else
-    {
-        onGround = false; 
-    }
+    velocityY += gravity * dt.asSeconds();
+    sprite.move(0, velocityY * dt.asSeconds());
+    
 
     return;
 }
