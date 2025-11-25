@@ -33,7 +33,7 @@ Player::Player(float pos_x,float pos_y,int id)
     sprite.setTexture(texture);
     sf::Vector2u size = texture.getSize();
     sprite.setOrigin(size.x / 2.f, size.y / 2.f);
-    sprite.setScale(4.f,4.f);
+    sprite.setScale(2.f,2.f);
 
     position.x = pos_x;
     position.y = pos_y;
@@ -70,20 +70,36 @@ void Player::handle(const sf::Event& /*event*/)
 
 void Player::update(sf::Time dt)
 {
+    float speed {dt.asSeconds() * velocity};
+
     if (active_turn)
     {
-        float speed {dt.asSeconds() * velocity};
-        
-        if(sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Right))
+        if(player_id == 1)
         {
-            sprite.setScale(4.f,4.f);
-            sprite.move(speed, 0);
+            if(sf::Keyboard::isKeyPressed(sf::Keyboard::Key::D))
+            {
+                sprite.setScale(2.f,2.f);
+                sprite.move(speed, 0);
+            }
+            if(sf::Keyboard::isKeyPressed(sf::Keyboard::Key::A))
+            {
+                sprite.setScale(-2.f,2.f);
+                sprite.move(-speed, 0);
+            }
         }
-        if(sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Left))
+        else if(player_id == 2)
         {
-            sprite.setScale(-4.f,4.f);
-            sprite.move(-speed, 0);
-        }
+            if(sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Right))
+            {
+                sprite.setScale(2.f,2.f);
+                sprite.move(speed, 0);
+            }
+            if(sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Left))
+            {
+                sprite.setScale(-2.f,2.f);
+                sprite.move(-speed, 0);
+            } 
+        } 
     }
     return;
 }

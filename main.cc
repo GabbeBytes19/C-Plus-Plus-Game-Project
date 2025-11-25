@@ -82,7 +82,7 @@ int main()
         }
 
         s2.update(dt);
-        window.clear();
+        window.clear(sf::Color::White);
         s2.render(window);
         window.display();
     }
