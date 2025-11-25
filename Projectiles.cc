@@ -8,8 +8,31 @@
 
 /////////////////////////Projectiles-Klassen//////////////////////////////////
 Projectiles::Projectiles(float deg, float pow, int ammo, float dmg, float r)
-    :degree(deg),power(pow),ammunution(ammo),damage(dmg),radius(r)
-{}
+    :degree(deg),power(pow),ammunution(ammo),damage(dmg),radius(r),speed(0.01f),
+      oscillate(false),width(false),state(0)
+{
+
+    if (!texture.loadFromFile("arrow.jpg"))
+    {
+	std::cout << "Fel:" << std::endl;
+    }
+
+     if (!kofot_texture.loadFromFile("kofot.png"))
+    {
+	std::cout << "Fel:" << std::endl;
+    }
+
+    sight.setTexture(texture);
+    sight.setScale(0.1,0.1);
+    sight.setPosition(0,560);
+    
+	kofot.setTexture(kofot_texture);
+    kofot.setScale(0.05,0.05);
+    kofot.setPosition(20,540);
+
+
+
+}
 
 float Projectiles::area_damage()
 {
@@ -21,13 +44,91 @@ bool Projectiles::empty_ammo()
 {
     return true;
 }
-void Projectiles::shoot()
+
+void Projectiles::setup()
 {
 
 
 
+}
+
+void Projectiles::update_input(sf::Event &event)
+{	
+	if ( event.type == sf::Event::KeyPressed )
+	    	{
+
+			if ( event.key.code == sf::Keyboard::Space)
+			{
+		  	 	state += 1;
+			}
+		}
+}
+void Projectiles::shoot()
+{
+
+if ( state == 0 )
+	{
+	   
+	 	   
+	    if ( degree < 280 )
+	    {
+		oscillate = false;     
+	    }
+
+	    if ( oscillate  == false )
+	    {
+		degree += speed;
+	    }
+
+	    if ( degree > 360)
+	    {
+		oscillate = true;
+	    }
+
+	    if ( oscillate  == true)
+	    {
+
+		degree -= speed;
+	    }
+       
+
+	}
+	if ( state == 1 )
+
+	{
+	    if ( power < 0.05 )
+	    {
+		width = false;
+	
+	    }
+	    if ( width == false)
+	    {
+		power += 0.0001;
+	    }
+
+	    if ( power > 0.5)
+	    {
+		width = true;
+	
+	    }
+	    if ( width == true)
+	    {
+		power -= 0.0001;
+
+	    }
+	    
+	}
+	  sight.setRotation(degree);
+	  sight.setScale(power, 0.1);
 
     
+}
+
+void Projectiles::draw(sf::RenderWindow &window)
+{
+	window.draw(sight);
+	window.draw(kofot);
+	
 }
 
 sf::Vector2f Projectiles:: projectile_calculate()
@@ -38,6 +139,7 @@ sf::Vector2f Projectiles:: projectile_calculate()
 
      float real_angle = 360 - degree;
     
+	std::cout << real_angle << "space" << power << std::endl;
  
     return sf::Vector2f(1,2);
 }
@@ -93,139 +195,35 @@ Defualt_Weapon::Defualt_Weapon(float deg, float pow)
 
 
 
-///////7
-//tog bort main
+
 
 int main()
 {
- 
 
-
-
-    sf::Texture texture;
-    sf::Texture kofot_texture;
-    if (!texture.loadFromFile("arrow.jpg"))
-    {
-	std::cout << "Fel:" << std::endl;
-    }
-
-     if (!kofot_texture.loadFromFile("kofot.png"))
-    {
-	std::cout << "Fel:" << std::endl;
-    }
-
-
-
-    
-    sf::Sprite sight;
-    sight.setTexture(texture);
-    sight.setScale(0.1,0.1);
-    sight.setPosition(0,560);
-
-    sf::Sprite kofot;
-    kofot.setTexture(kofot_texture);
-    kofot.setScale(0.05,0.05);
-    kofot.setPosition(20,540);
-	
-
-
-    
     sf::RenderWindow window(sf::VideoMode(800, 600), "My window");
-    float degree{360};
-    float speed{0.01};
-    bool oscillate{false};
-    bool width{false};
-    float power{0.1};
-    int state{0};
-    
-    while ( window.isOpen() )
+
+    Projectiles p(360.f, 0.1f, 5, 10.f, 5.f);
+
+    while (window.isOpen())
     {
-
-	if ( state == 0 )
-	{
-	    if ( degree < 280 )
-	    {
-		oscillate = true;
-	    }
-
-	    if ( degree > 360)
-	    {
-		oscillate = false;
-	    }
-	
-	    if ( oscillate == true )
-	    {
-
-		degree += speed;
-	    }
-
-	    if ( oscillate == false)
-	    {
-		degree -= speed;
-	    }
-
-
-	}
-	if ( state == 1 )
-
-	{
-	    if ( power < 0.05 )
-	    {
-		width = true;
-	    }
-
-	    if ( power > 0.5)
-	    {
-		width = false;
-	    }
-	
-	    if ( width == true )
-	    {
-
-		power += 0.0001;
-	    }
-
-	    if ( width == false)
-	    {
-		power -= 0.0001;
-	    }
-	}
-
-	
-	
-	  sight.setRotation(degree);
-	  sight.setScale(power, 0.1);
-	
-	sf::Event event;
-        while ( window.pollEvent(event) )
+        sf::Event event;
+        while (window.pollEvent(event))
         {
-            if (event.type == sf::Event::Closed )
-	    {
+            if (event.type == sf::Event::Closed)
+            {
                 window.close();
-	    }
+            }
 
-	    if ( event.type == sf::Event::KeyPressed )
-	    {
+            p.update_input(event);
+        }
 
-		if ( event.key.code == sf::Keyboard::Space)
-		{
-		   state += 1;
-		}
+        p.shoot();
 
-		/*
-		if (event.key.code ==  sf::Keyboard::Enter)
-		{  
-		    state = 2;
-		}
-		*/
-	    }
-	}
- 
-	window.clear(sf::Color::White);
-	window.draw(sight);
-	window.draw(kofot);
-	window.display();
-	
+        window.clear(sf::Color::White);
+        p.draw(window);
+        window.display();
+		p.projectile_calculate();
     }
 }
-  
+
+     
