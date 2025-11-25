@@ -14,13 +14,16 @@ class GameObjects
 
     public: 
         GameObjects(); 
+        virtual ~GameObjects() = default; 
 
         //virtual bool collides();
         virtual void handle(const sf::Event& event); //ändrad
         virtual void update(sf::Time dt);
         virtual void render(sf::RenderWindow& window);
+        bool collides(GameObjects* const other) const;
+        virtual sf::FloatRect bounds() const = 0;
         
-        virtual ~GameObjects() = default; 
+        
 }; 
 
 #endif 

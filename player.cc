@@ -29,8 +29,16 @@ Player::Player(float pos_x,float pos_y,int id)
 
     sprite.setTexture(texture);
     sf::Vector2u size = texture.getSize();
-    sprite.setOrigin(size.x / 2.f, size.y / 2.f);
-    sprite.setScale(2.f,2.f);
+    sprite.setOrigin(size.x / 2.f, size.y);
+    if(player_id == 1)
+    {
+        sprite.setScale(2.f,2.f);
+    }
+    else
+    {
+        sprite.setScale(-2.f,2.f); 
+    }
+    
 
     position.x = pos_x;
     position.y = pos_y;
@@ -38,7 +46,6 @@ Player::Player(float pos_x,float pos_y,int id)
     sprite.setPosition(position.x, position.y);
 
     hitbox = sprite.getGlobalBounds();
-
 }
 
 void Player::swap_projectile()
@@ -150,6 +157,11 @@ void Player::set_turn(bool state)
     velocityY = 0.f;
     stamina = 100.f;
     return ;
+}
+
+sf::FloatRect Player::bounds() const
+{
+    return sprite.getGlobalBounds();
 }
 
 /*int main()
