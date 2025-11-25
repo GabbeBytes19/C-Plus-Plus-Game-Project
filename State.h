@@ -95,7 +95,7 @@ public:
 
 private:
     std::vector<GameObjects*> object {};
-    std::vector<Player*> players {}; //denna knasar
+    std::vector<GameObjects*> players {}; //denna knasar
     void next_turn();
     std::size_t player_index = 0;
 };

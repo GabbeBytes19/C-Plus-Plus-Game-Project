@@ -48,6 +48,16 @@ Player::Player(float pos_x,float pos_y,int id)
     hitbox = sprite.getGlobalBounds();
 }
 
+sf::Vector2f Player::get_position() const
+{
+    return position;
+}
+
+void Player::set_position(const sf::Vector2f& new_pos)
+{
+    position = new_pos;
+}
+
 void Player::swap_projectile()
 {
     return;
