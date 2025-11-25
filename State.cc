@@ -9,8 +9,10 @@
 ////////////////////////////
 
 State::State()
-    :state_stack{},highscore_list{}
-{};
+    :highscore_list{}
+    //state_stack{}
+{
+};
 
 State::~State()
 {};
@@ -35,22 +37,38 @@ void State::clear()
     return;
 }
 
-void State::update(sf::Time /*dt*/)
+void State::update(sf::Time dt)
 {
+    //std::cout << state_stack.size() << std::endl;
+    state_stack.top() -> update(dt);
     return;
 }
 
-void State::render(sf::RenderWindow& /*window*/)
+void State::render(sf::RenderWindow& window)
 {
-    
+    state_stack.top() -> render(window);
     return;
 }
 
-void State::handle(const sf::Event& /*event*/)
+void State::handle(const sf::Event& event)
 {
+    if (event.type == sf::Event::KeyPressed)
+    {
+        if (event.key.code == sf::Keyboard::Escape)
+        {
+            std::cout << "hoppa main menu" << std::endl;
+            
+        }
+    }
+    state_stack.top() -> handle(event);
     return;
 }
 
+void State::init_game()
+{
+    State* play_state = new GameState() ; 
+    state_stack.push(play_state);
+}
 ////////////////////
 PauseState::PauseState()
 {};
@@ -194,7 +212,7 @@ void GameState::handle(const sf::Event& event)
     {
         if (event.key.code == sf::Keyboard::Escape)
         {
-            goPause = true;
+            //goPause = true;
         }
         
         if (event.key.code == sf::Keyboard::Space)

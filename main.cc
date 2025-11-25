@@ -64,7 +64,9 @@ int main()
 int main()
 {
     sf::RenderWindow window(sf::VideoMode(800,600), "exempel");
-    GameState s2{};
+    State test_state{};
+    test_state.init_game();
+    //GameState s2{};
     sf::Clock clock;
 
     while (window.isOpen())
@@ -78,12 +80,12 @@ int main()
             {
                 window.close();
             }
-            s2.handle(event);
+            test_state.handle(event);
         }
 
-        s2.update(dt);
+        test_state.update(dt);
         window.clear(sf::Color::White);
-        s2.render(window);
+        test_state.render(window);
         window.display();
     }
     return 0;

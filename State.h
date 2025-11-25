@@ -24,6 +24,7 @@ public:
     virtual void update(sf::Time dt);
     virtual void render(sf::RenderWindow& window);
     virtual void handle(const sf::Event& event); //ref? const?
+    void init_game();
 private:
 
 struct Score
