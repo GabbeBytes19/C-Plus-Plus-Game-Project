@@ -63,7 +63,7 @@ int main()
 */
 int main()
 {
-    sf::RenderWindow window(sf::VideoMode(800,600), "exempel");
+    sf::RenderWindow window(sf::VideoMode(800,600), "Fight of Corson");
     GameState s2{};
     sf::Clock clock;
 

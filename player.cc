@@ -4,8 +4,8 @@
 using namespace std;
 
 Player::Player(float pos_x,float pos_y,int id)
-    :GameObjects{}, velocity{100.f}, activeProjectile{}, projectiles{}, 
-    health{100}, texture{}, player_id{id}, active_turn{false}, stamina{100.f}
+    :GameObjects{}, velocityX{100.f}, velocityY{0.f}, activeProjectile{}, projectiles{}, 
+    health{100}, texture{}, player_id{id}, active_turn{false}, stamina{100.f}, groundY{500.f}, onGround{false}
 {
     if(player_id == 1)
     {
@@ -37,6 +37,8 @@ Player::Player(float pos_x,float pos_y,int id)
 
     sprite.setPosition(position.x, position.y);
 
+    hitbox = sprite.getGlobalBounds();
+
 }
 
 void Player::swap_projectile()
@@ -61,13 +63,13 @@ void Player::takeDamage(int /*amount*/)
 
 void Player::handle(const sf::Event& /*event*/)
 {
-    
     return;
 }
 
 void Player::update(sf::Time dt)
 {
-    float speed {dt.asSeconds() * velocity};
+    const float gravity = 981.f;
+    float speed {dt.asSeconds() * velocityX};
 
     if (active_turn)
     {
@@ -114,9 +116,25 @@ void Player::update(sf::Time dt)
             {
                 sprite.setScale(-2.f,2.f);
             }
-        }
-        
+        } 
     }
+
+    if(!onGround)
+    {
+        velocityY += gravity * dt.asSeconds();
+        sprite.move(0, velocityY * dt.asSeconds());
+    }
+
+    if(sprite.getPosition().y >= groundY)
+    {
+        velocityY = 0.f;
+        onGround = true;
+    }
+    else
+    {
+        onGround = false; 
+    }
+
     return;
 }
 
@@ -129,6 +147,7 @@ void Player::render(sf::RenderWindow& window)
 void Player::set_turn(bool state)
 {
     active_turn = state;
+    velocityY = 0.f;
     stamina = 100.f;
     return ;
 }

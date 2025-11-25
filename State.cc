@@ -127,8 +127,8 @@ void MenuState::showhighscore()
 GameState::GameState()
     :object{}  
 {
-    Player* player_1{new Player(100.0f, 500.0f, 1)};
-    Player* player_2{new Player(400.0f, 500.0f, 2)};
+    Player* player_1{new Player(100.0f, 100.0f, 1)};
+    Player* player_2{new Player(400.0f, 100.0f, 2)};
     //object.push_back(player_1);
     //object.push_back(player_2);
     players.push_back(player_1);
