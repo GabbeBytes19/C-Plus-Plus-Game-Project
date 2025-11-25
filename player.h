@@ -25,7 +25,8 @@ private:
     int health{};
     sf::Texture texture{};
     int player_id{};
-    bool active_turn{false};
+    bool active_turn{};
+    float stamina{};
 };
 
 #endif

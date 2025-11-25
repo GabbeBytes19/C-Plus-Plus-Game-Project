@@ -4,12 +4,9 @@
 using namespace std;
 
 Player::Player(float pos_x,float pos_y,int id)
-    :GameObjects{}, velocity{}, activeProjectile{}, projectiles{}, health{}, texture{}, player_id{id}
+    :GameObjects{}, velocity{100.f}, activeProjectile{}, projectiles{}, 
+    health{100}, texture{}, player_id{id}, active_turn{false}, stamina{100.f}
 {
-    velocity = 100.f;
-
-    health = 100;
-
     if(player_id == 1)
     {
         if (!texture.loadFromFile("player_sprite.png"))
@@ -74,32 +71,51 @@ void Player::update(sf::Time dt)
 
     if (active_turn)
     {
-        if(player_id == 1)
+        if(stamina > 0)
         {
-            if(sf::Keyboard::isKeyPressed(sf::Keyboard::Key::D))
+            if(player_id == 1)
             {
-                sprite.setScale(2.f,2.f);
-                sprite.move(speed, 0);
+                if(sf::Keyboard::isKeyPressed(sf::Keyboard::Key::D))
+                {
+                    sprite.setScale(2.f,2.f);
+                    sprite.move(speed, 0);
+                    stamina -= speed;
+                }
+                if(sf::Keyboard::isKeyPressed(sf::Keyboard::Key::A))
+                {
+                    sprite.setScale(-2.f,2.f);
+                    sprite.move(-speed, 0);
+                    stamina -= speed;
+                }
             }
-            if(sf::Keyboard::isKeyPressed(sf::Keyboard::Key::A))
+            else if(player_id == 2)
             {
-                sprite.setScale(-2.f,2.f);
-                sprite.move(-speed, 0);
+                if(sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Right))
+                {
+                    sprite.setScale(2.f,2.f);
+                    sprite.move(speed, 0);
+                    stamina -= speed;
+                }
+                if(sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Left))
+                {
+                    sprite.setScale(-2.f,2.f);
+                    sprite.move(-speed, 0);
+                    stamina -= speed;
+                } 
             }
         }
-        else if(player_id == 2)
+        else
         {
-            if(sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Right))
+            if(player_id == 1)
             {
                 sprite.setScale(2.f,2.f);
-                sprite.move(speed, 0);
             }
-            if(sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Left))
+            else if(player_id == 2)
             {
                 sprite.setScale(-2.f,2.f);
-                sprite.move(-speed, 0);
-            } 
-        } 
+            }
+        }
+        
     }
     return;
 }
@@ -113,6 +129,7 @@ void Player::render(sf::RenderWindow& window)
 void Player::set_turn(bool state)
 {
     active_turn = state;
+    stamina = 100.f;
     return ;
 }
 
