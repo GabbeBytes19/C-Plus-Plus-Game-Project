@@ -15,7 +15,12 @@ public:
     sf::Vector2f projectile_calculate();
     void update_input(sf::Event &event);
     void setup();
-    void draw(sf::RenderWindow &window);
+    //void draw(sf::RenderWindow &window); blir render istället
+    
+    // Dessa ska du fixa så du kan ärva !
+    void handle(sf::Event& event) override; 
+    void update(sf::Time dt) override;
+    void render(sf::RenderWindow& window) override;
 
 
 protected:

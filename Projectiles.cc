@@ -4,6 +4,7 @@
 #include <SFML/Window.hpp>
 #include <SFML/Window.hpp>
 #include <iostream>
+#include <cmath>
 
 
 /////////////////////////Projectiles-Klassen//////////////////////////////////
@@ -138,8 +139,17 @@ sf::Vector2f Projectiles:: projectile_calculate()
     // X-arrow är ett flytall mellan 0 och 1?
 
      float real_angle = 360 - degree;
-    
-	std::cout << real_angle << "space" << power << std::endl;
+
+	 // time == t
+	 
+	 float v_y = sin(real_angle) * power;
+	 float v_x = cos(real_angle) * power;
+
+
+
+
+
+	
  
     return sf::Vector2f(1,2);
 }
@@ -203,12 +213,14 @@ int main()
     sf::RenderWindow window(sf::VideoMode(800, 600), "My window");
 
     Projectiles p(360.f, 0.1f, 5, 10.f, 5.f);
+	sf::Clock clock;
 
     while (window.isOpen())
     {
         sf::Event event;
         while (window.pollEvent(event))
         {
+			float time = clock.restart().asSeconds();
             if (event.type == sf::Event::Closed)
             {
                 window.close();
