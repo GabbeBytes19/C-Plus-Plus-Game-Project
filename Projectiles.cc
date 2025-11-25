@@ -32,12 +32,15 @@ Projectiles::Projectiles(float deg, float pow, int ammo, float dmg, float r)
     }
 
     sight.setTexture(texture);
+	sf::Vector2u size = texture.getSize();
+
     sight.setScale(0.1,0.1);
     sight.setPosition(0,560);
     
 	kofot.setTexture(kofot_texture);
     kofot.setScale(0.05,0.05);
     kofot.setPosition(20,540);
+	kofot.setOrigin(size.x/2, size.y/2);
 
 
 
@@ -52,7 +55,7 @@ float Projectiles::area_damage()
 
 bool Projectiles::empty_ammo()
 {
-    return true;
+	return ammunution == 0;
 }
 
 void Projectiles::setup()
@@ -201,11 +204,24 @@ bool Bomb::bounce()
     return true;
 }
 
+float Bomb::area_damage()
+{
+	return 50;
+
+}
+
 //////////////////////////////Missile-Klassen/////////////////////
 
 Missile::Missile(float deg, float pow)
     :Projectiles(deg,pow,5,30,20)
 {}
+
+
+float Missile::area_damage()
+{
+	return 30;
+
+}
 
 //////////////////////////////Split-Klassen/////////////////////
 
@@ -231,6 +247,12 @@ void Split::split_fire()
 
 }
 
+float Split::area_damage()
+{
+	return 20;
+
+}
+
 //////////////////////////////Default_Weapon-Klassen/////////////////////
 
 Defualt_Weapon::Defualt_Weapon(float deg, float pow)
@@ -238,7 +260,11 @@ Defualt_Weapon::Defualt_Weapon(float deg, float pow)
 {}
 
 
+float Defualt_Weapon::area_damage()
+{
+	return 20;
 
+}
 
 
 int main()
