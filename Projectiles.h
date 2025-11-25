@@ -35,11 +35,18 @@ protected:
     bool oscillate;
     bool width;
     int state;
+    bool fired{false};
 
     sf::Sprite sight;
     sf::Sprite kofot;
     sf::Texture texture;
     sf::Texture kofot_texture;
+
+
+    float v_y{0};
+	float v_x{0};
+    float x_movement{0};
+	float y_movement{0}; 
 
 
 };
