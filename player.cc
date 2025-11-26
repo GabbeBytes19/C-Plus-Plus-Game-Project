@@ -51,8 +51,10 @@ Player::Player(float pos_x,float pos_y,int id)
     ////// Hugo TEST////
     /*
     GameObjects* proj_1{new Projectiles(360.f, 0.1f, 5, 10.f, 5.f)}; //skapa projektil
+    //GameObjects* proj_1{new Bomb(360.f, 0.1f, 5, 10.f, 5.f)}; 
     projectiles.push_back(proj_1); //lägg den i lista
-    */
+*/
+    
 }
 
 sf::Vector2f Player::get_position() const
@@ -86,8 +88,14 @@ void Player::takeDamage(int /*amount*/)
     return;
 }
 
-void Player::handle(const sf::Event& /*event*/)
+void Player::handle(const sf::Event& event)
 {
+    
+    for (GameObjects* proj : projectiles) //tar in alla spel objekt, och uppdaterar
+    {
+        proj->handle(event); 
+    }
+    
     return;
 }
 
@@ -148,6 +156,11 @@ void Player::update(sf::Time dt)
     velocityY += gravity * dt.asSeconds();
     sprite.move(0, velocityY * dt.asSeconds());
     
+    ///////Nedåt mot Projektil///
+    for (GameObjects* proj : projectiles) //tar in alla spel objekt, och uppdaterar
+    {
+        proj->update(dt); 
+    }
 
     return;
 }
@@ -155,6 +168,10 @@ void Player::update(sf::Time dt)
 void Player::render(sf::RenderWindow& window)
 {
     window.draw(sprite);
+    for (GameObjects* proj : projectiles) //tar in alla spel objekt, och uppdaterar
+    {
+        proj->render(window); 
+    }
     return;
 }
 
