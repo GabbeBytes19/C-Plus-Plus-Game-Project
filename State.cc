@@ -7,6 +7,7 @@
 #include "terrain.h"
 #include <vector>
 
+using namespace std;
 ////////////////////////////
 
 State::State()
@@ -17,6 +18,24 @@ State::State()
 
 State::~State()
 {};
+
+void State::init_game()
+{
+    State* play_state = new GameState() ; 
+    state_stack.push(play_state);
+}
+
+void State::pause_game()
+{
+    State* pause_state = new PauseState();
+    state_stack.push(pause_state);
+}
+
+void State:: go_menu()
+{
+    State* menu_state = new MenuState();
+    state_stack.push(menu_state);
+}
 
 void State::changeState()
 {
@@ -53,26 +72,60 @@ void State::render(sf::RenderWindow& window)
 
 void State::handle(const sf::Event& event)
 {
+    State* active_state = state_stack.top();
     if (event.type == sf::Event::KeyPressed)
     {
-        if (event.key.code == sf::Keyboard::Escape)
+        if( (active_state -> find_id()) == "Game")
         {
-            std::cout << "hoppa main menu" << std::endl;
-            
+            if (event.key.code == sf::Keyboard::Escape)
+                {
+                pause_game();
+                }
+        }
+    
+        if((active_state -> find_id()) == "Pause")
+        {
+            if(event.key.code == sf::Keyboard::Space)
+            {
+                state_stack.pop();
+            }
+            if(event.key.code == sf::Keyboard::Escape)
+            {
+                go_menu();
+            }
+        }
+        if((active_state -> find_id()) == "Menu")
+        {
+            if(event.key.code == sf::Keyboard::Space)
+            {
+                int idx = active_state -> get_selected_index();
+                if(idx == 0)
+                {
+                    init_game();
+                }
+            }
         }
     }
     state_stack.top() -> handle(event);
     return;
 }
 
-void State::init_game()
+std::string State::find_id()
 {
-    State* play_state = new GameState() ; 
-    state_stack.push(play_state);
+    return "";
 }
+
 ////////////////////
 PauseState::PauseState()
-{};
+    :texture{},my_id{"Pause"}
+{
+    if(!texture.loadFromFile("pause.png"))
+    {
+        throw runtime_error("Kunde inte ladda textur");
+    }
+    sprite.setTexture(texture);
+    sprite.setPosition(100.f, 200.f);
+};
 
 void PauseState::changeState()
 {
@@ -94,8 +147,9 @@ void PauseState::update(sf::Time /*dt*/)
     return;
 }
 
-void PauseState::render(sf::RenderWindow& /*window*/)
+void PauseState::render(sf::RenderWindow& window)
 {
+    window.draw(sprite);
     return;
 }
 
@@ -104,9 +158,47 @@ void PauseState::handle(const sf::Event& /*event*/)
     return;
 }
 
+string PauseState::find_id() 
+{
+    return my_id;
+}
+
 //////////////////////////////
 MenuState::MenuState()
-{};
+    :texture{}, my_id{"Menu"}
+{
+    /*if(!texture.loadFromFile("menu.jpeg"))
+    {
+        throw runtime_error("Kunde inte ladda textur");
+    }
+    sprite.setTexture(texture);
+    sprite.setPosition(100.f, 200.f);
+    */
+    if(!font.loadFromFile("font.ttf"))
+    {
+        throw runtime_error("Kunde inte ladda font");
+    }
+    vector<string> labels{
+        "Starta spel"
+        "Highscore"
+    };
+    options.clear();
+    float start_y = 200.f;
+    float x = 200.f;
+    float y_step = 60.f;
+
+    for(size_t i = 0; i < labels.size(); ++i)
+    {
+        sf::Text text;
+        text.setFont(font);
+        text.setString(labels[i]);
+        text.setCharacterSize(32);
+        text.setPosition(x, start_y + i * y_step);
+        text.setFillColor(sf::Color::Black);
+        options.push_back(text);
+    }
+    selected_index = 0;
+};
 
 void MenuState::changeState()
 {
@@ -128,13 +220,36 @@ void MenuState::update(sf::Time /*dt*/)
     return;
 }
 
-void MenuState::render(sf::RenderWindow& /*window*/)
+void MenuState::render(sf::RenderWindow& window)
 {
+    for (std::size_t i = 0; i < options.size(); ++i)
+    {
+        if(static_cast<int>(i) == selected_index)
+        {
+            options[i].setFillColor(sf::Color::Red);
+        }
+        window.draw(options[i]);
+    }
     return;
 }
 
-void MenuState::handle(const sf::Event& /*event*/)
+void MenuState::handle(const sf::Event& event)
 {
+    if (event.type == sf::Event::KeyPressed)
+    {
+        if (event.key.code == sf::Keyboard::Up)
+        {
+            selected_index--;
+            if (selected_index < 0)
+                selected_index = static_cast<int>(options.size()) - 1;
+        }
+        else if (event.key.code == sf::Keyboard::Down)
+        {
+            selected_index++;
+            if (selected_index >= static_cast<int>(options.size()))
+                selected_index = 0;
+        }
+    }
     return;
 }
 
@@ -142,9 +257,19 @@ void MenuState::showhighscore()
 {
     return;
 }
+
+string MenuState::find_id() 
+{
+    return my_id;
+}
+
+int MenuState::get_selected_index()
+{
+    return selected_index;
+}
 /////////////////////////////
 GameState::GameState()
-    :object{}  
+    :object{} , my_id{"Game"}
 {
     GameObjects* player_1{new Player(100.0f, 100.0f, 1)};
     GameObjects* player_2{new Player(700.0f, 100.0f, 2)};
@@ -270,6 +395,12 @@ void GameState::next_turn()
 
     return;
 }
+
+string GameState::find_id()
+{
+    return my_id;
+}
+
 
 
 
