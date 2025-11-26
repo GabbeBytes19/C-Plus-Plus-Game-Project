@@ -11,7 +11,7 @@ public:
     Projectiles(float deg, float pow, int ammo, float dmg, float r);
 
     float virtual area_damage();
-    float virtual area_damage();
+    //float virtual area_damage();
     bool empty_ammo();
     void shoot(sf::Time &dt);
     void projectile_calculate(sf::Time &dt );
@@ -41,7 +41,7 @@ protected:
     bool width;
     int state;
     bool fired{false};
-    bool fired{false};
+    //bool fired{false};
 
     sf::Sprite sight;
 
@@ -73,6 +73,7 @@ public:
     sf::Texture bomb2_texture;
     void handle(const sf::Event&) override; 
     void update(sf::Time dt) override;
+    void set_turn(int state) override;
 
 
    

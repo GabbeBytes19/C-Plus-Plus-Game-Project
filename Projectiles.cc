@@ -22,7 +22,7 @@
 /////////////////////////Projectiles-Klassen//////////////////////////////////
 Projectiles::Projectiles(float deg, float pow, int ammo, float dmg, float r)
     :degree(deg),power(pow),ammunution(ammo),damage(dmg),radius(r),speed(0.01f),
-      oscillate(false),width(false),state(0),sight{},texture{}
+      oscillate(false),width(false),state(-1),sight{},texture{}
 {
     if (!texture.loadFromFile("arrow.jpg"))
     {
@@ -33,16 +33,16 @@ Projectiles::Projectiles(float deg, float pow, int ammo, float dmg, float r)
     sight.setTexture(texture);
 	sf::Vector2u size = texture.getSize();
 
-	sf::Vector2u size = texture.getSize();
+	//sf::Vector2u size = texture.getSize();
 	
 
     sight.setScale(0.1,0.1);
     sight.setPosition(0,560);
     
-	kofot.setTexture(kofot_texture);
-    kofot.setScale(0.05,0.05);
-    kofot.setPosition(20,540);
-	kofot.setOrigin(size.x/2, size.y/2);
+	//kofot.setTexture(kofot_texture);
+    //kofot.setScale(0.05,0.05);
+    //kofot.setPosition(20,540);
+	//kofot.setOrigin(size.x/2, size.y/2);
  
 
 	sprite.setScale(0.05,0.05);
@@ -121,6 +121,7 @@ void Projectiles::projectile_calculate(sf::Time &dt )
 	
 	//kofot.rotate(0.01);
 	//kofot.move(x_movement,y_movement);
+	///////bortkommentare de ovan^^
 	sprite.move(x_movement,y_movement);
 	
 
@@ -243,9 +244,21 @@ Bomb::Bomb(float deg, float pow)
  }
 
 
- void Bomb::handle(sf::Event const& e)
+ void Bomb::handle(sf::Event const& event)
  {
-	Projectiles::handle(e);
+	if (state == -1) //nytt skott
+	{
+		//////////
+		////Lade till detta men går nog att snygga till + sprite också nollställning?
+		fired = false;
+		v_x = 0;
+		v_y = 0;
+		x_movement = 0;
+		y_movement = 0;
+		bomb2.setPosition(20,540); //få tag på players plats?
+		///////////////////
+	}
+	Projectiles::handle(event);
  }
 
  void Bomb::update(sf::Time dt)
@@ -264,6 +277,11 @@ float Bomb::area_damage()
 {
 	return 50;
 
+}
+
+void Bomb::set_turn(int set_state)
+{
+	state = set_state;
 }
 
 
@@ -351,13 +369,13 @@ Defualt_Weapon::Defualt_Weapon(float deg, float pow)
 float Defualt_Weapon::area_damage()
 {
 	return 20;
+}
 
 
-
-void Defualt_Weapon::handle(const sf::Event& e)
+void Defualt_Weapon::handle(const sf::Event& event)
 {
 
-	Projectiles::handle(e);
+	Projectiles::handle(event);
 }
 
 
@@ -392,7 +410,8 @@ void Projectiles::render(sf::RenderWindow& window)
 	window.draw(sight);
 }
 
-*/
+//*/
+/*
 int main()
 {
 

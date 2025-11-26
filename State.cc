@@ -285,7 +285,8 @@ GameState::GameState()
     players.push_back(player_2);
     object.push_back(player_1);
     object.push_back(player_2);
-    players[player_index] -> set_turn(true); //player 1 startar
+    //players[player_index] -> set_turn(true); //player 1 startar
+    players[player_index] -> set_turn(0); //player 1 startar
 
 
 };
@@ -397,9 +398,17 @@ void GameState::collision()
 
 void GameState::next_turn()
 {
-    players[player_index] -> set_turn(false);
-    player_index = (player_index + 1) % players.size();
-    players[player_index] -> set_turn(true);
+    int curr_state{players[player_index] -> return_state()}; //hämtar player state 
+    if (curr_state == 3)
+    {
+        players[player_index] -> set_turn(-1); //va false
+        player_index = (player_index + 1) % players.size();
+        players[player_index] -> set_turn(0); //va true
+    }
+    else
+    {
+        players[player_index] -> set_turn(curr_state + 1);
+    }
 
     return;
 }
