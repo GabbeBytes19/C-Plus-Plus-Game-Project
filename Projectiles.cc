@@ -10,7 +10,7 @@
 
 
 //g++ Projectiles.cc  
-//g++ Projectiles.cc gameobjects.cc -o game -lsfml-graphics -lsfml-window -lsfml-system
+//g++ Projectiles.cc gameobjects.cc -lsfml-graphics -lsfml-window -lsfml-system
 
 
 
@@ -269,7 +269,7 @@ float Defualt_Weapon::area_damage()
 
 }
 
-
+*/
 int main()
 {
 
@@ -305,5 +305,5 @@ int main()
 		
 }
 
-*/
+
 
