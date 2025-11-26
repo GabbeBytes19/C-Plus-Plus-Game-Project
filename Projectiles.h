@@ -22,6 +22,9 @@ public:
     void update(sf::Time dt) override;
     void render(sf::RenderWindow& window) override;
 
+    sf::FloatRect bounds() const override;
+    sf::Vector2f get_position() const override;
+    void set_position(const sf::Vector2f& new_pos) override;
 
 protected:
 
@@ -38,15 +41,19 @@ protected:
     bool fired{false};
 
     sf::Sprite sight;
-    sf::Sprite kofot;
-    sf::Texture texture;
-    sf::Texture kofot_texture;
 
+    sf::Texture texture;
+
+
+    sf::Sprite sprite;
 
     float v_y{0};
 	float v_x{0};
     float x_movement{0};
 	float y_movement{0}; 
+
+
+  
 
 
 };
@@ -58,6 +65,18 @@ public:
     Bomb(float deg, float pow);
     bool bounce();
     float area_damage() override;
+    void render(sf::RenderWindow& window) override;
+    sf::Sprite bomb2;
+    sf::Texture bomb2_texture;
+    void handle(const sf::Event&) override; 
+    void update(sf::Time dt) override;
+
+
+   
+
+
+
+public:
 
 
 };
@@ -67,6 +86,8 @@ class Missile : public Projectiles
 public:
     Missile(float deg, float pow);
     float area_damage() override;
+    void render(sf::RenderWindow& window) override;
+  
     
 };
 
@@ -79,6 +100,8 @@ public:
     sf::Vector2f get_split_position();
     void split_fire();
     float area_damage() override;
+    void render(sf::RenderWindow& window) override;
+   
    
 
 };
@@ -89,6 +112,13 @@ class Defualt_Weapon : public Projectiles
 public:
     Defualt_Weapon(float deg, float pow);
     float area_damage() override;
+    void render(sf::RenderWindow& window) override;
+    void handle(const sf::Event& e) override; 
+    void update(sf::Time dt) override;
 
+public:
+
+    sf::Sprite kofot;
+    sf::Texture kofot_texture;
 
 };

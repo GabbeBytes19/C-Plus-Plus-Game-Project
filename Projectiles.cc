@@ -15,34 +15,45 @@
 
 
 
-
-
 /////////////////////////Projectiles-Klassen//////////////////////////////////
 Projectiles::Projectiles(float deg, float pow, int ammo, float dmg, float r)
     :degree(deg),power(pow),ammunution(ammo),damage(dmg),radius(r),speed(0.01f),
-      oscillate(false),width(false),state(0),sight{}, kofot{},texture{},kofot_texture{}
+      oscillate(false),width(false),state(0),sight{},texture{}
 {
     if (!texture.loadFromFile("arrow.jpg"))
     {
 	std::cout << "Fel:" << std::endl;
     }
 
-     if (!kofot_texture.loadFromFile("kofot.png"))
-    {
-	std::cout << "Fel:" << std::endl;
-    }
 
     sight.setTexture(texture);
 	sf::Vector2u size = texture.getSize();
 
     sight.setScale(0.1,0.1);
     sight.setPosition(0,560);
-    
-	kofot.setTexture(kofot_texture);
-    kofot.setScale(0.05,0.05);
-    kofot.setPosition(20,540);
-	kofot.setOrigin(size.x/2, size.y/2);
+ 
 
+	sprite.setScale(0.05,0.05);
+	sprite.setPosition(20,540);
+
+
+
+}
+
+
+
+sf::FloatRect Projectiles::bounds() const
+{
+	return sprite.getGlobalBounds();
+}
+
+sf::Vector2f Projectiles::get_position() const
+{
+	return sprite.getPosition();
+}
+
+void Projectiles::set_position(const sf::Vector2f& new_pos)
+{
 
 
 }
@@ -77,16 +88,6 @@ if ( event.type == sf::Event::KeyPressed )
 		}
 }
 
-void Projectiles::render(sf::RenderWindow& window)
-{
-
-	window.draw(sight);
-	window.draw(kofot);
-
-
-
-}
-
 void Projectiles::update(sf::Time dt)
 {
 
@@ -105,9 +106,9 @@ void Projectiles::projectile_calculate(sf::Time &dt )
 
 	v_y -= gravity * dt.asSeconds();
 	
-	kofot.rotate(0.01);
-	
-	kofot.move(x_movement,y_movement);
+	//kofot.rotate(0.01);
+	//kofot.move(x_movement,y_movement);
+	sprite.move(x_movement,y_movement);
 	
 
 }
@@ -175,7 +176,6 @@ if ( state == 0 )
 
 	if (state == 2)
 	{	
-		//kofot.rotate(10);
 		if ( fired == false)
 		{
 		float pi = 3.14159265358979323846;
@@ -195,10 +195,45 @@ if ( state == 0 )
 
 //////////////////////////////Bomb-Klassen/////////////////////
 
-/*
+
 Bomb::Bomb(float deg, float pow)
     :Projectiles(deg,pow,5,50,30)
-{}
+{
+
+ if (!bomb2_texture.loadFromFile("bomb2.png"))
+    {
+	std::cout << "Fel:" << std::endl;
+    }
+
+	
+    bomb2.setTexture(bomb2_texture);
+    bomb2.setScale(0.05,0.05);
+    bomb2.setPosition(20,540);
+	//bomb2.setOrigin(size.x/2, size.y/2);
+
+
+}
+
+
+
+ void Bomb::render(sf::RenderWindow& window)
+ {
+	window.draw(bomb2);
+	window.draw(sight);
+
+ }
+
+
+ void Bomb::handle(sf::Event const& e)
+ {
+	Projectiles::handle(e);
+ }
+
+ void Bomb::update(sf::Time dt)
+ {
+	Projectiles::update(dt); 
+	bomb2.move(x_movement*5,y_movement*5);
+ }
 
 bool Bomb::bounce()
 {
@@ -211,6 +246,10 @@ float Bomb::area_damage()
 	return 50;
 
 }
+
+
+
+/*
 
 //////////////////////////////Missile-Klassen/////////////////////
 
@@ -257,10 +296,23 @@ float Split::area_damage()
 }
 
 //////////////////////////////Default_Weapon-Klassen/////////////////////
-
+*/
 Defualt_Weapon::Defualt_Weapon(float deg, float pow)
     :Projectiles(deg,pow,10000000,10,15)
-{}
+{
+	if (!kofot_texture.loadFromFile("kofot.png"))
+    {
+	std::cout << "Fel:" << std::endl;
+    }
+
+
+	kofot.setTexture(kofot_texture);
+    kofot.setScale(0.05,0.05);
+    kofot.setPosition(20,540);
+}
+
+
+
 
 
 float Defualt_Weapon::area_damage()
@@ -269,13 +321,55 @@ float Defualt_Weapon::area_damage()
 
 }
 
-*/
+void Defualt_Weapon::handle(const sf::Event& e)
+{
+
+	Projectiles::handle(e);
+}
+
+
+
+
+void Defualt_Weapon::update(sf::Time dt)
+{
+	Projectiles::update(dt); 
+	kofot.move(x_movement*5,y_movement*5);
+	kofot.rotate(0.01);
+
+
+}
+
+void Defualt_Weapon::render(sf::RenderWindow& window)
+{
+	window.draw(kofot);
+	window.draw(sight);
+
+}
+
+
+
+
+
+
+
+
+///////////////////////////////////////////////////////////////////////////////////////////////
+void Projectiles::render(sf::RenderWindow& window)
+{
+	window.draw(sight);
+}
+
+/*
 int main()
 {
 
     sf::RenderWindow window(sf::VideoMode(800, 600), "My window");
 
-    Projectiles p(360.f, 0.1f, 5, 10.f, 5.f);
+	
+    //Projectiles p(360.f, 0.1f, 5, 10.f, 5.f);
+	//Bomb p(360.f, 0.1f);
+	Defualt_Weapon p(360.f, 0.1f);
+
 	sf::Clock clock;
 
     while (window.isOpen())
@@ -304,6 +398,6 @@ int main()
     }
 		
 }
-
+*/
 
 
