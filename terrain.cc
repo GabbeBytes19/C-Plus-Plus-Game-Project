@@ -35,7 +35,7 @@ sf::FloatRect Terrain::bounds() const
 
 sf::Vector2f Terrain::get_position() const
 {
-    return position;
+    return shape.getPosition();
 }
 
 

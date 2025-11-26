@@ -13,6 +13,10 @@
 //g++ Projectiles.cc gameobjects.cc -lsfml-graphics -lsfml-window -lsfml-system
 
 
+//g++ Projectiles.cc  
+//g++ Projectiles.cc gameobjects.cc -lsfml-graphics -lsfml-window -lsfml-system
+
+
 
 
 /////////////////////////Projectiles-Klassen//////////////////////////////////
@@ -28,10 +32,17 @@ Projectiles::Projectiles(float deg, float pow, int ammo, float dmg, float r)
 
     sight.setTexture(texture);
 	sf::Vector2u size = texture.getSize();
+
+	sf::Vector2u size = texture.getSize();
 	
 
     sight.setScale(0.1,0.1);
     sight.setPosition(0,560);
+    
+	kofot.setTexture(kofot_texture);
+    kofot.setScale(0.05,0.05);
+    kofot.setPosition(20,540);
+	kofot.setOrigin(size.x/2, size.y/2);
  
 
 	sprite.setScale(0.05,0.05);
@@ -68,6 +79,7 @@ float Projectiles::area_damage()
 
 bool Projectiles::empty_ammo()
 {
+	return ammunution == 0;
 	return ammunution == 0;
 }
 
@@ -144,6 +156,8 @@ if ( state == 0 )
 	    }
         sight.setRotation(degree);
 
+        sight.setRotation(degree);
+
 
 	}
 	if ( state == 1 )
@@ -171,8 +185,11 @@ if ( state == 0 )
 	    }
 		sight.setScale(power, 0.1);
 		
+		sight.setScale(power, 0.1);
+		
 	    
 	}
+
 
 
 	if (state == 2)
@@ -192,6 +209,7 @@ if ( state == 0 )
 }
 
 
+////////////////////////////////ALLA DESSA LIGER I EGNA CC-FILER/////////////////////
 ////////////////////////////////ALLA DESSA LIGER I EGNA CC-FILER/////////////////////
 
 //////////////////////////////Bomb-Klassen/////////////////////
@@ -265,7 +283,15 @@ float Missile::area_damage()
 
 }
 
+
+float Missile::area_damage()
+{
+	return 30;
+
+}
+
 //////////////////////////////Split-Klassen/////////////////////
+
 
 
 Split::Split(float deg, float pow)
@@ -287,6 +313,12 @@ sf::Vector2f Split::get_split_position()
 
 void Split::split_fire()
 {
+
+}
+
+float Split::area_damage()
+{
+	return 20;
 
 }
 
@@ -360,7 +392,7 @@ void Projectiles::render(sf::RenderWindow& window)
 	window.draw(sight);
 }
 
-/*
+*/
 int main()
 {
 
@@ -378,8 +410,10 @@ int main()
         sf::Event event;
 		sf::Time dt{clock.restart()};
 				
+				
         while (window.pollEvent(event))
         {
+	
 	
             if (event.type == sf::Event::Closed)
             {
@@ -390,10 +424,12 @@ int main()
 		
         }
 	
+	
 		p.update(dt);
         window.clear(sf::Color::White);
         p.render(window);
         window.display();
+		
 		
 
     }

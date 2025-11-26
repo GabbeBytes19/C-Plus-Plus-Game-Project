@@ -11,12 +11,14 @@ public:
     Projectiles(float deg, float pow, int ammo, float dmg, float r);
 
     float virtual area_damage();
+    float virtual area_damage();
     bool empty_ammo();
     void shoot(sf::Time &dt);
     void projectile_calculate(sf::Time &dt );
     void setup();
     
     
+   
    
     void handle(const sf::Event&) override; 
     void update(sf::Time dt) override;
@@ -38,6 +40,7 @@ protected:
     bool oscillate;
     bool width;
     int state;
+    bool fired{false};
     bool fired{false};
 
     sf::Sprite sight;

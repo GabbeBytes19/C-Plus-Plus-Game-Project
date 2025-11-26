@@ -40,21 +40,13 @@ Player::Player(float pos_x,float pos_y,int id)
         sprite.setScale(-2.f,2.f); 
     }
     
-
+    
     position.x = pos_x;
     position.y = pos_y;
 
     sprite.setPosition(position.x, position.y);
 
     hitbox = sprite.getGlobalBounds();
-
-    ////// Hugo TEST////
-    /*
-    GameObjects* proj_1{new Projectiles(360.f, 0.1f, 5, 10.f, 5.f)}; //skapa projektil
-    //GameObjects* proj_1{new Bomb(360.f, 0.1f, 5, 10.f, 5.f)}; 
-    projectiles.push_back(proj_1); //lägg den i lista
-*/
-    
 }
 
 sf::Vector2f Player::get_position() const
@@ -66,6 +58,8 @@ void Player::set_position(const sf::Vector2f& new_pos)
 {
     sf::Vector2f new_x {get_position()};
     sprite.setPosition(new_x.x , new_pos.y);
+    velocityY = 0.f;
+    onGround = true;
 }
 
 void Player::swap_projectile()
@@ -152,9 +146,6 @@ void Player::update(sf::Time dt)
         } 
     }
 
-
-    velocityY += gravity * dt.asSeconds();
-    sprite.move(0, velocityY * dt.asSeconds());
     
     ///////Nedåt mot Projektil///
     for (GameObjects* proj : projectiles) //tar in alla spel objekt, och uppdaterar
@@ -162,6 +153,12 @@ void Player::update(sf::Time dt)
         proj->update(dt); 
     }
 
+    if(!onGround)
+    {
+        velocityY += gravity * dt.asSeconds();
+        sprite.move(0, velocityY * dt.asSeconds()); 
+    }
+ 
     return;
 }
 
