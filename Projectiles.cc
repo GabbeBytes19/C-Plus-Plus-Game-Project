@@ -9,7 +9,8 @@
 #include <numbers>
 
 
-//g++ Projectiles.cc -lsfml-graphics -lsfml-window -lsfml-system
+//g++ Projectiles.cc  
+//g++ Projectiles.cc gameobjects.cc -o game -lsfml-graphics -lsfml-window -lsfml-system
 
 
 
@@ -32,12 +33,15 @@ Projectiles::Projectiles(float deg, float pow, int ammo, float dmg, float r)
     }
 
     sight.setTexture(texture);
+	sf::Vector2u size = texture.getSize();
+
     sight.setScale(0.1,0.1);
     sight.setPosition(0,560);
     
 	kofot.setTexture(kofot_texture);
     kofot.setScale(0.05,0.05);
     kofot.setPosition(20,540);
+	kofot.setOrigin(size.x/2, size.y/2);
 
 
 
@@ -52,7 +56,7 @@ float Projectiles::area_damage()
 
 bool Projectiles::empty_ammo()
 {
-    return true;
+	return ammunution == 0;
 }
 
 void Projectiles::setup()
@@ -79,6 +83,8 @@ void Projectiles::render(sf::RenderWindow& window)
 	window.draw(sight);
 	window.draw(kofot);
 
+
+
 }
 
 void Projectiles::update(sf::Time dt)
@@ -92,20 +98,17 @@ void Projectiles::projectile_calculate(sf::Time &dt )
 
 {
 
- 	 float g = 9.82;
-	 float pi = 3.14159265358979323846;
-     
-	 float real_angle = 360 - degree;
-	 float radius_angle = real_angle * pi/ 180;
-	
+ 	 float gravity = 9.82;
 	 
-	 float v_y = std::sin(radius_angle) * power * 100;
-	 float v_x = std::cos(radius_angle) * power * 100;
+	 x_movement = (v_x * dt.asSeconds());
+	 y_movement = -1 * (v_y* dt.asSeconds() - (gravity* dt.asSeconds() * dt.asSeconds())*0.5);
 
-	 float x_movement = v_x * dt.asSeconds()*100 ;
-	 float y_movement = v_y* dt.asSeconds() - (g*dt.asSeconds() * dt.asSeconds())*0.5;
+	v_y -= gravity * dt.asSeconds();
+	
+	kofot.rotate(0.01);
 	
 	kofot.move(x_movement,y_movement);
+	
 
 }
 
@@ -137,7 +140,8 @@ if ( state == 0 )
 
 		degree -= speed;
 	    }
-       
+        sight.setRotation(degree);
+
 
 	}
 	if ( state == 1 )
@@ -163,24 +167,35 @@ if ( state == 0 )
 		power -= 0.0001;
 
 	    }
+		sight.setScale(power, 0.1);
+		
 	    
 	}
-	  sight.setRotation(degree);
-	  sight.setScale(power, 0.1);
+
 
 	if (state == 2)
-	{
-		projectile_calculate(dt);
-
+	{	
+		//kofot.rotate(10);
+		if ( fired == false)
+		{
+		float pi = 3.14159265358979323846;
+	 	float real_angle = 360 - degree;
+	 	float radius_angle = real_angle * pi/ 180.f;
+	 	v_y = std::sin(radius_angle) * power*250;
+	 	v_x = std::cos(radius_angle) * power*250;
+		
+		fired = true;
+		}
+	projectile_calculate(dt);
 	}
-    
 }
 
 
-
+////////////////////////////////ALLA DESSA LIGER I EGNA CC-FILER/////////////////////
 
 //////////////////////////////Bomb-Klassen/////////////////////
 
+/*
 Bomb::Bomb(float deg, float pow)
     :Projectiles(deg,pow,5,50,30)
 {}
@@ -191,13 +206,27 @@ bool Bomb::bounce()
     return true;
 }
 
+float Bomb::area_damage()
+{
+	return 50;
+
+}
+
 //////////////////////////////Missile-Klassen/////////////////////
 
 Missile::Missile(float deg, float pow)
     :Projectiles(deg,pow,5,30,20)
 {}
 
+
+float Missile::area_damage()
+{
+	return 30;
+
+}
+
 //////////////////////////////Split-Klassen/////////////////////
+
 
 Split::Split(float deg, float pow)
     :Projectiles(deg,pow,5,20,15)
@@ -221,6 +250,12 @@ void Split::split_fire()
 
 }
 
+float Split::area_damage()
+{
+	return 20;
+
+}
+
 //////////////////////////////Default_Weapon-Klassen/////////////////////
 
 Defualt_Weapon::Defualt_Weapon(float deg, float pow)
@@ -228,9 +263,13 @@ Defualt_Weapon::Defualt_Weapon(float deg, float pow)
 {}
 
 
+float Defualt_Weapon::area_damage()
+{
+	return 20;
+
+}
 
 
-/*
 int main()
 {
 
@@ -243,8 +282,10 @@ int main()
     {
         sf::Event event;
 		sf::Time dt{clock.restart()};
+				
         while (window.pollEvent(event))
         {
+	
             if (event.type == sf::Event::Closed)
             {
                 window.close();
@@ -254,16 +295,15 @@ int main()
 		
         }
 	
-		
 		p.update(dt);
         window.clear(sf::Color::White);
         p.render(window);
         window.display();
+		
 
     }
 		
 }
+
 */
-
-
 
