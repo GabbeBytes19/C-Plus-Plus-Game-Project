@@ -25,6 +25,10 @@ public:
     virtual void render(sf::RenderWindow& window);
     virtual void handle(const sf::Event& event); //ref? const?
     void init_game();
+    void pause_game();
+    void go_menu();
+    virtual std::string find_id();
+    virtual int get_selected_index() {return 100000;}
 private:
 
 struct Score
@@ -57,7 +61,10 @@ public:
     void changeState() override; //&stack ska tas in 
     void popState() override; //&Stack ska tas in
     void pushState() override; //&Stack ska tas in
-
+    std::string find_id() override;
+private:
+    sf::Texture texture{};
+    std::string my_id{};
 };
 
 class MenuState :public State
@@ -71,8 +78,16 @@ public:
     void changeState() override; //&stack ska tas in 
     void popState() override; //&Stack ska tas in
     void pushState() override; //&Stack ska tas in
+    std::string find_id() override;
+    int get_selected_index() override;
 
     void showhighscore();
+private:
+    sf::Texture texture{};
+    std::string my_id{};
+    sf::Font font{};
+    std::vector<sf::Text> options{};
+    int selected_index = 0;
 
 };
 
@@ -87,6 +102,7 @@ public:
     void changeState() override; //&stack ska tas in 
     void popState() override; //&Stack ska tas in
     void pushState() override; //&Stack ska tas in
+    std::string find_id() override;
 
     void gameover();
     void save_score(); //&score
@@ -98,4 +114,5 @@ private:
     std::vector<GameObjects*> players {}; //denna knasar
     void next_turn();
     std::size_t player_index = 0;
+    std::string my_id{};
 };
