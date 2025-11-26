@@ -10,6 +10,7 @@
 
 
 //g++ Projectiles.cc  
+//g++ Projectiles.cc gameobjects.cc -o game -lsfml-graphics -lsfml-window -lsfml-system
 
 
 
@@ -190,7 +191,7 @@ if ( state == 0 )
 }
 
 
-
+////////////////////////////////ALLA DESSA LIGER I EGNA CC-FILER/////////////////////
 
 //////////////////////////////Bomb-Klassen/////////////////////
 
@@ -212,7 +213,7 @@ float Bomb::area_damage()
 }
 
 //////////////////////////////Missile-Klassen/////////////////////
-/*
+
 Missile::Missile(float deg, float pow)
     :Projectiles(deg,pow,5,30,20)
 {}
@@ -223,7 +224,7 @@ float Missile::area_damage()
 	return 30;
 
 }
-/*
+
 //////////////////////////////Split-Klassen/////////////////////
 
 
@@ -254,9 +255,9 @@ float Split::area_damage()
 	return 20;
 
 }
-*/
+
 //////////////////////////////Default_Weapon-Klassen/////////////////////
-/*
+
 Defualt_Weapon::Defualt_Weapon(float deg, float pow)
     :Projectiles(deg,pow,10000000,10,15)
 {}
@@ -267,7 +268,7 @@ float Defualt_Weapon::area_damage()
 	return 20;
 
 }
-*/
+
 
 int main()
 {
@@ -304,6 +305,5 @@ int main()
 		
 }
 
-
-
+*/
 
