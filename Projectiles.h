@@ -17,7 +17,7 @@ public:
     void setup();
     
     
-    // Dessa ska du fixa så du kan ärva !
+   
     void handle(const sf::Event&) override; 
     void update(sf::Time dt) override;
     void render(sf::RenderWindow& window) override;
