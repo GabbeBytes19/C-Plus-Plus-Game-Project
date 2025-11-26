@@ -28,6 +28,7 @@ Projectiles::Projectiles(float deg, float pow, int ammo, float dmg, float r)
 
     sight.setTexture(texture);
 	sf::Vector2u size = texture.getSize();
+	
 
     sight.setScale(0.1,0.1);
     sight.setPosition(0,560);
@@ -319,7 +320,7 @@ float Defualt_Weapon::area_damage()
 {
 	return 20;
 
-}
+
 
 void Defualt_Weapon::handle(const sf::Event& e)
 {
