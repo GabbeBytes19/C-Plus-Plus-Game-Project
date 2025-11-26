@@ -39,7 +39,7 @@ Player::Player(float pos_x,float pos_y,int id)
         sprite.setScale(-2.f,2.f); 
     }
     
-
+    
     position.x = pos_x;
     position.y = pos_y;
 
@@ -57,6 +57,8 @@ void Player::set_position(const sf::Vector2f& new_pos)
 {
     sf::Vector2f new_x {get_position()};
     sprite.setPosition(new_x.x , new_pos.y);
+    velocityY = 0.f;
+    onGround = true;
 }
 
 void Player::swap_projectile()
@@ -137,11 +139,12 @@ void Player::update(sf::Time dt)
         } 
     }
 
-
-    velocityY += gravity * dt.asSeconds();
-    sprite.move(0, velocityY * dt.asSeconds());
-    
-
+    if(!onGround)
+    {
+        velocityY += gravity * dt.asSeconds();
+        sprite.move(0, velocityY * dt.asSeconds()); 
+    }
+ 
     return;
 }
 

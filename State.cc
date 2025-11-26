@@ -6,6 +6,7 @@
 #include "player.h"
 #include "terrain.h"
 #include <vector>
+#include <iostream>
 
 ////////////////////////////
 
@@ -149,7 +150,7 @@ GameState::GameState()
     GameObjects* player_1{new Player(100.0f, 100.0f, 1)};
     GameObjects* player_2{new Player(700.0f, 100.0f, 2)};
 
-    sf::Vector2f size{800,100};
+    sf::Vector2f size{800.f,1.f};
     sf::Vector2f pos{0, 500};
     GameObjects* ground{new Terrain(size, pos)};
     object.push_back(ground);
@@ -181,29 +182,35 @@ void GameState::pushState()
 
 void GameState::update(sf::Time dt)
 {
-    sf::Vector2f old_position {(players[1] -> get_position())};
     if (goPause)
     {
         std::cout << "Lösningar för att komma till menu" << std::endl;
     }
-    
+
     for (GameObjects* obj : object) //tar in alla spel objekt, och uppdaterar
     {
         obj->update(dt); 
     }
-    for (GameObjects* obj1 : object)
+
+    for (auto& obj1 : object)
     {
-        for (GameObjects* obj2 : object)
+        if(auto player = dynamic_cast<Player*>(obj1))
         {
-            if(obj1 != obj2)
+            for (auto& obj2 : object)
             {
-                if ( obj1 -> collides(obj2) )
+                if(auto terrain = dynamic_cast<Terrain*>(obj2))
                 {
-                    obj2 -> set_position(old_position);
+                    if ( player -> collides(terrain) )
+                    {
+                        float terrainTop = terrain->get_position().y;
+                        player -> set_position(sf::Vector2f {player->get_position().x, terrainTop});
+                    }
                 }
             }
         }
+       
     }
+    
     return;
 }
 
