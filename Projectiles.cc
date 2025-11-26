@@ -27,13 +27,14 @@ Projectiles::Projectiles(float deg, float pow, int ammo, float dmg, float r)
 	std::cout << "Fel:" << std::endl;
     }
 
-     if (!kofot_texture.loadFromFile("kofot.png"))
+    if (!kofot_texture.loadFromFile("kofot.png"))
     {
 	std::cout << "Fel:" << std::endl;
     }
 
     sight.setTexture(texture);
 	sf::Vector2u size = texture.getSize();
+	
 
     sight.setScale(0.1,0.1);
     sight.setPosition(0,560);
@@ -46,6 +47,19 @@ Projectiles::Projectiles(float deg, float pow, int ammo, float dmg, float r)
 
 
 }
+sf::FloatRect Projectiles::bounds() const
+{
+	return kofot.getGlobalBounds();
+}
+sf::Vector2f Projectiles::get_position() const
+{
+	return kofot.getPosition();
+}
+void Projectiles::set_position(const sf::Vector2f& new_pos)
+{
+
+}
+
 
 
 float Projectiles::area_damage()
@@ -267,9 +281,8 @@ float Defualt_Weapon::area_damage()
 {
 	return 20;
 
-}
 
-*/
+
 int main()
 {
 
@@ -304,6 +317,8 @@ int main()
     }
 		
 }
+*/
+
 
 
 
