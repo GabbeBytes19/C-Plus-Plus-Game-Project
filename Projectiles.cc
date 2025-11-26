@@ -9,7 +9,7 @@
 #include <numbers>
 
 
-//g++ Projectiles.cc -lsfml-graphics -lsfml-window -lsfml-system
+//g++ Projectiles.cc  
 
 
 
@@ -194,6 +194,7 @@ if ( state == 0 )
 
 //////////////////////////////Bomb-Klassen/////////////////////
 
+/*
 Bomb::Bomb(float deg, float pow)
     :Projectiles(deg,pow,5,50,30)
 {}
@@ -211,7 +212,7 @@ float Bomb::area_damage()
 }
 
 //////////////////////////////Missile-Klassen/////////////////////
-
+/*
 Missile::Missile(float deg, float pow)
     :Projectiles(deg,pow,5,30,20)
 {}
@@ -222,8 +223,9 @@ float Missile::area_damage()
 	return 30;
 
 }
-
+/*
 //////////////////////////////Split-Klassen/////////////////////
+
 
 Split::Split(float deg, float pow)
     :Projectiles(deg,pow,5,20,15)
@@ -252,9 +254,9 @@ float Split::area_damage()
 	return 20;
 
 }
-
+*/
 //////////////////////////////Default_Weapon-Klassen/////////////////////
-
+/*
 Defualt_Weapon::Defualt_Weapon(float deg, float pow)
     :Projectiles(deg,pow,10000000,10,15)
 {}
@@ -265,7 +267,7 @@ float Defualt_Weapon::area_damage()
 	return 20;
 
 }
-
+*/
 
 int main()
 {
