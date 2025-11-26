@@ -1,5 +1,6 @@
 #include "player.h"
 #include <iostream>
+#include "Projectiles.h"
 
 using namespace std;
 
@@ -46,6 +47,12 @@ Player::Player(float pos_x,float pos_y,int id)
     sprite.setPosition(position.x, position.y);
 
     hitbox = sprite.getGlobalBounds();
+
+    ////// Hugo TEST////
+    /*
+    GameObjects* proj_1{new Projectiles(360.f, 0.1f, 5, 10.f, 5.f)}; //skapa projektil
+    projectiles.push_back(proj_1); //lägg den i lista
+    */
 }
 
 sf::Vector2f Player::get_position() const
