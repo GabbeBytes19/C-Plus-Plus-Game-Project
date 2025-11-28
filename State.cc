@@ -88,11 +88,15 @@ void State::handle(const sf::Event& event)
         {
             if(event.key.code == sf::Keyboard::Space)
             {
-                state_stack.pop();
-            }
-            if(event.key.code == sf::Keyboard::Escape)
-            {
-                go_menu();
+                int idx = active_state -> get_selected_index();
+                if(idx == 0)
+                {
+                    state_stack.pop();
+                }
+                else if(idx == 2)
+                {
+                    go_menu();
+                }
             }
         }
         if((active_state -> find_id()) == "Menu")
@@ -104,6 +108,14 @@ void State::handle(const sf::Event& event)
                 {
                     init_game();
                 }
+                else if(idx ==1)
+                {
+                    ;
+                }
+                else if(idx == 2)
+                {
+                    request_quit();
+                }
             }
         }
     }
@@ -111,21 +123,47 @@ void State::handle(const sf::Event& event)
     return;
 }
 
+
 std::string State::find_id()
 {
     return "";
+}
+
+void State::request_quit()
+{
+    quit_requested = true;
+}
+
+bool State::wants_quit()
+{
+    return quit_requested;
 }
 
 ////////////////////
 PauseState::PauseState()
     :texture{},my_id{"Pause"}
 {
-    if(!texture.loadFromFile("pause.png"))
+    if(!font.loadFromFile("font.ttf"))
     {
-        throw runtime_error("Kunde inte ladda textur");
+        throw runtime_error("Kunde inte ladda font");
     }
-    sprite.setTexture(texture);
-    sprite.setPosition(100.f, 200.f);
+    vector<string> labels{ "Resume", "Highscore", "Go to Menu"};
+    options.clear();
+    float start_y = 200.f;
+    float x = 200.f;
+    float y_step = 60.f;
+
+    for(size_t i = 0; i < labels.size(); ++i)
+    {
+        sf::Text text;
+        text.setFont(font);
+        text.setString(labels[i]);
+        text.setCharacterSize(32);
+        text.setPosition(x, start_y + i * y_step);
+        text.setFillColor(sf::Color::Black);
+        options.push_back(text);
+    }
+    selected_index = 0;
 };
 
 void PauseState::changeState()
@@ -150,18 +188,49 @@ void PauseState::update(sf::Time /*dt*/)
 
 void PauseState::render(sf::RenderWindow& window)
 {
-    window.draw(sprite);
+    for (std::size_t i = 0; i < options.size(); ++i)
+    {
+        if(static_cast<int>(i) == selected_index)
+        {
+            options[i].setFillColor(sf::Color::Red);
+        }
+        else
+        {
+            options[i].setFillColor(sf::Color::Black);
+        }
+        window.draw(options[i]);
+    }
     return;
 }
 
-void PauseState::handle(const sf::Event& /*event*/)
+void PauseState::handle(const sf::Event& event)
 {
+    if (event.type == sf::Event::KeyPressed)
+    {
+        if (event.key.code == sf::Keyboard::Up)
+        {
+            selected_index--;
+            if (selected_index < 0)
+                selected_index = static_cast<int>(options.size()) - 1;
+        }
+        else if (event.key.code == sf::Keyboard::Down)
+        {
+            selected_index++;
+            if (selected_index >= static_cast<int>(options.size()))
+                selected_index = 0;
+        }
+    }
     return;
 }
 
 string PauseState::find_id() 
 {
     return my_id;
+}
+
+int PauseState::get_selected_index()
+{
+    return selected_index;
 }
 
 //////////////////////////////
@@ -179,10 +248,7 @@ MenuState::MenuState()
     {
         throw runtime_error("Kunde inte ladda font");
     }
-    vector<string> labels{
-        "Starta spel"
-        "Highscore"
-    };
+    vector<string> labels{ "New game", "Highscore", "Quit"};
     options.clear();
     float start_y = 200.f;
     float x = 200.f;
@@ -228,6 +294,10 @@ void MenuState::render(sf::RenderWindow& window)
         if(static_cast<int>(i) == selected_index)
         {
             options[i].setFillColor(sf::Color::Red);
+        }
+        else
+        {
+            options[i].setFillColor(sf::Color::Black);
         }
         window.draw(options[i]);
     }

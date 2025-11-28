@@ -29,6 +29,8 @@ public:
     void go_menu();
     virtual std::string find_id();
     virtual int get_selected_index() {return 100000;}
+    void request_quit();
+    bool wants_quit();
 private:
 
 struct Score
@@ -47,6 +49,7 @@ protected:
     sf::Vector2f velocity{100.f,0.f};
     sf::Vector2u position{0,0};
     bool goPause = false;
+    bool quit_requested = false;
 
 };
 
@@ -62,9 +65,13 @@ public:
     void popState() override; //&Stack ska tas in
     void pushState() override; //&Stack ska tas in
     std::string find_id() override;
+    int get_selected_index() override;
 private:
     sf::Texture texture{};
     std::string my_id{};
+    sf::Font font{};
+    std::vector<sf::Text> options{};
+    int selected_index = 0;
 };
 
 class MenuState :public State
