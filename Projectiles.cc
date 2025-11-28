@@ -220,7 +220,6 @@ Bomb::Bomb(float deg, float pow)
  void Bomb::render(sf::RenderWindow& window)
  {
 	window.draw(bomb2);
-	window.draw(sight);
 
  }
 
@@ -250,13 +249,26 @@ float Bomb::area_damage()
 
 
 
-/*
+
 
 //////////////////////////////Missile-Klassen/////////////////////
 
 Missile::Missile(float deg, float pow)
     :Projectiles(deg,pow,5,30,20)
-{}
+{
+
+	if (!missile_texture.loadFromFile("missile.png"))
+    {
+	std::cout << "Fel:" << std::endl;
+    }
+
+
+	missile.setTexture(missile_texture);
+    missile.setScale(1,1);
+    missile.setPosition(20,540);
+	missile.setRotation(45);
+
+}
 
 
 float Missile::area_damage()
@@ -264,13 +276,44 @@ float Missile::area_damage()
 	return 30;
 
 }
+void Missile::render(sf::RenderWindow& window)
+{
+	window.draw(missile);
+	Projectiles::render(window);
+
+
+}
+void Missile::handle(const sf::Event& e)
+{
+	Projectiles::handle(e);
+}
+void Missile::update(sf::Time dt)
+{
+	Projectiles::update(dt); 
+	missile.move(x_movement*5,y_movement*5);
+}
+
+
+
+
 
 //////////////////////////////Split-Klassen/////////////////////
 
 
 Split::Split(float deg, float pow)
     :Projectiles(deg,pow,5,20,15)
-{}
+{
+
+	if (!drone_texture.loadFromFile("drone.png"))
+    {
+	std::cout << "Fel:" << std::endl;
+    }
+
+
+	drone.setTexture(drone_texture);
+    drone.setScale(0.5,0.5);
+    drone.setPosition(20,540);
+}
 
 bool Split::have_splitted()
 {
@@ -296,8 +339,35 @@ float Split::area_damage()
 
 }
 
+void Split::render(sf::RenderWindow& window)
+{
+	window.draw(drone);
+	Projectiles::render(window);
+
+
+}
+void Split::handle(const sf::Event& e)
+{
+	Projectiles::handle(e);
+}
+void Split::update(sf::Time dt)
+{
+	Projectiles::update(dt); 
+	drone.move(x_movement*5,y_movement*5);
+
+}
+
+
+
+
+
+
+
+
+
+
 //////////////////////////////Default_Weapon-Klassen/////////////////////
-*/
+
 Defualt_Weapon::Defualt_Weapon(float deg, float pow)
     :Projectiles(deg,pow,10000000,10,15)
 {
@@ -319,7 +389,7 @@ Defualt_Weapon::Defualt_Weapon(float deg, float pow)
 float Defualt_Weapon::area_damage()
 {
 	return 20;
-
+}
 
 
 void Defualt_Weapon::handle(const sf::Event& e)
@@ -335,7 +405,10 @@ void Defualt_Weapon::update(sf::Time dt)
 {
 	Projectiles::update(dt); 
 	kofot.move(x_movement*5,y_movement*5);
-	kofot.rotate(0.01);
+	if ( fired == true )
+	{
+		kofot.rotate(0.01);
+	}
 
 
 }
@@ -343,7 +416,8 @@ void Defualt_Weapon::update(sf::Time dt)
 void Defualt_Weapon::render(sf::RenderWindow& window)
 {
 	window.draw(kofot);
-	window.draw(sight);
+	Projectiles::render(window);
+
 
 }
 
@@ -360,7 +434,7 @@ void Projectiles::render(sf::RenderWindow& window)
 	window.draw(sight);
 }
 
-/*
+
 int main()
 {
 
@@ -369,7 +443,9 @@ int main()
 	
     //Projectiles p(360.f, 0.1f, 5, 10.f, 5.f);
 	//Bomb p(360.f, 0.1f);
-	Defualt_Weapon p(360.f, 0.1f);
+	//Defualt_Weapon p(360.f, 0.1f);
+	//Missile p(360.f, 0.1f);
+	Split p(360.f, 0.1f);
 
 	sf::Clock clock;
 
@@ -399,6 +475,6 @@ int main()
     }
 		
 }
-*/
+
 
 

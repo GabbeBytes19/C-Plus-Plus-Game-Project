@@ -66,17 +66,12 @@ public:
     bool bounce();
     float area_damage() override;
     void render(sf::RenderWindow& window) override;
-    sf::Sprite bomb2;
-    sf::Texture bomb2_texture;
     void handle(const sf::Event&) override; 
     void update(sf::Time dt) override;
 
-
-   
-
-
-
 public:
+    sf::Sprite bomb2;
+    sf::Texture bomb2_texture;
 
 
 };
@@ -87,6 +82,11 @@ public:
     Missile(float deg, float pow);
     float area_damage() override;
     void render(sf::RenderWindow& window) override;
+    void handle(const sf::Event& e) override; 
+    void update(sf::Time dt) override;
+private:
+    sf::Sprite missile;
+    sf::Texture missile_texture;
   
     
 };
@@ -101,8 +101,12 @@ public:
     void split_fire();
     float area_damage() override;
     void render(sf::RenderWindow& window) override;
+    void handle(const sf::Event& e) override; 
+    void update(sf::Time dt) override;
    
-   
+private:
+    sf::Sprite drone;
+    sf::Texture drone_texture;
 
 };
 
