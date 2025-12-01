@@ -31,7 +31,7 @@ Projectiles::Projectiles(float deg, float pow, int ammo, float dmg, float r)
 
 
     sight.setTexture(texture);
-	sf::Vector2u size = texture.getSize();
+	//sf::Vector2u size = texture.getSize();
 
 	//sf::Vector2u size = texture.getSize();
 	
@@ -64,7 +64,7 @@ sf::Vector2f Projectiles::get_position() const
 	return sprite.getPosition();
 }
 
-void Projectiles::set_position(const sf::Vector2f& new_pos)
+void Projectiles::set_position(const sf::Vector2f& /*new_pos*/)
 {
 
 
@@ -239,6 +239,7 @@ Bomb::Bomb(float deg, float pow)
  void Bomb::render(sf::RenderWindow& window)
  {
 	window.draw(bomb2);
+	Projectiles::render(window);
 
  }
 
@@ -283,12 +284,6 @@ void Bomb::set_turn(int set_state)
 	state = set_state;
 }
 
-void Bomb::set_turn(int set_state)
-{
-	state = set_state;
-}
-
-
 
 
 
@@ -310,7 +305,7 @@ Missile::Missile(float deg, float pow)
 	missile.setRotation(45);
 
 }
-{}
+
 
 
 
@@ -384,11 +379,6 @@ float Split::area_damage()
 
 }
 
-float Split::area_damage()
-{
-	return 20;
-
-}
 
 void Split::render(sf::RenderWindow& window)
 {
@@ -485,7 +475,7 @@ void Projectiles::render(sf::RenderWindow& window)
 }
 
 
-//*/
+
 /*
 int main()
 {
@@ -532,5 +522,5 @@ int main()
 		
 }
 
-
+*/
 
