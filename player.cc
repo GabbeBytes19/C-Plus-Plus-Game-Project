@@ -6,7 +6,7 @@ using namespace std;
 
 Player::Player(float pos_x,float pos_y,int id)
     :GameObjects{}, velocityX{100.f}, velocityY{0.f}, activeProjectile{}, projectiles{}, 
-    health{100}, texture{}, player_id{id}, active_turn{-1}, stamina{100.f}, groundY{500.f}, onGround{false}
+    health{100}, texture{}, player_id{id}, active_turn{-1}, stamina{100.f}, onGround{false}, health_texture{}, health_sprite{}
 {
     if(player_id == 1)
     {
@@ -51,6 +51,16 @@ Player::Player(float pos_x,float pos_y,int id)
     GameObjects* test_bomb{new Bomb(360.f, 0.1f)};
     projectiles.push_back(test_bomb);
 
+    if (!health_texture.loadFromFile("images/heart_sprite01.png"))
+    {
+        throw runtime_error("Kunde inte ladda textur (health)");
+    }
+
+    health_sprite.setTexture(health_texture);
+    sf::Vector2u sizeH = health_texture.getSize();
+    health_sprite.setOrigin(sizeH.x / 2.f, sizeH.y);
+    
+
 }
 
 sf::Vector2f Player::get_position() const
@@ -64,6 +74,64 @@ void Player::set_position(const sf::Vector2f& new_pos)
     sprite.setPosition(new_x.x , new_pos.y);
     velocityY = 0.f;
     onGround = true;
+}
+
+void Player::health_pos()
+{
+    sf::Vector2f player_pos{get_position()};
+    sf::FloatRect bounds = sprite.getGlobalBounds();
+    float barX = player_pos.x;
+    float barY = bounds.top - 10;
+
+    if(player_id == 1)
+    {
+        health_sprite.setPosition(barX, barY -10);
+    }
+    else if(player_id == 2)
+    {
+        health_sprite.setPosition(barX+4, barY -10);
+    }
+}
+
+void Player::updateHealthTexture()
+{
+    if((health > 60) and (health <= 80))
+    {
+        if (!health_texture.loadFromFile("images/heart_sprite02.png"))
+        {
+        throw runtime_error("Kunde inte ladda textur (health)");
+        }
+    }
+    else if(health > 40)
+    {
+        if (!health_texture.loadFromFile("images/heart_sprite03.png"))
+        {
+        throw runtime_error("Kunde inte ladda textur (health)");
+        }
+    }
+    else if(health > 20)
+    {
+        if (!health_texture.loadFromFile("images/heart_sprite04.png"))
+        {
+        throw runtime_error("Kunde inte ladda textur (health)");
+        }
+    }
+    else if(health > 0)
+    {
+        if (!health_texture.loadFromFile("images/heart_sprite05.png"))
+        {
+        throw runtime_error("Kunde inte ladda textur (health)");
+        }
+    }
+    else if(health <= 0)
+    {
+        if (!health_texture.loadFromFile("images/heart_sprite06.png"))
+        {
+        throw runtime_error("Kunde inte ladda textur (health)");
+        }
+    }
+
+    health_sprite.setTexture(health_texture);
 }
 
 void Player::swap_projectile()
@@ -81,9 +149,11 @@ void Player::move(sf::Vector2f /*direction*/)
     return;
 }
 
-void Player::takeDamage(int /*amount*/)
+void Player::takeDamage(int amount)
 {
-    return;
+    health -= amount;
+    updateHealthTexture();
+
 }
 
 void Player::handle(const sf::Event& event)
@@ -169,12 +239,14 @@ void Player::update(sf::Time dt)
         velocityY += gravity * dt.asSeconds();
         sprite.move(0, velocityY * dt.asSeconds()); 
     }
- 
+
+    health_pos();
     return;
 }
 
 void Player::render(sf::RenderWindow& window)
 {
+    window.draw(health_sprite);
     window.draw(sprite);
     if (active_turn != -1 and active_turn != 0) //körs för alla värden utom -1 & 0
     {
