@@ -64,9 +64,8 @@ int main()
 int main()
 {
     sf::RenderWindow window(sf::VideoMode(800,600), "exempel");
-    State test_state{};
-    test_state.init_game();
-    //GameState s2{};
+    State test_state{window.getSize()};
+    test_state.go_menu();
     sf::Clock clock;
 
     while (window.isOpen())

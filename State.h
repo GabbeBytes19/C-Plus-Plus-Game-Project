@@ -15,7 +15,7 @@
 class State
 {
 public:
-    State();
+    State(const sf::Vector2u& windowSize);
     virtual ~State();
     virtual void changeState(); //&stack ska tas in 
     virtual void popState(); //&Stack ska tas in
@@ -41,6 +41,7 @@ struct Score
 };
 
 protected:
+    sf::Vector2u windowSize;
     std::stack<State*> state_stack {};
     std::vector<Score> highscore_list {}; 
 
@@ -56,7 +57,7 @@ protected:
 class PauseState :public State
 {
 public:
-    PauseState();
+    PauseState(const sf::Vector2u& windowSize);
     void update(sf::Time dt) override; 
     void render(sf::RenderWindow& window) override;
     void handle(const sf::Event& event) override;  //ref? const?
@@ -77,7 +78,7 @@ private:
 class MenuState :public State
 {
 public:
-    MenuState();
+    MenuState(const sf::Vector2u& windowSize);
     void update(sf::Time dt) override;
     void render(sf::RenderWindow& window) override;
     void handle(const sf::Event& event) override;
@@ -101,7 +102,7 @@ private:
 class GameState :public State
 {
 public:
-    GameState();
+    GameState(const sf::Vector2u& windowSize);
     void update(sf::Time dt) override; //sf::Time
     void render(sf::RenderWindow& window) override;
     void handle(const sf::Event& event) override; 
