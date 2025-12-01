@@ -22,6 +22,8 @@ public:
     sf::Vector2f get_position() const override;
     void set_position(const sf::Vector2f& new_pos) override;
     int return_state() override;
+    void health_pos();
+    void updateHealthTexture();
     
 
 private:
@@ -35,8 +37,9 @@ private:
     //bool active_turn{};
     int active_turn{};
     float stamina{};
-    float groundY{};
     bool onGround{};
+    sf::Texture health_texture{};
+    sf::Sprite health_sprite{};
 };
 
 #endif
