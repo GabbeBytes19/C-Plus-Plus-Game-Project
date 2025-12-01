@@ -6,7 +6,9 @@ using namespace std;
 
 Player::Player(float pos_x,float pos_y,int id)
     :GameObjects{}, velocityX{100.f}, velocityY{0.f}, activeProjectile{}, projectiles{}, 
-    health{100}, texture{}, player_id{id}, active_turn{-1}, stamina{100.f}, groundY{500.f}, onGround{false}
+    health{100}, texture{}, player_id{id}, active_turn{-1}, stamina{100.f}, groundY{500.f}, 
+    onGround{false}, proj_index{}
+
 {
     if(player_id == 1)
     {
@@ -49,7 +51,9 @@ Player::Player(float pos_x,float pos_y,int id)
     hitbox = sprite.getGlobalBounds();
 
     GameObjects* test_bomb{new Bomb(360.f, 0.1f)};
+    GameObjects* test_kofot{new Defualt_Weapon(360.f, 0.1f)};
     projectiles.push_back(test_bomb);
+    projectiles.push_back(test_kofot);
 
 }
 
@@ -89,8 +93,17 @@ void Player::takeDamage(int /*amount*/)
 void Player::handle(const sf::Event& event)
 {
     //if (active_turn == 1 or active_turn == 2 ) //ändrat
+    if (event.type == sf::Event::KeyPressed)
+    {
+        if (event.key.code == sf::Keyboard::Q)
+        {
+            next_proj();
+        }
+    }
+    
     if (active_turn != -1)
     {
+        /*
         for (GameObjects* proj : projectiles) //tar in alla spel objekt, och uppdaterar
         if(active_turn == 0)
         {
@@ -99,6 +112,15 @@ void Player::handle(const sf::Event& event)
         else
         {
             proj->handle(event); 
+        }
+        */
+        if(active_turn == 0)
+        {
+            projectiles[proj_index] -> set_turn(-1);
+        }
+        else
+        {
+            projectiles[proj_index] -> handle(event);
         }
     }
     
@@ -158,10 +180,8 @@ void Player::update(sf::Time dt)
         } 
 
         ///////Nedåt mot Projektil///
-        for (GameObjects* proj : projectiles) //tar in alla spel objekt, och uppdaterar
-            {
-                proj->update(dt); 
-            }
+
+        projectiles[proj_index] ->update(dt);
     }
 
     if(!onGround)
@@ -178,10 +198,7 @@ void Player::render(sf::RenderWindow& window)
     window.draw(sprite);
     if (active_turn != -1 and active_turn != 0) //körs för alla värden utom -1 & 0
     {
-        for (GameObjects* proj : projectiles) //tar in alla spel objekt, och uppdaterar
-        {
-            proj->render(window); 
-        }
+        projectiles[proj_index] -> render(window);
     }
     return;
 }
@@ -200,36 +217,17 @@ int Player::return_state()
 }
 
 
-
 sf::FloatRect Player::bounds() const
 {
     return sprite.getGlobalBounds();
 }
 
-/*int main()
+void Player::next_proj()
 {
-    sf::RenderWindow window(sf::VideoMode(1500,1000), "exempel");
-    sf::Clock clock;
-
-    Player p{100.f,600.f,2};
-
-    while (window.isOpen())
+    int curr_state {projectiles[proj_index]->return_state()};
+    if (curr_state == 0)
     {
-        sf::Event event; //T.ex. tangetinput 
-
-        sf::Time delta{clock.restart()};   
-
-        while (window.pollEvent(event)) //kö med händelser i fönstret
-        {
-            if (event.type == sf::Event::Closed) 
-            {
-                window.close();
-            }
-        }
-        p.update(delta);
-        window.clear(sf::Color::White);
-        p.render(window);
-        window.display();
+        proj_index = (proj_index +1) % projectiles.size();
+        projectiles[proj_index] -> set_turn(curr_state);
     }
-    return 0;
-}*/
+}

@@ -22,6 +22,7 @@ public:
     sf::Vector2f get_position() const override;
     void set_position(const sf::Vector2f& new_pos) override;
     int return_state() override;
+    void next_proj();
     
 
 private:
@@ -37,6 +38,7 @@ private:
     float stamina{};
     float groundY{};
     bool onGround{};
+    int proj_index{};
 };
 
 #endif

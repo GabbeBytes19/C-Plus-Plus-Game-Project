@@ -27,6 +27,8 @@ public:
     sf::FloatRect bounds() const override;
     sf::Vector2f get_position() const override;
     void set_position(const sf::Vector2f& new_pos) override;
+    void set_turn(int state) override;
+    int return_state() override;
 
 protected:
 
