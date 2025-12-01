@@ -1,11 +1,12 @@
 #include "player.h"
 #include <iostream>
+#include "Projectiles.h"
 
 using namespace std;
 
 Player::Player(float pos_x,float pos_y,int id)
     :GameObjects{}, velocityX{100.f}, velocityY{0.f}, activeProjectile{}, projectiles{}, 
-    health{100}, texture{}, player_id{id}, active_turn{false}, stamina{100.f}, groundY{500.f}, onGround{false}
+    health{100}, texture{}, player_id{id}, active_turn{-1}, stamina{100.f}, groundY{500.f}, onGround{false}
 {
     if(player_id == 1)
     {
@@ -39,13 +40,17 @@ Player::Player(float pos_x,float pos_y,int id)
         sprite.setScale(-2.f,2.f); 
     }
     
-
+    
     position.x = pos_x;
     position.y = pos_y;
 
     sprite.setPosition(position.x, position.y);
 
     hitbox = sprite.getGlobalBounds();
+
+    GameObjects* test_bomb{new Bomb(360.f, 0.1f)};
+    projectiles.push_back(test_bomb);
+
 }
 
 sf::Vector2f Player::get_position() const
@@ -57,6 +62,8 @@ void Player::set_position(const sf::Vector2f& new_pos)
 {
     sf::Vector2f new_x {get_position()};
     sprite.setPosition(new_x.x , new_pos.y);
+    velocityY = 0.f;
+    onGround = true;
 }
 
 void Player::swap_projectile()
@@ -79,8 +86,22 @@ void Player::takeDamage(int /*amount*/)
     return;
 }
 
-void Player::handle(const sf::Event& /*event*/)
+void Player::handle(const sf::Event& event)
 {
+    //if (active_turn == 1 or active_turn == 2 ) //ändrat
+    if (active_turn != -1)
+    {
+        for (GameObjects* proj : projectiles) //tar in alla spel objekt, och uppdaterar
+        if(active_turn == 0)
+        {
+            proj->set_turn(-1);
+        }
+        else
+        {
+            proj->handle(event); 
+        }
+    }
+    
     return;
 }
 
@@ -89,11 +110,11 @@ void Player::update(sf::Time dt)
     const float gravity = 981.f;
     float speed {dt.asSeconds() * velocityX};
 
-    if (active_turn)
+    if (active_turn != -1) //ändrat
     {
         if(stamina > 0)
         {
-            if(player_id == 1)
+            if(player_id == 1 and active_turn == 0)
             {
                 if(sf::Keyboard::isKeyPressed(sf::Keyboard::Key::D))
                 {
@@ -108,7 +129,7 @@ void Player::update(sf::Time dt)
                     stamina -= speed;
                 }
             }
-            else if(player_id == 2)
+            else if(player_id == 2 and active_turn == 0)
             {
                 if(sf::Keyboard::isKeyPressed(sf::Keyboard::Key::Right))
                 {
@@ -135,29 +156,50 @@ void Player::update(sf::Time dt)
                 sprite.setScale(-2.f,2.f);
             }
         } 
+
+        ///////Nedåt mot Projektil///
+        for (GameObjects* proj : projectiles) //tar in alla spel objekt, och uppdaterar
+            {
+                proj->update(dt); 
+            }
     }
 
-
-    velocityY += gravity * dt.asSeconds();
-    sprite.move(0, velocityY * dt.asSeconds());
-    
-
+    if(!onGround)
+    {
+        velocityY += gravity * dt.asSeconds();
+        sprite.move(0, velocityY * dt.asSeconds()); 
+    }
+ 
     return;
 }
 
 void Player::render(sf::RenderWindow& window)
 {
     window.draw(sprite);
+    if (active_turn != -1 and active_turn != 0) //körs för alla värden utom -1 & 0
+    {
+        for (GameObjects* proj : projectiles) //tar in alla spel objekt, och uppdaterar
+        {
+            proj->render(window); 
+        }
+    }
     return;
 }
 
-void Player::set_turn(bool state)
+void Player::set_turn(int state) //ändrat från bool
 {
     active_turn = state;
     velocityY = 0.f;
     stamina = 100.f;
     return ;
 }
+
+int Player::return_state()
+{
+    return active_turn;
+}
+
+
 
 sf::FloatRect Player::bounds() const
 {

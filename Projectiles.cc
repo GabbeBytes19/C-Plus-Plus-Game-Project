@@ -13,12 +13,16 @@
 //g++ Projectiles.cc gameobjects.cc -lsfml-graphics -lsfml-window -lsfml-system
 
 
+//g++ Projectiles.cc  
+//g++ Projectiles.cc gameobjects.cc -lsfml-graphics -lsfml-window -lsfml-system
+
+
 
 
 /////////////////////////Projectiles-Klassen//////////////////////////////////
 Projectiles::Projectiles(float deg, float pow, int ammo, float dmg, float r)
     :degree(deg),power(pow),ammunution(ammo),damage(dmg),radius(r),speed(0.01f),
-      oscillate(false),width(false),state(0),sight{},texture{}
+      oscillate(false),width(false),state(-1),sight{},texture{}
 {
     if (!texture.loadFromFile("arrow.jpg"))
     {
@@ -28,10 +32,17 @@ Projectiles::Projectiles(float deg, float pow, int ammo, float dmg, float r)
 
     sight.setTexture(texture);
 	sf::Vector2u size = texture.getSize();
+
+	//sf::Vector2u size = texture.getSize();
 	
 
     sight.setScale(0.1,0.1);
     sight.setPosition(0,560);
+    
+	//kofot.setTexture(kofot_texture);
+    //kofot.setScale(0.05,0.05);
+    //kofot.setPosition(20,540);
+	//kofot.setOrigin(size.x/2, size.y/2);
  
 
 	sprite.setScale(0.05,0.05);
@@ -68,6 +79,7 @@ float Projectiles::area_damage()
 
 bool Projectiles::empty_ammo()
 {
+	return ammunution == 0;
 	return ammunution == 0;
 }
 
@@ -109,6 +121,7 @@ void Projectiles::projectile_calculate(sf::Time &dt )
 	
 	//kofot.rotate(0.01);
 	//kofot.move(x_movement,y_movement);
+	///////bortkommentare de ovan^^
 	sprite.move(x_movement,y_movement);
 	
 
@@ -144,6 +157,8 @@ if ( state == 0 )
 	    }
         sight.setRotation(degree);
 
+        sight.setRotation(degree);
+
 
 	}
 	if ( state == 1 )
@@ -171,8 +186,11 @@ if ( state == 0 )
 	    }
 		sight.setScale(power, 0.1);
 		
+		sight.setScale(power, 0.1);
+		
 	    
 	}
+
 
 
 	if (state == 2)
@@ -192,6 +210,7 @@ if ( state == 0 )
 }
 
 
+////////////////////////////////ALLA DESSA LIGER I EGNA CC-FILER/////////////////////
 ////////////////////////////////ALLA DESSA LIGER I EGNA CC-FILER/////////////////////
 
 //////////////////////////////Bomb-Klassen/////////////////////
@@ -224,9 +243,21 @@ Bomb::Bomb(float deg, float pow)
  }
 
 
- void Bomb::handle(sf::Event const& e)
+ void Bomb::handle(sf::Event const& event)
  {
-	Projectiles::handle(e);
+	if (state == -1) //nytt skott
+	{
+		//////////
+		////Lade till detta men går nog att snygga till + sprite också nollställning?
+		fired = false;
+		v_x = 0;
+		v_y = 0;
+		x_movement = 0;
+		y_movement = 0;
+		bomb2.setPosition(20,540); //få tag på players plats?
+		///////////////////
+	}
+	Projectiles::handle(event);
  }
 
  void Bomb::update(sf::Time dt)
@@ -245,6 +276,16 @@ float Bomb::area_damage()
 {
 	return 50;
 
+}
+
+void Bomb::set_turn(int set_state)
+{
+	state = set_state;
+}
+
+void Bomb::set_turn(int set_state)
+{
+	state = set_state;
 }
 
 
@@ -269,6 +310,9 @@ Missile::Missile(float deg, float pow)
 	missile.setRotation(45);
 
 }
+{}
+
+
 
 
 float Missile::area_damage()
@@ -298,6 +342,7 @@ void Missile::update(sf::Time dt)
 
 
 //////////////////////////////Split-Klassen/////////////////////
+
 
 
 Split::Split(float deg, float pow)
@@ -330,6 +375,12 @@ sf::Vector2f Split::get_split_position()
 
 void Split::split_fire()
 {
+
+}
+
+float Split::area_damage()
+{
+	return 20;
 
 }
 
@@ -391,11 +442,10 @@ float Defualt_Weapon::area_damage()
 	return 20;
 }
 
-
-void Defualt_Weapon::handle(const sf::Event& e)
+void Defualt_Weapon::handle(const sf::Event& event)
 {
 
-	Projectiles::handle(e);
+	Projectiles::handle(event);
 }
 
 
@@ -435,6 +485,8 @@ void Projectiles::render(sf::RenderWindow& window)
 }
 
 
+//*/
+/*
 int main()
 {
 
@@ -454,8 +506,10 @@ int main()
         sf::Event event;
 		sf::Time dt{clock.restart()};
 				
+				
         while (window.pollEvent(event))
         {
+	
 	
             if (event.type == sf::Event::Closed)
             {
@@ -466,10 +520,12 @@ int main()
 		
         }
 	
+	
 		p.update(dt);
         window.clear(sf::Color::White);
         p.render(window);
         window.display();
+		
 		
 
     }

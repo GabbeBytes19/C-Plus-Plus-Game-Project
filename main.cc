@@ -81,6 +81,10 @@ int main()
                 window.close();
             }
             test_state.handle(event);
+            if(test_state.wants_quit())
+            {
+                window.close();
+            }
         }
 
         test_state.update(dt);

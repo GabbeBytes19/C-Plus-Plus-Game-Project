@@ -33,7 +33,7 @@ bool GameObjects::collides(GameObjects* const other) const
     return bounds().intersects(other->bounds());
 }
 
-void GameObjects::set_turn(bool /*state*/)
+void GameObjects::set_turn(int /*state*/)
 {
     return;
 }

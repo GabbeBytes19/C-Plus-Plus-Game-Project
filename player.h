@@ -17,10 +17,11 @@ public:
     void handle(const sf::Event& event) override;
     void update(sf::Time dt) override;
     void render(sf::RenderWindow& window) override;
-    void set_turn(bool state) override;
+    void set_turn(int state) override; //ändat bool
     sf::FloatRect bounds() const override;
     sf::Vector2f get_position() const override;
     void set_position(const sf::Vector2f& new_pos) override;
+    int return_state() override;
     
 
 private:
@@ -31,7 +32,8 @@ private:
     int health{};
     sf::Texture texture{};
     int player_id{};
-    bool active_turn{};
+    //bool active_turn{};
+    int active_turn{};
     float stamina{};
     float groundY{};
     bool onGround{};
