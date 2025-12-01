@@ -209,6 +209,16 @@ if ( state == 0 )
 	}
 }
 
+void Projectiles::set_turn(int set_state)
+{
+	state = set_state;
+}
+
+int Projectiles::return_state()
+{
+	return state;
+}
+
 
 ////////////////////////////////ALLA DESSA LIGER I EGNA CC-FILER/////////////////////
 ////////////////////////////////ALLA DESSA LIGER I EGNA CC-FILER/////////////////////
@@ -258,6 +268,7 @@ Bomb::Bomb(float deg, float pow)
 		bomb2.setPosition(20,540); //få tag på players plats?
 		///////////////////
 	}
+	Projectiles::set_turn(state);
 	Projectiles::handle(event);
  }
 
