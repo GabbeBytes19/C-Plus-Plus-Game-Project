@@ -11,8 +11,8 @@
 using namespace std;
 ////////////////////////////
 
-State::State()
-    :highscore_list{}
+State::State(const sf::Vector2u & windowSize)
+    :windowSize{windowSize}, highscore_list{}
     //state_stack{}
 {
 };
@@ -22,19 +22,19 @@ State::~State()
 
 void State::init_game()
 {
-    State* play_state = new GameState() ; 
+    State* play_state = new GameState(windowSize) ; 
     state_stack.push(play_state);
 }
 
 void State::pause_game()
 {
-    State* pause_state = new PauseState();
+    State* pause_state = new PauseState(windowSize);
     state_stack.push(pause_state);
 }
 
 void State:: go_menu()
 {
-    State* menu_state = new MenuState();
+    State* menu_state = new MenuState(windowSize);
     state_stack.push(menu_state);
 }
 
@@ -140,8 +140,8 @@ bool State::wants_quit()
 }
 
 ////////////////////
-PauseState::PauseState()
-    :texture{},my_id{"Pause"}
+PauseState::PauseState(const sf::Vector2u& windowSize)
+    :State(windowSize), texture{}, my_id{"Pause"}
 {
     if(!font.loadFromFile("font.ttf"))
     {
@@ -149,9 +149,10 @@ PauseState::PauseState()
     }
     vector<string> labels{ "Resume", "Highscore", "Go to Menu"};
     options.clear();
-    float start_y = 200.f;
-    float x = 200.f;
     float y_step = 60.f;
+    float totalHeight = y_step * static_cast<float>(labels.size());
+    float start_y = (static_cast<float>(windowSize.y) - totalHeight) / 2.f;
+    float center_x = static_cast<float>(windowSize.x) / 2.f;
 
     for(size_t i = 0; i < labels.size(); ++i)
     {
@@ -159,8 +160,14 @@ PauseState::PauseState()
         text.setFont(font);
         text.setString(labels[i]);
         text.setCharacterSize(32);
-        text.setPosition(x, start_y + i * y_step);
         text.setFillColor(sf::Color::Black);
+        
+        sf::FloatRect bounds = text.getLocalBounds();
+        text.setOrigin(
+            bounds.left + bounds.width / 2.f,
+            bounds.top + bounds.height / 2.f);
+        text.setPosition(
+            center_x, start_y + static_cast<float>(i)*y_step);
         options.push_back(text);
     }
     selected_index = 0;
@@ -234,8 +241,8 @@ int PauseState::get_selected_index()
 }
 
 //////////////////////////////
-MenuState::MenuState()
-    :texture{}, my_id{"Menu"}
+MenuState::MenuState(const sf::Vector2u& windowSize)
+    :State(windowSize), texture{}, my_id{"Menu"}
 {
     /*if(!texture.loadFromFile("menu.jpeg"))
     {
@@ -250,9 +257,10 @@ MenuState::MenuState()
     }
     vector<string> labels{ "New game", "Highscore", "Quit"};
     options.clear();
-    float start_y = 200.f;
-    float x = 200.f;
     float y_step = 60.f;
+    float totalHeight = y_step * static_cast<float>(labels.size());
+    float start_y = (static_cast<float>(windowSize.y) - totalHeight) / 2.f;
+    float center_x = static_cast<float>(windowSize.x) / 2.f;
 
     for(size_t i = 0; i < labels.size(); ++i)
     {
@@ -260,8 +268,14 @@ MenuState::MenuState()
         text.setFont(font);
         text.setString(labels[i]);
         text.setCharacterSize(32);
-        text.setPosition(x, start_y + i * y_step);
         text.setFillColor(sf::Color::Black);
+
+        sf::FloatRect bounds = text.getLocalBounds();
+        text.setOrigin(
+            bounds.left + bounds.width / 2.f,
+            bounds.top + bounds.height / 2.f);
+        text.setPosition(
+            center_x, start_y + static_cast<float>(i)*y_step);
         options.push_back(text);
     }
     selected_index = 0;
@@ -293,6 +307,7 @@ void MenuState::render(sf::RenderWindow& window)
     {
         if(static_cast<int>(i) == selected_index)
         {
+
             options[i].setFillColor(sf::Color::Red);
         }
         else
@@ -339,8 +354,8 @@ int MenuState::get_selected_index()
     return selected_index;
 }
 /////////////////////////////
-GameState::GameState()
-    :object{} , my_id{"Game"}
+GameState::GameState(const sf::Vector2u& windowSize)
+    :State(windowSize), object{} , my_id{"Game"}
 {
     GameObjects* player_1{new Player(100.0f, 100.0f, 1)};
     GameObjects* player_2{new Player(700.0f, 100.0f, 2)};
