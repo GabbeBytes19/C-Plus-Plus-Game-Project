@@ -23,8 +23,11 @@ public:
     void set_position(const sf::Vector2f& new_pos) override;
     int return_state() override;
     void next_proj();
+<<<<<<< HEAD
     void health_pos();
     void updateHealthTexture();
+=======
+
     
 
 private:
@@ -39,9 +42,12 @@ private:
     int active_turn{};
     float stamina{};
     bool onGround{};
+<<<<<<< HEAD
     sf::Texture health_texture{};
     sf::Sprite health_sprite{};
+=======
     int proj_index{};
+>>>>>>> 6d61b2f (Det går nu att byta vapen och bara en projektil är aktiv åt gången)
 };
 
 #endif

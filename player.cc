@@ -7,8 +7,10 @@ using namespace std;
 Player::Player(float pos_x,float pos_y,int id)
     :GameObjects{}, velocityX{100.f}, velocityY{0.f}, activeProjectile{}, projectiles{}, 
     health{100}, texture{}, player_id{id}, active_turn{-1}, stamina{100.f}, 
+    
     onGround{false}, proj_index{}
-, health_texture{}, health_sprite{}
+, health_texture{}, health_sprite{}, proj_index{}
+
 {
     if(player_id == 1)
     {
@@ -54,6 +56,17 @@ Player::Player(float pos_x,float pos_y,int id)
     GameObjects* test_kofot{new Defualt_Weapon(360.f, 0.1f)};
     projectiles.push_back(test_bomb);
     projectiles.push_back(test_kofot);
+    projectiles.push_back(test_kofot);
+
+    if (!health_texture.loadFromFile("images/heart_sprite01.png"))
+    {
+        throw runtime_error("Kunde inte ladda textur (health)");
+    }
+
+    health_sprite.setTexture(health_texture);
+    sf::Vector2u sizeH = health_texture.getSize();
+    health_sprite.setOrigin(sizeH.x / 2.f, sizeH.y);
+    
 
     if (!health_texture.loadFromFile("images/heart_sprite01.png"))
     {
