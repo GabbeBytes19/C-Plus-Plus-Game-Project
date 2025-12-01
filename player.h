@@ -23,6 +23,8 @@ public:
     void set_position(const sf::Vector2f& new_pos) override;
     int return_state() override;
     void next_proj();
+    void health_pos();
+    void updateHealthTexture();
     
 
 private:
@@ -36,8 +38,9 @@ private:
     //bool active_turn{};
     int active_turn{};
     float stamina{};
-    float groundY{};
     bool onGround{};
+    sf::Texture health_texture{};
+    sf::Sprite health_sprite{};
     int proj_index{};
 };
 
