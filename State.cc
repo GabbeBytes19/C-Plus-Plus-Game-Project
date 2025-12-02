@@ -13,9 +13,6 @@
 
 using namespace std;
 ////////////////////////////
-
-State::State(const sf::Vector2u & windowSize, Settings& settings)
-    :windowSize{windowSize}, settings{settings}, highscore_list{}
 State::State(const sf::Vector2u & windowSize, Settings& settings)
     :windowSize{windowSize}, settings{settings}, highscore_list{}
     //state_stack{}
@@ -28,20 +25,17 @@ State::~State()
 void State::init_game()
 {
     State* play_state = new GameState(windowSize, settings) ; 
-    State* play_state = new GameState(windowSize, settings) ; 
     state_stack.push(play_state);
 }
 
 void State::pause_game()
 {
     State* pause_state = new PauseState(windowSize, settings);
-    State* pause_state = new PauseState(windowSize, settings);
     state_stack.push(pause_state);
 }
 
 void State:: go_menu()
 {
-    State* menu_state = new MenuState(windowSize, settings);
     State* menu_state = new MenuState(windowSize, settings);
     state_stack.push(menu_state);
 }
@@ -424,7 +418,7 @@ GameState::GameState(const sf::Vector2u& windowSize, Settings& settings)
     */
     game_started = false;
 };
-
+/*
 void GameState::setup_players()//helper-funktion funderar på om den behövs
 {
     GameObjects* player_1{new Player(100.0f, 100.0f, 1, player1_name)};
@@ -444,9 +438,10 @@ void GameState::setup_players()//helper-funktion funderar på om den behövs
 
     game_started = true; //spelet börjar efter namn
 }
-    */
+
     game_started = false;
 };
+*/
 
 void GameState::setup_players()//helper-funktion funderar på om den behövs
 {

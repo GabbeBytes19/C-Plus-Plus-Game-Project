@@ -22,7 +22,6 @@
 
 /////////////////////////Projectiles-Klassen//////////////////////////////////
 Projectiles::Projectiles(float deg, float pow, int ammo, float dmg, float r,int players)
-Projectiles::Projectiles(float deg, float pow, int ammo, float dmg, float r,int players)
     :degree(deg),power(pow),ammunution(ammo),damage(dmg),radius(r),speed(0.01f),
       oscillate(false),width(false),state(-1),player{players},sight{},texture{}
 {
@@ -30,7 +29,6 @@ Projectiles::Projectiles(float deg, float pow, int ammo, float dmg, float r,int 
     {
 	std::cout << "Fel:" << std::endl;
     }
-
 
     sight.setTexture(texture);
 	//sf::Vector2u size = texture.getSize();
@@ -706,12 +704,6 @@ void Projectiles::render(sf::RenderWindow& window)
 void Default_Weapon::set_turn(int set_state)
 {
 	state = set_state;
-}
-
-
-sf::FloatRect Default_Weapon::bounds() const
-{
-	return kofot.getGlobalBounds();
 }
 
 
