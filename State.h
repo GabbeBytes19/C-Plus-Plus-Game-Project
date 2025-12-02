@@ -125,4 +125,13 @@ private:
     void next_turn();
     std::size_t player_index = 0;
     std::string my_id{};
+    bool game_started = false;
+    sf::Font nameFont;
+    sf::Text promptText;
+    sf::Text inputText;
+    std::string currentInput;
+    std::string player1_name;
+    std::string player2_name;
+    int currentPlayerForName = 1;
+    void setup_players();
 };

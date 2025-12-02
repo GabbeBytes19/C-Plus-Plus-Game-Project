@@ -5,6 +5,7 @@
 #include "gameobjects.h"
 #include "player.h"
 #include "terrain.h"
+#include "settings.h"
 #include <vector>
 #include <iostream>
 
@@ -99,7 +100,7 @@ void State::handle(const sf::Event& event)
                 }
                 else if(idx == 2)
                 {
-                    ;
+                    settings.set_volume();
                 }
                 else if(idx == 3)
                 {
@@ -122,7 +123,7 @@ void State::handle(const sf::Event& event)
                 }
                 else if(idx == 2)
                 {
-                    ;
+                    settings.set_volume();
                 }
                 else if(idx == 3)
                 {
@@ -369,8 +370,28 @@ int MenuState::get_selected_index()
 GameState::GameState(const sf::Vector2u& windowSize, Settings& settings)
     :State(windowSize, settings), object{} , my_id{"Game"}
 {
-    GameObjects* player_1{new Player(100.0f, 100.0f, 1, name1)};
-    GameObjects* player_2{new Player(700.0f, 100.0f, 2, name2)};
+    if(!nameFont.loadFromFile("images/font.ttf"))
+    {
+        throw std::runtime_error("Kunde inte ladda font i GameState");
+    }
+    promptText.setFont(nameFont);
+    promptText.setCharacterSize(32);
+    promptText.setFillColor(sf::Color::Blue);
+    promptText.setString("Ange namn för spelare 1:");
+    sf::FloatRect bounds = promptText.getLocalBounds();
+    promptText.setOrigin(
+        bounds.left + bounds.width / 2.f, bounds.top + bounds.height / 2.f
+        );
+    promptText.setPosition(windowSize.x / 2.f, windowSize.y / 2.f - 50.f);
+
+    inputText.setFont(nameFont);
+    inputText.setCharacterSize(28);
+    inputText.setFillColor(sf::Color::Blue);
+    inputText.setString("");
+    inputText.setPosition(windowSize.x / 2.f - 200.f, windowSize.y / 2.f + 10.f);
+
+    /*GameObjects* player_1{new Player(100.0f, 100.0f, 1, player1_name)};
+    GameObjects* player_2{new Player(700.0f, 100.0f, 2, player2_name)};
 
     sf::Vector2f size{800.f,1.f};
     sf::Vector2f pos{0, 500};
@@ -382,11 +403,31 @@ GameState::GameState(const sf::Vector2u& windowSize, Settings& settings)
     players.push_back(player_2);
     object.push_back(player_1);
     object.push_back(player_2);
-    //players[player_index] -> set_turn(true); //player 1 startar
+    ////players[player_index] -> set_turn(true); //player 1 startar
     players[player_index] -> set_turn(0); //player 1 startar
-
+    */
+    game_started = false;
 };
 
+void GameState::setup_players()//helper-funktion funderar på om den behövs
+{
+    GameObjects* player_1{new Player(100.0f, 100.0f, 1, player1_name)};
+    GameObjects* player_2{new Player(700.0f, 100.0f, 2, player2_name)};
+
+    sf::Vector2f size{800.f, 1.f};
+    sf::Vector2f pos{0.f, 500.f};
+    GameObjects* ground{new Terrain(size, pos)};
+    object.push_back(ground);
+
+    players.push_back(player_1);
+    players.push_back(player_2);
+    object.push_back(player_1);
+    object.push_back(player_2);
+
+    players[player_index]->set_turn(0); // player 1 startar
+
+    game_started = true; //spelet börjar efter namn
+}
 void GameState::changeState()
 {
     return;
@@ -404,6 +445,10 @@ void GameState::pushState()
 
 void GameState::update(sf::Time dt)
 {
+    if(!game_started)
+    {
+        return;
+    }
     sf::Vector2f old_position {(players[1] -> get_position())};
     if (goPause)
     {
@@ -438,7 +483,13 @@ void GameState::update(sf::Time dt)
 }
 
 void GameState::render(sf::RenderWindow& window)
-{     
+{
+    if(!game_started)
+    {
+        window.draw(promptText);
+        window.draw(inputText);
+        return;
+    }
     for (GameObjects* obj : object) //tar in alla spel objekt, och uppdaterar window
     {
         obj->render(window); 
@@ -448,28 +499,76 @@ void GameState::render(sf::RenderWindow& window)
 
 void GameState::handle(const sf::Event& event)
 {
-    if (event.type == sf::Event::KeyPressed)
+    if(!game_started)
     {
-        if (event.key.code == sf::Keyboard::Escape)
+        if(event.type == sf::Event::TextEntered)
         {
-            //goPause = true;
+            sf::Uint32 unicode = event.text.unicode;
+            if(unicode == 8) //backspace
+            {
+                if(!currentInput.empty())
+                {
+                    currentInput.pop_back();
+                }
+            }
+            else if(unicode >= 32 && unicode <127) //skrivbara ASCII-tecken
+            {
+                currentInput.push_back(static_cast<char>(unicode));
+            }
+            inputText.setString(currentInput);
         }
-        
-        if (event.key.code == sf::Keyboard::Space)
+        else if(event.type == sf::Event::KeyPressed)
         {
-            next_turn();
-            //Vi byter tur genom space
+            if(event.key.code == sf::Keyboard::Enter)
+            {
+                if(currentInput.empty())
+                {
+                    return;
+                }
+                if(currentPlayerForName ==1)
+                {
+                    player1_name = currentInput;
+                    currentInput.clear();
+                    inputText.setString("");
+                    currentPlayerForName = 2;
+                    promptText.setString("Ange namn för spelare 2:");
+                    sf::FloatRect bounds = promptText.getLocalBounds();
+                    promptText.setOrigin(
+                        bounds.left + bounds.width / 2.f,bounds.top  + bounds.height / 2.f);
+                }
+                else
+                {
+                    player2_name = currentInput;
+                    currentInput.clear();
+                    inputText.setString("");
+                    setup_players();
+                }
+            }
+            return;
         }
+        if (event.type == sf::Event::KeyPressed)
+        {
+            if (event.key.code == sf::Keyboard::Escape)
+            {
+                //goPause = true;
+            }
             
-    }
+            if (event.key.code == sf::Keyboard::Space)
+            {
+                next_turn();
+                //Vi byter tur genom space
+            }
+                
+        }
     //object[player_index] -> handle(event);
     
-    for (GameObjects* obj : object) //tar in alla spel objekt, och skickar med input
-    {
-        obj->handle(event); 
+        for (GameObjects* obj : object) //tar in alla spel objekt, och skickar med input
+        {
+            obj->handle(event); 
+        }
+            
+        return;
     }
-        
-    return;
 }
 
 void GameState::gameover()

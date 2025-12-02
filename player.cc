@@ -4,7 +4,7 @@
 
 using namespace std;
 
-Player::Player(float pos_x,float pos_y,int id, string input_name)
+Player::Player(float pos_x,float pos_y,int id, string& input_name)
     :GameObjects{}, velocityX{100.f}, velocityY{0.f}, activeProjectile{}, projectiles{}, 
     health{100}, texture{}, player_id{id}, active_turn{-1}, stamina{100.f}, onGround{false},
     health_texture{}, health_sprite{},proj_index{}, name{input_name}
