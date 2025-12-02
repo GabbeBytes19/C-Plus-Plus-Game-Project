@@ -65,7 +65,8 @@ int main()
 int main()
 {
     sf::RenderWindow window(sf::VideoMode(800,600), "exempel");
-    Settings settings;
+    SoundManager soundManager;
+    Settings settings(soundManager);
     State test_state{window.getSize(), settings};
     test_state.go_menu();
     sf::Clock clock;
