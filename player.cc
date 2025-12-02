@@ -132,7 +132,8 @@ void Player::updateHealthTexture()
     {
         if (!health_texture.loadFromFile("images/heart_sprite05.png"))
         {
-        throw runtime_error("Kunde inte ladda textur (health)");
+        throw runtime_error("Kunde inte ladda textur (health)");yer.cc
+
         }
     }
     else if(health <= 0)
