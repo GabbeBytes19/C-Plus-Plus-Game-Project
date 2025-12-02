@@ -7,6 +7,7 @@
 #include <cmath>
 #include <math.h>
 #include <numbers>
+#include <random>
 
 
 //g++ Projectiles.cc  
@@ -22,7 +23,7 @@
 /////////////////////////Projectiles-Klassen//////////////////////////////////
 Projectiles::Projectiles(float deg, float pow, int ammo, float dmg, float r)
     :degree(deg),power(pow),ammunution(ammo),damage(dmg),radius(r),speed(0.01f),
-      oscillate(false),width(false),state(-1),sight{},texture{}
+      oscillate(false),width(false),state(-1),player{1},sight{},texture{}
 {
     if (!texture.loadFromFile("images/arrow.jpg"))
     {
@@ -33,20 +34,15 @@ Projectiles::Projectiles(float deg, float pow, int ammo, float dmg, float r)
     sight.setTexture(texture);
 	//sf::Vector2u size = texture.getSize();
 
-	//sf::Vector2u size = texture.getSize();
+	sf::Vector2u size = texture.getSize();
 	
-
+	sight.setPosition(20,540);
+  	sight.setOrigin(size.x / 2, size.y / 2);
     sight.setScale(0.1,0.1);
-    sight.setPosition(0,560);
-    
-	//kofot.setTexture(kofot_texture);
-    //kofot.setScale(0.05,0.05);
-    //kofot.setPosition(20,540);
-	//kofot.setOrigin(size.x/2, size.y/2);
  
 
 	sprite.setScale(0.05,0.05);
-	sprite.setPosition(20,540);
+
 
 
 
@@ -113,18 +109,25 @@ void Projectiles::projectile_calculate(sf::Time &dt )
 {
 
  	 float gravity = 9.82;
-	 
+	
+	if ( player == 1)
+	{
 	 x_movement = (v_x * dt.asSeconds());
 	 y_movement = -1 * (v_y* dt.asSeconds() - (gravity* dt.asSeconds() * dt.asSeconds())*0.5);
+	 v_y -= gravity * dt.asSeconds();
+	}
+	if ( player == 2)
+	{
+	 x_movement = (v_x * dt.asSeconds());
+	 y_movement = (v_y* dt.asSeconds() - (gravity* dt.asSeconds() * dt.asSeconds())*0.5);
+	 v_y -= gravity * dt.asSeconds();
 
-	v_y -= gravity * dt.asSeconds();
+
+
+	}
 	
-	//kofot.rotate(0.01);
-	//kofot.move(x_movement,y_movement);
-	///////bortkommentare de ovan^^
 	sprite.move(x_movement,y_movement);
 	
-
 }
 
 
@@ -133,8 +136,7 @@ void Projectiles::shoot(sf::Time &dt)
 
 if ( state == 0 )
 	{
-	   
-	 	   
+			
 	    if ( degree < 280 )
 	    {
 		oscillate = false;     
@@ -155,9 +157,20 @@ if ( state == 0 )
 
 		degree -= speed;
 	    }
-        sight.setRotation(degree);
 
+	
+		if ( player == 1)
+		{
         sight.setRotation(degree);
+		}
+		
+		if ( player == 2)
+		{
+			float flipped_angle = 180.f - degree;
+			sight.setRotation(flipped_angle);
+
+		}
+	
 
 
 	}
@@ -184,10 +197,22 @@ if ( state == 0 )
 		power -= 0.0001;
 
 	    }
-		sight.setScale(power, 0.1);
+	
 		
-		sight.setScale(power, 0.1);
 		
+
+	
+		if ( player == 1)
+		{
+        	sight.setScale(power, 0.1);
+		}
+		
+		if ( player == 2)
+		{
+			sight.setScale(power, 0.1);
+
+		}
+		 
 	    
 	}
 
@@ -208,16 +233,46 @@ if ( state == 0 )
 	projectile_calculate(dt);
 	}
 }
-
-void Projectiles::set_turn(int set_state)
+void Projectiles::new_shot()
 {
-	state = set_state;
+
+	if( state  == -1)
+	{
+		fired = false;
+		v_x = 0;
+		v_y = 0;
+		x_movement = 0;
+		y_movement = 0;
+		static std::mt19937 gen(std::random_device{}());
+		std::uniform_int_distribution<int> dist(1, 2);
+		player = dist(gen);
+
+		if (player == 1)
+		{	
+			sight.setPosition(20,540);
+
+		} 
+		if ( player == 2)
+		{
+
+			sight.setPosition(700,540);
+
+		}
+
+	}
+
 }
 
 int Projectiles::return_state()
 {
-	return state;
+	return 1;
 }
+
+void Projectiles::set_turn(int /*state*/)
+{
+
+}
+
 
 
 ////////////////////////////////ALLA DESSA LIGER I EGNA CC-FILER/////////////////////
@@ -235,10 +290,11 @@ Bomb::Bomb(float deg, float pow)
 	std::cout << "Fel:" << std::endl;
     }
 
-	
+	//Behövs inte set position här också ?
     bomb2.setTexture(bomb2_texture);
     bomb2.setScale(0.05,0.05);
-    bomb2.setPosition(20,540);
+
+
 	//bomb2.setOrigin(size.x/2, size.y/2);
 
 
@@ -253,29 +309,45 @@ Bomb::Bomb(float deg, float pow)
 
  }
 
-
  void Bomb::handle(sf::Event const& event)
  {
-	if (state == -1) //nytt skott
+	Projectiles::new_shot();
+	if (state == -1)
 	{
-		//////////
-		////Lade till detta men går nog att snygga till + sprite också nollställning?
-		fired = false;
-		v_x = 0;
-		v_y = 0;
-		x_movement = 0;
-		y_movement = 0;
-		bomb2.setPosition(20,540); //få tag på players plats?
-		///////////////////
-	}
-	Projectiles::set_turn(state);
+		if( player == 1)
+		{
+		
+		bomb2.setPosition(20,540);
+
+		}
+		if ( player == 2)
+		{
+
+			bomb2.setPosition(700,540);
+		}
+		
+		sight.setScale(0.1,0.1);
+		sight.setRotation(0.f);
+
+	 }
 	Projectiles::handle(event);
- }
+}
 
  void Bomb::update(sf::Time dt)
  {
 	Projectiles::update(dt); 
-	bomb2.move(x_movement*5,y_movement*5);
+		if( player == 1)
+		{
+		
+		bomb2.move(x_movement*5,y_movement*5);
+
+		}
+		if ( player == 2)
+		{
+		bomb2.move(-x_movement*5,-y_movement*5);
+			
+		}
+	
  }
 
 bool Bomb::bounce()
@@ -420,7 +492,7 @@ void Split::update(sf::Time dt)
 
 //////////////////////////////Default_Weapon-Klassen/////////////////////
 
-Defualt_Weapon::Defualt_Weapon(float deg, float pow)
+Default_Weapon::Default_Weapon(float deg, float pow)
     :Projectiles(deg,pow,10000000,10,15)
 {
 	if (!kofot_texture.loadFromFile("images/kofot.png"))
@@ -438,12 +510,12 @@ Defualt_Weapon::Defualt_Weapon(float deg, float pow)
 
 
 
-float Defualt_Weapon::area_damage()
+float Default_Weapon::area_damage()
 {
 	return 20;
 }
 
-void Defualt_Weapon::handle(const sf::Event& event)
+void Default_Weapon::handle(const sf::Event& event)
 {
 
 	Projectiles::handle(event);
@@ -452,7 +524,7 @@ void Defualt_Weapon::handle(const sf::Event& event)
 
 
 
-void Defualt_Weapon::update(sf::Time dt)
+void Default_Weapon::update(sf::Time dt)
 {
 	Projectiles::update(dt); 
 	kofot.move(x_movement*5,y_movement*5);
@@ -464,7 +536,7 @@ void Defualt_Weapon::update(sf::Time dt)
 
 }
 
-void Defualt_Weapon::render(sf::RenderWindow& window)
+void Default_Weapon::render(sf::RenderWindow& window)
 {
 	window.draw(kofot);
 	Projectiles::render(window);
@@ -496,7 +568,7 @@ int main()
 	
     //Projectiles p(360.f, 0.1f, 5, 10.f, 5.f);
 	//Bomb p(360.f, 0.1f);
-	//Defualt_Weapon p(360.f, 0.1f);
+	//Default_Weapon p(360.f, 0.1f);
 	//Missile p(360.f, 0.1f);
 	Split p(360.f, 0.1f);
 

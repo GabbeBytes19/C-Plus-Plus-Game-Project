@@ -16,6 +16,7 @@ public:
     void shoot(sf::Time &dt);
     void projectile_calculate(sf::Time &dt );
     void setup();
+    void new_shot();
     
     
    
@@ -43,7 +44,8 @@ protected:
     bool width;
     int state;
     bool fired{false};
-    //bool fired{false};
+    int player;
+
 
     sf::Sprite sight;
 
@@ -116,11 +118,11 @@ private:
 
 };
 
-class Defualt_Weapon : public Projectiles
+class Default_Weapon : public Projectiles
 {
 
 public:
-    Defualt_Weapon(float deg, float pow);
+    Default_Weapon(float deg, float pow);
     float area_damage() override;
     void render(sf::RenderWindow& window) override;
     void handle(const sf::Event& e) override; 
