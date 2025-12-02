@@ -356,7 +356,7 @@ int MenuState::get_selected_index()
 }
 /////////////////////////////
 GameState::GameState(const sf::Vector2u& windowSize)
-    :State(windowSize), object{} , my_id{"Game"}
+    :State(windowSize), object{} , my_id{"Game"}, proj_collision{false}
 {
     GameObjects* player_1{new Player(100.0f, 100.0f, 1)};
     GameObjects* player_2{new Player(700.0f, 100.0f, 2)};
@@ -407,8 +407,12 @@ void GameState::update(sf::Time dt)
 
     for (auto& obj1 : object)
     {
-        for (auto& obj2 : object)
+        for (auto& obj2 : object )
         {
+            if (obj1 == obj2)
+            {
+                continue; 
+            }
             if(auto player = dynamic_cast<Player*>(obj1))
             {
                 if(auto terrain = dynamic_cast<Terrain*>(obj2))
@@ -419,17 +423,19 @@ void GameState::update(sf::Time dt)
                         player -> set_position(sf::Vector2f {player->get_position().x, terrainTop});
                     }
                 }
-                
-                else if(auto project = dynamic_cast<Projectiles*>(obj2))
-                //kollision med spelare
+                GameObjects* act_proj{player -> return_active_proj()};
+                if (!proj_collision)
+                {
+                    if (auto other_player = dynamic_cast<Player*>(obj2))
                     {
-                        if ( player -> collides(project) )
+                        if (act_proj -> collides(other_player))
                         {
-                            player->takeDamage(90);
-                            std::cout << "Spelare krockar" << std::endl;
+                            other_player->takeDamage(2);
+                            std::cout << "heeej"<<std::endl;
+                            proj_collision = true;
                         }
                     }
-                    
+                }
             }
         }
        
@@ -501,6 +507,7 @@ void GameState::next_turn()
         players[player_index] -> set_turn(-1); //va false
         player_index = (player_index + 1) % players.size();
         players[player_index] -> set_turn(0); //va true
+        proj_collision = false;
     }
     else
     {

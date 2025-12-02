@@ -123,4 +123,5 @@ private:
     void next_turn();
     std::size_t player_index = 0;
     std::string my_id{};
+    bool proj_collision{};
 };

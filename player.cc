@@ -127,21 +127,21 @@ void Player::updateHealthTexture()
         throw runtime_error("Kunde inte ladda textur (health)");
         }
     }
-    else if(health > 40)
+    else if(health < 60 and health > 40)
     {
         if (!health_texture.loadFromFile("images/heart_sprite03.png"))
         {
         throw runtime_error("Kunde inte ladda textur (health)");
         }
     }
-    else if(health > 20)
+    else if(health < 40 and health > 20)
     {
         if (!health_texture.loadFromFile("images/heart_sprite04.png"))
         {
         throw runtime_error("Kunde inte ladda textur (health)");
         }
     }
-    else if(health > 0)
+    else if(health < 20 and health > 0)
     {
         if (!health_texture.loadFromFile("images/heart_sprite05.png"))
         {
@@ -154,6 +154,8 @@ void Player::updateHealthTexture()
         {
         throw runtime_error("Kunde inte ladda textur (health)");
         }
+
+        health = 0;
     }
 
     health_sprite.setTexture(health_texture);
@@ -177,6 +179,7 @@ void Player::move(sf::Vector2f /*direction*/)
 void Player::takeDamage(int amount)
 {
     health -= amount;
+    std::cout << health << std::endl;
     updateHealthTexture();
 
 }
@@ -323,4 +326,9 @@ void Player::next_proj()
         proj_index = (proj_index +1) % projectiles.size();
         projectiles[proj_index] -> set_turn(curr_state);
     }
+}
+
+GameObjects* const& Player::return_active_proj() const
+{
+    return projectiles[proj_index];
 }

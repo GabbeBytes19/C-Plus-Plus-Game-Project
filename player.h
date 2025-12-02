@@ -25,6 +25,7 @@ public:
     void next_proj();
     void health_pos();
     void updateHealthTexture();
+    GameObjects* const& return_active_proj() const;
     
 
 private:
