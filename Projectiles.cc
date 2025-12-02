@@ -106,7 +106,8 @@ void Projectiles::update(sf::Time dt)
 
 void Projectiles::projectile_calculate(sf::Time &dt )
 
-{
+{	
+	
 
  	 float gravity = 9.82;
 	
@@ -243,9 +244,7 @@ void Projectiles::new_shot()
 		v_y = 0;
 		x_movement = 0;
 		y_movement = 0;
-		static std::mt19937 gen(std::random_device{}());
-		std::uniform_int_distribution<int> dist(1, 2);
-		player = dist(gen);
+	
 
 		if (player == 1)
 		{	
@@ -265,7 +264,7 @@ void Projectiles::new_shot()
 
 int Projectiles::return_state()
 {
-	return 1;
+	return state;
 }
 
 void Projectiles::set_turn(int /*state*/)
@@ -517,7 +516,25 @@ float Default_Weapon::area_damage()
 
 void Default_Weapon::handle(const sf::Event& event)
 {
+	Projectiles::new_shot();
+	if (state == -1)
+	{
+		if( player == 1)
+		{
+		
+		kofot.setPosition(20,540);
 
+		}
+		if ( player == 2)
+		{
+
+			kofot.setPosition(700,540);
+		}
+		
+		sight.setScale(0.1,0.1);
+		sight.setRotation(0.f);
+
+	 }
 	Projectiles::handle(event);
 }
 
@@ -532,6 +549,17 @@ void Default_Weapon::update(sf::Time dt)
 	{
 		kofot.rotate(0.01);
 	}
+	if( player == 1)
+		{
+		
+		kofot.move(x_movement*5,y_movement*5);
+
+		}
+		if ( player == 2)
+		{
+		kofot.move(-x_movement*5,-y_movement*5);
+			
+		}
 
 
 }
@@ -546,15 +574,15 @@ void Default_Weapon::render(sf::RenderWindow& window)
 
 
 
-
-
-
-
-
 ///////////////////////////////////////////////////////////////////////////////////////////////
 void Projectiles::render(sf::RenderWindow& window)
 {
 	window.draw(sight);
+}
+
+void Default_Weapon::set_turn(int set_state)
+{
+	state = set_state;
 }
 
 
