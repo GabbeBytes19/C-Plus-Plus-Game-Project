@@ -430,9 +430,11 @@ void GameState::update(sf::Time dt)
                     {
                         if (act_proj -> collides(other_player))
                         {
-                            other_player->takeDamage(2);
+                            other_player->takeDamage(20);
                             std::cout << "heeej"<<std::endl;
                             proj_collision = true;
+                            //next_turn();
+                            break;
                         }
                     }
                 }
@@ -450,7 +452,7 @@ void GameState::render(sf::RenderWindow& window)
     {
         obj->render(window); 
     }
-    return;
+
 }
 
 void GameState::handle(const sf::Event& event)

@@ -127,21 +127,21 @@ void Player::updateHealthTexture()
         throw runtime_error("Kunde inte ladda textur (health)");
         }
     }
-    else if(health < 60 and health > 40)
+    else if(health <= 60 and health > 40)
     {
         if (!health_texture.loadFromFile("images/heart_sprite03.png"))
         {
         throw runtime_error("Kunde inte ladda textur (health)");
         }
     }
-    else if(health < 40 and health > 20)
+    else if(health <= 40 and health > 20)
     {
         if (!health_texture.loadFromFile("images/heart_sprite04.png"))
         {
         throw runtime_error("Kunde inte ladda textur (health)");
         }
     }
-    else if(health < 20 and health > 0)
+    else if(health <= 20 and health > 0)
     {
         if (!health_texture.loadFromFile("images/heart_sprite05.png"))
         {
