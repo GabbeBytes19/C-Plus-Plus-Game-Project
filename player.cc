@@ -53,9 +53,11 @@ Player::Player(float pos_x,float pos_y,int id)
 
     GameObjects* test_bomb{new Bomb(360.f, 0.1f,player_id)};
     GameObjects* test_kofot{new Default_Weapon(360.f, 0.1f,player_id)};
+    GameObjects* test_missil{new Missile(360.f, 0.1f,player_id)};
 
     projectiles.push_back(test_bomb);
     projectiles.push_back(test_kofot);
+    projectiles.push_back(test_missil);
     
     if (!health_texture.loadFromFile("images/heart_sprite01.png"))
     {
@@ -130,7 +132,8 @@ void Player::updateHealthTexture()
     {
         if (!health_texture.loadFromFile("images/heart_sprite05.png"))
         {
-        throw runtime_error("Kunde inte ladda textur (health)");
+        throw runtime_error("Kunde inte ladda textur (health)");yer.cc
+
         }
     }
     else if(health <= 0)
