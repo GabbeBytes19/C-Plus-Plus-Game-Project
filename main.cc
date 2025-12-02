@@ -63,7 +63,7 @@ int main()
 */
 int main()
 {
-    sf::RenderWindow window(sf::VideoMode(800,600), "exempel");
+    sf::RenderWindow window(sf::VideoMode(1920,1080), "exempel");
     State test_state{window.getSize()};
     test_state.go_menu();
     sf::Clock clock;
