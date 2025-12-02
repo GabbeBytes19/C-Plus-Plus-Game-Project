@@ -128,6 +128,7 @@ public:
     void render(sf::RenderWindow& window) override;
     void handle(const sf::Event& e) override; 
     void update(sf::Time dt) override;
+    void set_turn(int set_state);
     sf::FloatRect bounds() const override;
 
 
