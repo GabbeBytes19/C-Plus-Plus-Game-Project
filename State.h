@@ -45,7 +45,7 @@ protected:
     sf::Vector2u windowSize;
     Settings& settings;
     std::stack<State*> state_stack {};
-    std::vector<Score> highscore_list {}; 
+    std::vector<Score> highscore_list {};
 
     sf::Texture texture{};
     sf::Sprite sprite{};

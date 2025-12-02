@@ -17,8 +17,34 @@ public:
     sf::Vector2f get_position() const override;
     void set_position(const sf::Vector2f& new_pos) override;
 
-private: 
+protected:
     sf::RectangleShape shape;
 };
 
-#endif
+
+class ActiveWall : public Terrain
+{
+public:
+    ActiveWall(const sf::Vector2f& size, const sf::Vector2f& position);
+};
+
+
+class Floor : public Terrain
+{
+public:
+    Floor(const sf::Vector2f& size, const sf::Vector2f& position);
+};
+
+
+class PassiveWall : public Terrain
+{
+public:
+    PassiveWall(const sf::Vector2f& size, const sf::Vector2f& position);
+
+    void render(sf::RenderWindow& window) override;          
+};
+
+#endif 
+
+
+

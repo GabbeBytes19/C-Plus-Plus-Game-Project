@@ -370,6 +370,9 @@ int MenuState::get_selected_index()
 GameState::GameState(const sf::Vector2u& windowSize, Settings& settings)
     :State(windowSize, settings), object{} , my_id{"Game"}
 {
+    float xSize = windowSize.x;
+    float ySize = windowSize.y;
+
     if(!nameFont.loadFromFile("images/font.ttf"))
     {
         throw std::runtime_error("Kunde inte ladda font i GameState");
@@ -390,11 +393,13 @@ GameState::GameState(const sf::Vector2u& windowSize, Settings& settings)
     inputText.setString("");
     inputText.setPosition(windowSize.x / 2.f - 200.f, windowSize.y / 2.f + 10.f);
 
-    /*GameObjects* player_1{new Player(100.0f, 100.0f, 1, player1_name)};
-    GameObjects* player_2{new Player(700.0f, 100.0f, 2, player2_name)};
+    /*GameObjects* player_1{new Player((xSize*15)/100, 100.0f, 1)};
+    GameObjects* player_2{new Player((xSize*85)/100, 100.0f, 2, player1_name)};
+    GameObjects* player_3{new Player((xSize*5)/100, 100.0f, 1)};
+    GameObjects* player_4{new Player((xSize*95)/100, 100.0f, 2, player2_name)};
 
-    sf::Vector2f size{800.f,1.f};
-    sf::Vector2f pos{0, 500};
+    sf::Vector2f size{xSize,1};
+    sf::Vector2f pos{0, (ySize*9)/10};
     GameObjects* ground{new Terrain(size, pos)};
     object.push_back(ground);
     //object.push_back(player_1);
@@ -403,7 +408,11 @@ GameState::GameState(const sf::Vector2u& windowSize, Settings& settings)
     players.push_back(player_2);
     object.push_back(player_1);
     object.push_back(player_2);
-    ////players[player_index] -> set_turn(true); //player 1 startar
+    players.push_back(player_3);
+    players.push_back(player_4);
+    object.push_back(player_3);
+    object.push_back(player_4);
+    //players[player_index] -> set_turn(true); //player 1 startar
     players[player_index] -> set_turn(0); //player 1 startar
     */
     game_started = false;
