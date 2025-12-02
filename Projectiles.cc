@@ -385,20 +385,11 @@ Missile::Missile(float deg, float pow,int players)
 
 	missile.setTexture(missile_texture);
     missile.setScale(1,1);
-    missile.setPosition(20,540);
-	missile.setRotation(45);
+    //missile.setPosition(20,540);
+	//missile.setRotation(45);
 
 }
 
-
-
-
-
-float Missile::area_damage()
-{
-	return 30;
-
-}
 void Missile::render(sf::RenderWindow& window)
 {
 	window.draw(missile);
@@ -406,14 +397,62 @@ void Missile::render(sf::RenderWindow& window)
 
 
 }
+
 void Missile::handle(const sf::Event& e)
 {
+	Projectiles::new_shot();
+	if (state == -1)
+	{
+		if( player == 1)
+		{
+		
+		missile.setPosition(20,540);
+
+		}
+		if ( player == 2)
+		{
+
+			missile.setPosition(700,540);
+		}
+		
+		sight.setScale(0.1,0.1);
+		sight.setRotation(0.f);
+
+	 }
 	Projectiles::handle(e);
 }
+
 void Missile::update(sf::Time dt)
-{
+ {
 	Projectiles::update(dt); 
-	missile.move(x_movement*5,y_movement*5);
+		if( player == 1)
+		{
+		
+		missile.move(x_movement*10,y_movement*10);
+
+		}
+		if ( player == 2)
+		{
+		missile.move(-x_movement*10,-y_movement*10);
+			
+		}
+	
+ }
+
+ bool Missile::bounce()
+{
+
+    return true;
+}
+float Missile::area_damage()
+{
+	return 30;
+
+}
+
+void Missile::set_turn(int set_state)
+{
+	state = set_state;
 }
 
 
@@ -433,16 +472,90 @@ Split::Split(float deg, float pow,int players)
 	std::cout << "Fel:" << std::endl;
     }
 
+	if (!missile_texture.loadFromFile("images/missile.png"))
+    {
+	std::cout << "Fel:" << std::endl;
+    }
+
 
 	drone.setTexture(drone_texture);
     drone.setScale(0.5,0.5);
     drone.setPosition(20,540);
+
+	missile_left.setTexture(missile_texture);
+	missile_left.setScale(0.5, 0.5);
+	
+	missile_center.setTexture(missile_texture);
+	missile_center.setScale(0.5, 0.5);
+	
+	missile_right.setTexture(missile_texture);
+	missile_right.setScale(0.5, 0.5);
+}
+
+void Split::render(sf::RenderWindow& window)
+{
+	window.draw(drone);
+	Projectiles::render(window);
+	if ( have_splitted())
+	{
+		window.draw(missile_left);
+		window.draw(missile_center);
+		window.draw(missile_right);
+		Projectiles::render(window);
+	}
+
+
+}
+
+void Split::handle(const sf::Event& e)
+{
+	Projectiles::new_shot();
+	if (state == -1)
+	{
+		if( player == 1)
+		{
+		
+		drone.setPosition(20,540);
+
+		}
+		if ( player == 2)
+		{
+
+			drone.setPosition(700,540);
+		}
+		
+		sight.setScale(0.1,0.1);
+		sight.setRotation(0.f);
+
+	 }
+	Projectiles::handle(e);
+	
+	if (state == 3)
+	{
+		split_fire();
+
+	}
+}
+
+void Split::update(sf::Time dt)
+{
+	Projectiles::update(dt); 
+	drone.move(x_movement*5,y_movement*5);
+
 }
 
 bool Split::have_splitted()
 {
+	if (state == 3)
+	{
+		return true;
+	}
+	else
+	{
+		return false;
+	}
 
-    return true;
+  
 }
 
 sf::Vector2f Split::get_split_position()
@@ -454,7 +567,17 @@ sf::Vector2f Split::get_split_position()
 
 void Split::split_fire()
 {
+	have_splitted();
+	sf::Vector2f pos = drone.getPosition();
+	missile_left.setPosition(pos);
+	missile_left.setRotation(165);
+	missile_center.setPosition(pos);
+	missile_center.setRotation(180);
+	missile_right.setPosition(pos);
+	missile_right.setRotation(195);
 
+		
+	//skapa 3 missiler, ge dem olika vinklar, sätta deras utgångsposition till drönarens position, skjuta dem neråt
 }
 
 float Split::area_damage()
@@ -464,23 +587,6 @@ float Split::area_damage()
 }
 
 
-void Split::render(sf::RenderWindow& window)
-{
-	window.draw(drone);
-	Projectiles::render(window);
-
-
-}
-void Split::handle(const sf::Event& e)
-{
-	Projectiles::handle(e);
-}
-void Split::update(sf::Time dt)
-{
-	Projectiles::update(dt); 
-	drone.move(x_movement*5,y_movement*5);
-
-}
 
 
 
