@@ -263,6 +263,15 @@ void Projectiles::new_shot()
 
 }
 
+int Projectiles::return_state()
+{
+	return 1;
+}
+
+void Projectiles::set_turn(int /*state*/)
+{
+
+}
 
 
 
