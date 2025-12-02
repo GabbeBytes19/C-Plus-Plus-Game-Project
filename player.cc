@@ -47,8 +47,6 @@ Player::Player(float pos_x,float pos_y,int id, string& input_name)
 
     sprite.setPosition(position.x, position.y);
 
-    hitbox = sprite.getGlobalBounds();
-
 
 
     GameObjects* test_bomb{new Bomb(360.f, 0.1f,player_id)};
@@ -71,23 +69,6 @@ Player::Player(float pos_x,float pos_y,int id, string& input_name)
     {
         throw runtime_error("Kunde inte ladda textur (health)");
     }
-/*
-    health_sprite.setTexture(health_texture);
-    sf::Vector2u sizeH = health_texture.getSize();
-    health_sprite.setOrigin(sizeH.x / 2.f, sizeH.y);
-    
-
-    if (!health_texture.loadFromFile("images/heart_sprite01.png"))
-    {
-        throw runtime_error("Kunde inte ladda textur (health)");
-    }
-
-    health_sprite.setTexture(health_texture);
-    sf::Vector2u sizeH = health_texture.getSize();
-    health_sprite.setOrigin(sizeH.x / 2.f, sizeH.y);
-    */
-    
-
 }
 
 sf::Vector2f Player::get_position() const

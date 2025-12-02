@@ -10,8 +10,6 @@ class GameObjects
     protected: 
         sf::Vector2f position {}; 
         sf::Sprite sprite {}; 
-        sf::FloatRect hitbox {};
-
 
     public: 
         GameObjects(); 
