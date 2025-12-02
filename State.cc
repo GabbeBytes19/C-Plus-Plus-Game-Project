@@ -143,7 +143,7 @@ bool State::wants_quit()
 PauseState::PauseState(const sf::Vector2u& windowSize)
     :State(windowSize), texture{}, my_id{"Pause"}
 {
-    if(!font.loadFromFile("font.ttf"))
+    if(!font.loadFromFile("images/font.ttf"))
     {
         throw runtime_error("Kunde inte ladda font");
     }
@@ -251,7 +251,7 @@ MenuState::MenuState(const sf::Vector2u& windowSize)
     sprite.setTexture(texture);
     sprite.setPosition(100.f, 200.f);
     */
-    if(!font.loadFromFile("font.ttf"))
+    if(!font.loadFromFile("images/font.ttf"))
     {
         throw runtime_error("Kunde inte ladda font");
     }

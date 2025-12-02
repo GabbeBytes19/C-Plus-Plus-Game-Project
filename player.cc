@@ -11,14 +11,14 @@ Player::Player(float pos_x,float pos_y,int id)
 {
     if(player_id == 1)
     {
-        if (!texture.loadFromFile("player_sprite.png"))
+        if (!texture.loadFromFile("images/player_sprite.png"))
         {
         throw runtime_error("Kunde inte ladda textur");
         }
     }
     else if(player_id == 2)
     {
-        if (!texture.loadFromFile("builder_sprite.png"))
+        if (!texture.loadFromFile("images/builder_sprite.png"))
         {
             throw runtime_error("Kunde inte ladda textur");
         }

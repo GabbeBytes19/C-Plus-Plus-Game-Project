@@ -24,7 +24,7 @@ Projectiles::Projectiles(float deg, float pow, int ammo, float dmg, float r)
     :degree(deg),power(pow),ammunution(ammo),damage(dmg),radius(r),speed(0.01f),
       oscillate(false),width(false),state(-1),sight{},texture{}
 {
-    if (!texture.loadFromFile("arrow.jpg"))
+    if (!texture.loadFromFile("images/arrow.jpg"))
     {
 	std::cout << "Fel:" << std::endl;
     }
@@ -230,7 +230,7 @@ Bomb::Bomb(float deg, float pow)
     :Projectiles(deg,pow,5,50,30)
 {
 
- if (!bomb2_texture.loadFromFile("bomb2.png"))
+ if (!bomb2_texture.loadFromFile("images/bomb2.png"))
     {
 	std::cout << "Fel:" << std::endl;
     }
@@ -304,7 +304,7 @@ Missile::Missile(float deg, float pow)
     :Projectiles(deg,pow,5,30,20)
 {
 
-	if (!missile_texture.loadFromFile("missile.png"))
+	if (!missile_texture.loadFromFile("images/missile.png"))
     {
 	std::cout << "Fel:" << std::endl;
     }
@@ -355,7 +355,7 @@ Split::Split(float deg, float pow)
     :Projectiles(deg,pow,5,20,15)
 {
 
-	if (!drone_texture.loadFromFile("drone.png"))
+	if (!drone_texture.loadFromFile("images/drone.png"))
     {
 	std::cout << "Fel:" << std::endl;
     }
@@ -423,7 +423,7 @@ void Split::update(sf::Time dt)
 Defualt_Weapon::Defualt_Weapon(float deg, float pow)
     :Projectiles(deg,pow,10000000,10,15)
 {
-	if (!kofot_texture.loadFromFile("kofot.png"))
+	if (!kofot_texture.loadFromFile("images/kofot.png"))
     {
 	std::cout << "Fel:" << std::endl;
     }
