@@ -48,13 +48,6 @@ Projectiles::Projectiles(float deg, float pow, int ammo, float dmg, float r)
 
 }
 
-
-
-sf::FloatRect Projectiles::bounds() const
-{
-	return sprite.getGlobalBounds();
-}
-
 sf::Vector2f Projectiles::get_position() const
 {
 	return sprite.getPosition();
@@ -348,7 +341,12 @@ Bomb::Bomb(float deg, float pow)
 			
 		}
 	
- }
+}
+
+sf::FloatRect Bomb::bounds() const
+{
+	return bomb2.getGlobalBounds();
+}
 
 bool Bomb::bounce()
 {
@@ -544,6 +542,10 @@ void Default_Weapon::render(sf::RenderWindow& window)
 
 }
 
+sf::FloatRect Default_Weapon::bounds() const
+{
+    return kofot.getGlobalBounds();
+}
 
 
 

@@ -7,6 +7,7 @@
 #include "terrain.h"
 #include <vector>
 #include <iostream>
+#include "Projectiles.h"
 
 using namespace std;
 ////////////////////////////
@@ -406,9 +407,9 @@ void GameState::update(sf::Time dt)
 
     for (auto& obj1 : object)
     {
-        if(auto player = dynamic_cast<Player*>(obj1))
+        for (auto& obj2 : object)
         {
-            for (auto& obj2 : object)
+            if(auto player = dynamic_cast<Player*>(obj1))
             {
                 if(auto terrain = dynamic_cast<Terrain*>(obj2))
                 {
@@ -418,6 +419,17 @@ void GameState::update(sf::Time dt)
                         player -> set_position(sf::Vector2f {player->get_position().x, terrainTop});
                     }
                 }
+                
+                else if(auto project = dynamic_cast<Projectiles*>(obj2))
+                //kollision med spelare
+                    {
+                        if ( player -> collides(project) )
+                        {
+                            player->takeDamage(90);
+                            std::cout << "Spelare krockar" << std::endl;
+                        }
+                    }
+                    
             }
         }
        

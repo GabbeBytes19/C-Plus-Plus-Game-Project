@@ -25,7 +25,7 @@ public:
     void update(sf::Time dt) override;
     void render(sf::RenderWindow& window) override;
 
-    sf::FloatRect bounds() const override;
+    //sf::FloatRect bounds() const override;
     sf::Vector2f get_position() const override;
     void set_position(const sf::Vector2f& new_pos) override;
     void set_turn(int state) override;
@@ -76,6 +76,7 @@ public:
     void handle(const sf::Event&) override; 
     void update(sf::Time dt) override;
     void set_turn(int state) override;
+    sf::FloatRect bounds() const override;
 
 public:
     sf::Sprite bomb2;
@@ -127,6 +128,8 @@ public:
     void render(sf::RenderWindow& window) override;
     void handle(const sf::Event& e) override; 
     void update(sf::Time dt) override;
+    sf::FloatRect bounds() const override;
+
 
 public:
 
