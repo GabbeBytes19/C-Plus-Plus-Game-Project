@@ -50,7 +50,7 @@ Player::Player(float pos_x,float pos_y,int id)
     hitbox = sprite.getGlobalBounds();
 
     GameObjects* test_bomb{new Bomb(360.f, 0.1f)};
-    GameObjects* test_kofot{new Defualt_Weapon(360.f, 0.1f)};
+    GameObjects* test_kofot{new Default_Weapon(360.f, 0.1f)};
     projectiles.push_back(test_bomb);
     projectiles.push_back(test_kofot);
     projectiles.push_back(test_kofot);
