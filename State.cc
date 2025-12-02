@@ -6,6 +6,7 @@
 #include "player.h"
 #include "terrain.h"
 #include "settings.h"
+#include "settings.h"
 #include <vector>
 #include <iostream>
 #include "Projectiles.h"
@@ -13,6 +14,8 @@
 using namespace std;
 ////////////////////////////
 
+State::State(const sf::Vector2u & windowSize, Settings& settings)
+    :windowSize{windowSize}, settings{settings}, highscore_list{}
 State::State(const sf::Vector2u & windowSize, Settings& settings)
     :windowSize{windowSize}, settings{settings}, highscore_list{}
     //state_stack{}
@@ -25,17 +28,20 @@ State::~State()
 void State::init_game()
 {
     State* play_state = new GameState(windowSize, settings) ; 
+    State* play_state = new GameState(windowSize, settings) ; 
     state_stack.push(play_state);
 }
 
 void State::pause_game()
 {
     State* pause_state = new PauseState(windowSize, settings);
+    State* pause_state = new PauseState(windowSize, settings);
     state_stack.push(pause_state);
 }
 
 void State:: go_menu()
 {
+    State* menu_state = new MenuState(windowSize, settings);
     State* menu_state = new MenuState(windowSize, settings);
     state_stack.push(menu_state);
 }
@@ -371,6 +377,9 @@ int MenuState::get_selected_index()
 GameState::GameState(const sf::Vector2u& windowSize, Settings& settings)
     :State(windowSize, settings), object{} , my_id{"Game"}, proj_collision{false}
 {
+    float xSize = windowSize.x;
+    float ySize = windowSize.y;
+
     if(!nameFont.loadFromFile("images/font.ttf"))
     {
         throw std::runtime_error("Kunde inte ladda font i GameState");
@@ -391,8 +400,10 @@ GameState::GameState(const sf::Vector2u& windowSize, Settings& settings)
     inputText.setString("");
     inputText.setPosition(windowSize.x / 2.f - 200.f, windowSize.y / 2.f + 10.f);
 
-    /*GameObjects* player_1{new Player(100.0f, 100.0f, 1, player1_name)};
-    GameObjects* player_2{new Player(700.0f, 100.0f, 2, player2_name)};
+    /*GameObjects* player_1{new Player((xSize*15)/100, 100.0f, 1)};
+    GameObjects* player_2{new Player((xSize*85)/100, 100.0f, 2, player1_name)};
+    GameObjects* player_3{new Player((xSize*5)/100, 100.0f, 1)};
+    GameObjects* player_4{new Player((xSize*95)/100, 100.0f, 2, player2_name)};
 
     sf::Vector2f size{xSize,1};
     sf::Vector2f pos{0, (ySize*9)/10};
@@ -410,6 +421,29 @@ GameState::GameState(const sf::Vector2u& windowSize, Settings& settings)
     object.push_back(player_4);
     //players[player_index] -> set_turn(true); //player 1 startar
     players[player_index] -> set_turn(0); //player 1 startar
+    */
+    game_started = false;
+};
+
+void GameState::setup_players()//helper-funktion funderar på om den behövs
+{
+    GameObjects* player_1{new Player(100.0f, 100.0f, 1, player1_name)};
+    GameObjects* player_2{new Player(700.0f, 100.0f, 2, player2_name)};
+
+    sf::Vector2f size{800.f, 1.f};
+    sf::Vector2f pos{0.f, 500.f};
+    GameObjects* ground{new Terrain(size, pos)};
+    object.push_back(ground);
+
+    players.push_back(player_1);
+    players.push_back(player_2);
+    object.push_back(player_1);
+    object.push_back(player_2);
+
+    players[player_index]->set_turn(0); // player 1 startar
+
+    game_started = true; //spelet börjar efter namn
+}
     */
     game_started = false;
 };

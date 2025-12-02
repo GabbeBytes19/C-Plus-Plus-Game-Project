@@ -5,8 +5,10 @@
 using namespace std;
 
 Player::Player(float pos_x,float pos_y,int id, string& input_name)
+Player::Player(float pos_x,float pos_y,int id, string& input_name)
     :GameObjects{}, velocityX{100.f}, velocityY{0.f}, activeProjectile{}, projectiles{}, 
     health{100}, texture{}, player_id{id}, active_turn{-1}, stamina{100.f}, onGround{false},
+    health_texture{}, health_sprite{},proj_index{}, name{input_name}
     health_texture{}, health_sprite{},proj_index{}, name{input_name}
 {
     if(player_id == 1)
@@ -53,8 +55,10 @@ Player::Player(float pos_x,float pos_y,int id, string& input_name)
     GameObjects* test_kofot{new Default_Weapon(360.f, 0.1f,player_id)};
     //GameObjects* test_missil{new Missile(360.f, 0.1f,player_id)};
 
-    GameObjects* test_bomb{new Bomb(360.f, 0.1f)};
-    GameObjects* test_kofot{new Default_Weapon(360.f, 0.1f)};
+    GameObjects* test_bomb{new Bomb(360.f, 0.1f,player_id)};
+    GameObjects* test_kofot{new Default_Weapon(360.f, 0.1f,player_id)};
+    //GameObjects* test_missil{new Missile(360.f, 0.1f,player_id)};
+
     projectiles.push_back(test_bomb);
     projectiles.push_back(test_kofot);
     //projectiles.push_back(test_missil);

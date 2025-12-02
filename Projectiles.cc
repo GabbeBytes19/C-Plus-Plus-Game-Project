@@ -22,6 +22,7 @@
 
 /////////////////////////Projectiles-Klassen//////////////////////////////////
 Projectiles::Projectiles(float deg, float pow, int ammo, float dmg, float r,int players)
+Projectiles::Projectiles(float deg, float pow, int ammo, float dmg, float r,int players)
     :degree(deg),power(pow),ammunution(ammo),damage(dmg),radius(r),speed(0.01f),
       oscillate(false),width(false),state(-1),player{players},sight{},texture{}
 {
@@ -367,7 +368,6 @@ sf::FloatRect Bomb::bounds() const
 {
 	return bomb2.getGlobalBounds();
 }
-
 
 
 
