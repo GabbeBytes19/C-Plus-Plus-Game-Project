@@ -23,7 +23,7 @@
 /////////////////////////Projectiles-Klassen//////////////////////////////////
 Projectiles::Projectiles(float deg, float pow, int ammo, float dmg, float r,int players)
     :degree(deg),power(pow),ammunution(ammo),damage(dmg),radius(r),speed(0.01f),
-      oscillate(false),width(false),state(-1),player{players},sight{},texture{}
+      oscillate(false),width(false),state(-1),player{players},sight{},texture{},player_pos{}
 {
     if (!texture.loadFromFile("images/arrow.jpg"))
     {
@@ -244,7 +244,7 @@ void Projectiles::new_shot()
 
 		if (player == 1)
 		{	
-			sight.setPosition(20,540);
+			sight.setPosition(player_pos.x,player_pos.y);
 
 		} 
 		if ( player == 2)
@@ -265,10 +265,13 @@ int Projectiles::return_state()
 
 void Projectiles::set_turn(int /*state*/)
 {
-
+	
 }
 
-
+void Projectiles::fetch_player_pos(sf::Vector2f fetch_pos)
+{
+	player_pos = fetch_pos;
+}
 
 ////////////////////////////////ALLA DESSA LIGER I EGNA CC-FILER/////////////////////
 ////////////////////////////////ALLA DESSA LIGER I EGNA CC-FILER/////////////////////
@@ -312,14 +315,18 @@ Bomb::Bomb(float deg, float pow,int players)
 		if( player == 1)
 		{
 		
-		bomb2.setPosition(20,540);
+		bomb2.setPosition(player_pos.x,player_pos.y);
+		sight.setPosition(player_pos.x,player_pos.y); //lade till 
 
 		}
 		if ( player == 2)
 		{
 
-			bomb2.setPosition(700,540);
+			bomb2.setPosition(player_pos.x,player_pos.y); 
+			sight.setPosition(player_pos.x,player_pos.y); //lade till 
 		}
+		/////
+		//jag tror du kan ta bort logiken med player
 		
 		sight.setScale(0.1,0.1);
 		sight.setRotation(0.f);
@@ -404,13 +411,13 @@ void Missile::handle(const sf::Event& e)
 		if( player == 1)
 		{
 		
-		missile.setPosition(20,540);
+		missile.setPosition(player_pos.x,player_pos.y);
 
 		}
 		if ( player == 2)
 		{
 
-			missile.setPosition(700,540);
+			missile.setPosition(player_pos.x, player_pos.y);
 		}
 		
 		sight.setScale(0.1,0.1);
@@ -453,6 +460,10 @@ void Missile::set_turn(int set_state)
 	state = set_state;
 }
 
+sf::FloatRect Missile::bounds() const
+{
+	return missile.getGlobalBounds();
+}
 
 
 

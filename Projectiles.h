@@ -24,6 +24,7 @@ public:
     void handle(const sf::Event&) override; 
     void update(sf::Time dt) override;
     void render(sf::RenderWindow& window) override;
+    void fetch_player_pos(sf::Vector2f fetch_pos);
 
     
     sf::Vector2f get_position() const override;
@@ -45,6 +46,7 @@ protected:
     int state;
     bool fired{false};
     int player;
+    
 
 
 
@@ -58,7 +60,8 @@ protected:
     float v_y{0};
 	float v_x{0};
     float x_movement{0};
-	float y_movement{0}; 
+	float y_movement{0};
+    sf::Vector2f player_pos{}; 
 
 
   
@@ -79,6 +82,7 @@ public:
     void set_turn(int state) override;
     sf::FloatRect bounds() const override;
 
+
 private:
     sf::Sprite bomb2;
     sf::Texture bomb2_texture;
@@ -96,6 +100,7 @@ public:
     void update(sf::Time dt) override;
     bool bounce();
     void set_turn(int state) override;
+    sf::FloatRect bounds() const override;
 
 
 private:

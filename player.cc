@@ -51,11 +51,11 @@ Player::Player(float pos_x,float pos_y,int id, string& input_name)
 
     GameObjects* test_bomb{new Bomb(360.f, 0.1f,player_id)};
     GameObjects* test_kofot{new Default_Weapon(360.f, 0.1f,player_id)};
-    //GameObjects* test_missil{new Missile(360.f, 0.1f,player_id)};
+    GameObjects* test_missil{new Missile(360.f, 0.1f,player_id)};
 
     projectiles.push_back(test_bomb);
     projectiles.push_back(test_kofot);
-    //projectiles.push_back(test_missil);
+    projectiles.push_back(test_missil);
     
     if (!health_texture.loadFromFile("images/heart_sprite01.png"))
     {
@@ -260,7 +260,10 @@ void Player::update(sf::Time dt)
         } 
 
         ///////Nedåt mot Projektil///
-
+        auto* proj = static_cast<Projectiles*>(projectiles[proj_index]);
+        //kanske bättre lösnignar för detta
+        sf::Vector2f curr_pos = get_position();
+        proj -> fetch_player_pos(curr_pos);
         projectiles[proj_index] ->update(dt);
     }
 
