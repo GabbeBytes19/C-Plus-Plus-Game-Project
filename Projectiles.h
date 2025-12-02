@@ -16,6 +16,7 @@ public:
     void shoot(sf::Time &dt);
     void projectile_calculate(sf::Time &dt );
     void setup();
+    void new_shot();
     
     
    
@@ -41,7 +42,8 @@ protected:
     bool width;
     int state;
     bool fired{false};
-    //bool fired{false};
+    int player;
+
 
     sf::Sprite sight;
 

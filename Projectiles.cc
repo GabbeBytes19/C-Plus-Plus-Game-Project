@@ -7,6 +7,7 @@
 #include <cmath>
 #include <math.h>
 #include <numbers>
+#include <random>
 
 
 //g++ Projectiles.cc  
@@ -22,7 +23,7 @@
 /////////////////////////Projectiles-Klassen//////////////////////////////////
 Projectiles::Projectiles(float deg, float pow, int ammo, float dmg, float r)
     :degree(deg),power(pow),ammunution(ammo),damage(dmg),radius(r),speed(0.01f),
-      oscillate(false),width(false),state(-1),sight{},texture{}
+      oscillate(false),width(false),state(-1),player{1},sight{},texture{}
 {
     if (!texture.loadFromFile("arrow.jpg"))
     {
@@ -35,18 +36,7 @@ Projectiles::Projectiles(float deg, float pow, int ammo, float dmg, float r)
 
 	sf::Vector2u size = texture.getSize();
 	
-	int player = 2;
-	if (player == 1)
-	{	
-		sight.setPosition(20,540);
-
-	} 
-	if ( player == 2)
-	{
-
-		sight.setPosition(700,540);
-
-	}
+	sight.setPosition(20,540);
   	sight.setOrigin(size.x / 2, size.y / 2);
     sight.setScale(0.1,0.1);
  
@@ -119,18 +109,25 @@ void Projectiles::projectile_calculate(sf::Time &dt )
 {
 
  	 float gravity = 9.82;
-	 
+	
+	if ( player == 1)
+	{
 	 x_movement = (v_x * dt.asSeconds());
 	 y_movement = -1 * (v_y* dt.asSeconds() - (gravity* dt.asSeconds() * dt.asSeconds())*0.5);
+	 v_y -= gravity * dt.asSeconds();
+	}
+	if ( player == 2)
+	{
+	 x_movement = (v_x * dt.asSeconds());
+	 y_movement = (v_y* dt.asSeconds() - (gravity* dt.asSeconds() * dt.asSeconds())*0.5);
+	 v_y -= gravity * dt.asSeconds();
 
-	v_y -= gravity * dt.asSeconds();
+
+
+	}
 	
-	//kofot.rotate(0.01);
-	//kofot.move(x_movement,y_movement);
-	///////bortkommentare de ovan^^
 	sprite.move(x_movement,y_movement);
 	
-
 }
 
 
@@ -161,7 +158,7 @@ if ( state == 0 )
 		degree -= speed;
 	    }
 
-		int player = 2;
+	
 		if ( player == 1)
 		{
         sight.setRotation(degree);
@@ -204,7 +201,7 @@ if ( state == 0 )
 		
 		
 
-		int player = 2;
+	
 		if ( player == 1)
 		{
         	sight.setScale(power, 0.1);
@@ -236,6 +233,37 @@ if ( state == 0 )
 	projectile_calculate(dt);
 	}
 }
+void Projectiles::new_shot()
+{
+
+	if( state  == -1)
+	{
+		fired = false;
+		v_x = 0;
+		v_y = 0;
+		x_movement = 0;
+		y_movement = 0;
+		static std::mt19937 gen(std::random_device{}());
+		std::uniform_int_distribution<int> dist(1, 2);
+		player = dist(gen);
+
+		if (player == 1)
+		{	
+			sight.setPosition(20,540);
+
+		} 
+		if ( player == 2)
+		{
+
+			sight.setPosition(700,540);
+
+		}
+
+	}
+
+}
+
+
 
 
 ////////////////////////////////ALLA DESSA LIGER I EGNA CC-FILER/////////////////////
@@ -272,21 +300,11 @@ Bomb::Bomb(float deg, float pow)
 
  }
 
-
  void Bomb::handle(sf::Event const& event)
  {
-	if (state == -1) //nytt skott
+	Projectiles::new_shot();
+	if (state == -1)
 	{
-		//////////
-		////Lade till detta men går nog att snygga till + sprite också nollställning?
-		fired = false;
-		
-		v_x = 0;
-		v_y = 0;
-		x_movement = 0;
-		y_movement = 0;
-
-		int player = 2;
 		if( player == 1)
 		{
 		
@@ -309,7 +327,6 @@ Bomb::Bomb(float deg, float pow)
  void Bomb::update(sf::Time dt)
  {
 	Projectiles::update(dt); 
-	int player = 2;
 		if( player == 1)
 		{
 		
