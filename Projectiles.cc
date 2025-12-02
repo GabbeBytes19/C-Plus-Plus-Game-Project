@@ -21,9 +21,9 @@
 
 
 /////////////////////////Projectiles-Klassen//////////////////////////////////
-Projectiles::Projectiles(float deg, float pow, int ammo, float dmg, float r)
+Projectiles::Projectiles(float deg, float pow, int ammo, float dmg, float r,int players)
     :degree(deg),power(pow),ammunution(ammo),damage(dmg),radius(r),speed(0.01f),
-      oscillate(false),width(false),state(-1),player{1},sight{},texture{}
+      oscillate(false),width(false),state(-1),player{players},sight{},texture{}
 {
     if (!texture.loadFromFile("images/arrow.jpg"))
     {
@@ -47,7 +47,6 @@ Projectiles::Projectiles(float deg, float pow, int ammo, float dmg, float r)
 
 
 }
-
 
 
 
@@ -232,7 +231,8 @@ if ( state == 0 )
 	}
 }
 void Projectiles::new_shot()
-{
+{	
+	
 
 	if( state  == -1)
 	{
@@ -277,8 +277,8 @@ void Projectiles::set_turn(int /*state*/)
 //////////////////////////////Bomb-Klassen/////////////////////
 
 
-Bomb::Bomb(float deg, float pow)
-    :Projectiles(deg,pow,5,50,30)
+Bomb::Bomb(float deg, float pow,int players)
+    :Projectiles(deg,pow,5,50,30,players)
 {
 
  if (!bomb2_texture.loadFromFile("images/bomb2.png"))
@@ -373,8 +373,8 @@ sf::FloatRect Bomb::bounds() const
 
 //////////////////////////////Missile-Klassen/////////////////////
 
-Missile::Missile(float deg, float pow)
-    :Projectiles(deg,pow,5,30,20)
+Missile::Missile(float deg, float pow,int players)
+    :Projectiles(deg,pow,5,30,20,players)
 {
 
 	if (!missile_texture.loadFromFile("images/missile.png"))
@@ -424,8 +424,8 @@ void Missile::update(sf::Time dt)
 
 
 
-Split::Split(float deg, float pow)
-    :Projectiles(deg,pow,5,20,15)
+Split::Split(float deg, float pow,int players)
+    :Projectiles(deg,pow,5,20,15,players)
 {
 
 	if (!drone_texture.loadFromFile("images/drone.png"))
@@ -493,18 +493,27 @@ void Split::update(sf::Time dt)
 
 //////////////////////////////Default_Weapon-Klassen/////////////////////
 
-Default_Weapon::Default_Weapon(float deg, float pow)
-    :Projectiles(deg,pow,10000000,10,15)
+Default_Weapon::Default_Weapon(float deg, float pow, int players)
+    :Projectiles(deg,pow,10000000,10,15,players)
 {
 	if (!kofot_texture.loadFromFile("images/kofot.png"))
     {
 	std::cout << "Fel:" << std::endl;
     }
 
-
 	kofot.setTexture(kofot_texture);
     kofot.setScale(0.05,0.05);
-    kofot.setPosition(20,540);
+	if( player == 1)
+	{
+		
+		kofot.setPosition(20,540);
+
+	}
+	if ( player == 2)
+	{
+
+		kofot.setPosition(700,540);
+	}
 }
 
 
@@ -517,7 +526,7 @@ float Default_Weapon::area_damage()
 }
 
 void Default_Weapon::handle(const sf::Event& event)
-{
+{	
 	Projectiles::new_shot();
 	if (state == -1)
 	{
@@ -526,7 +535,7 @@ void Default_Weapon::handle(const sf::Event& event)
 		
 		kofot.setPosition(20,540);
 
-		}
+		}  
 		if ( player == 2)
 		{
 
@@ -535,6 +544,7 @@ void Default_Weapon::handle(const sf::Event& event)
 		
 		sight.setScale(0.1,0.1);
 		sight.setRotation(0.f);
+		kofot.setRotation(0.f);
 
 	 }
 	Projectiles::handle(event);
@@ -546,12 +556,12 @@ void Default_Weapon::handle(const sf::Event& event)
 void Default_Weapon::update(sf::Time dt)
 {
 	Projectiles::update(dt); 
-	kofot.move(x_movement*5,y_movement*5);
+
 	if ( fired == true )
 	{
 		kofot.rotate(0.01);
 	}
-	if( player == 1)
+		if( player == 1)
 		{
 		
 		kofot.move(x_movement*5,y_movement*5);
@@ -590,6 +600,12 @@ void Projectiles::render(sf::RenderWindow& window)
 void Default_Weapon::set_turn(int set_state)
 {
 	state = set_state;
+}
+
+
+sf::FloatRect Default_Weapon::bounds() const
+{
+	return kofot.getGlobalBounds();
 }
 
 
