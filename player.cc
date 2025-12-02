@@ -47,7 +47,7 @@ Player::Player(float pos_x,float pos_y,int id)
 
     sprite.setPosition(position.x, position.y);
 
-    hitbox = sprite.getGlobalBounds();
+   
 
 
 
