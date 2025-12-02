@@ -92,6 +92,10 @@ public:
     void render(sf::RenderWindow& window) override;
     void handle(const sf::Event& e) override; 
     void update(sf::Time dt) override;
+    bool bounce();
+    void set_turn(int state) override;
+
+
 private:
     sf::Sprite missile;
     sf::Texture missile_texture;
@@ -114,7 +118,11 @@ public:
    
 private:
     sf::Sprite drone;
+    sf::Sprite missile_left;
+    sf::Sprite missile_center;
+    sf::Sprite missile_right;
     sf::Texture drone_texture;
+    sf::Texture missile_texture;
 
 };
 
