@@ -564,24 +564,24 @@ void GameState::handle(const sf::Event& event)
                     setup_players();
                 }
             }
-            return;
         }
+    }
+    else if(event.type == sf::Event::KeyPressed)
+    {
         if (event.type == sf::Event::KeyPressed)
         {
             if (event.key.code == sf::Keyboard::Escape)
             {
                 //goPause = true;
             }
-            
             if (event.key.code == sf::Keyboard::Space)
             {
                 next_turn();
                 //Vi byter tur genom space
-            }
-                
+            }        
         }
     //object[player_index] -> handle(event);
-    
+        
         for (GameObjects* obj : object) //tar in alla spel objekt, och skickar med input
         {
             obj->handle(event); 
