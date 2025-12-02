@@ -9,7 +9,7 @@
 class Player : public GameObjects
 {
 public:
-    Player(float pos_x, float pos_y, int id);
+    Player(float pos_x, float pos_y, int id, std::string input_name);
     void swap_projectile();
     void shoot() const;
     void move(sf::Vector2f direction);
@@ -43,6 +43,7 @@ private:
     sf::Texture health_texture{};
     sf::Sprite health_sprite{};
     int proj_index{};
+    std::string name{};
 };
 
 #endif

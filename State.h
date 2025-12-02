@@ -9,13 +9,14 @@
 #include <SFML/Graphics.hpp>
 #include "gameobjects.h"
 #include "player.h"
+#include "settings.h"
 
-
+class Setiings;
 
 class State
 {
 public:
-    State(const sf::Vector2u& windowSize);
+    State(const sf::Vector2u& windowSize, Settings& settings);
     virtual ~State();
     virtual void changeState(); //&stack ska tas in 
     virtual void popState(); //&Stack ska tas in
@@ -42,6 +43,7 @@ struct Score
 
 protected:
     sf::Vector2u windowSize;
+    Settings& settings;
     std::stack<State*> state_stack {};
     std::vector<Score> highscore_list {}; 
 
@@ -57,7 +59,7 @@ protected:
 class PauseState :public State
 {
 public:
-    PauseState(const sf::Vector2u& windowSize);
+    PauseState(const sf::Vector2u& windowSize, Settings& settings);
     void update(sf::Time dt) override; 
     void render(sf::RenderWindow& window) override;
     void handle(const sf::Event& event) override;  //ref? const?
@@ -78,7 +80,7 @@ private:
 class MenuState :public State
 {
 public:
-    MenuState(const sf::Vector2u& windowSize);
+    MenuState(const sf::Vector2u& windowSize, Settings& settings);
     void update(sf::Time dt) override;
     void render(sf::RenderWindow& window) override;
     void handle(const sf::Event& event) override;
@@ -102,7 +104,7 @@ private:
 class GameState :public State
 {
 public:
-    GameState(const sf::Vector2u& windowSize);
+    GameState(const sf::Vector2u& windowSize, Settings& settings);
     void update(sf::Time dt) override; //sf::Time
     void render(sf::RenderWindow& window) override;
     void handle(const sf::Event& event) override; 

@@ -12,8 +12,8 @@
 using namespace std;
 ////////////////////////////
 
-State::State(const sf::Vector2u & windowSize)
-    :windowSize{windowSize}, highscore_list{}
+State::State(const sf::Vector2u & windowSize, Settings& settings)
+    :windowSize{windowSize}, settings{settings}, highscore_list{}
     //state_stack{}
 {
 };
@@ -23,19 +23,19 @@ State::~State()
 
 void State::init_game()
 {
-    State* play_state = new GameState(windowSize) ; 
+    State* play_state = new GameState(windowSize, settings) ; 
     state_stack.push(play_state);
 }
 
 void State::pause_game()
 {
-    State* pause_state = new PauseState(windowSize);
+    State* pause_state = new PauseState(windowSize, settings);
     state_stack.push(pause_state);
 }
 
 void State:: go_menu()
 {
-    State* menu_state = new MenuState(windowSize);
+    State* menu_state = new MenuState(windowSize, settings);
     state_stack.push(menu_state);
 }
 
@@ -94,7 +94,15 @@ void State::handle(const sf::Event& event)
                 {
                     state_stack.pop();
                 }
+                else if(idx == 1)
+                {
+                    ;
+                }
                 else if(idx == 2)
+                {
+                    ;
+                }
+                else if(idx == 3)
                 {
                     go_menu();
                 }
@@ -114,6 +122,10 @@ void State::handle(const sf::Event& event)
                     ;
                 }
                 else if(idx == 2)
+                {
+                    ;
+                }
+                else if(idx == 3)
                 {
                     request_quit();
                 }
@@ -141,14 +153,14 @@ bool State::wants_quit()
 }
 
 ////////////////////
-PauseState::PauseState(const sf::Vector2u& windowSize)
-    :State(windowSize), texture{}, my_id{"Pause"}
+PauseState::PauseState(const sf::Vector2u& windowSize, Settings& settings)
+    :State(windowSize, settings), texture{}, my_id{"Pause"}
 {
     if(!font.loadFromFile("images/font.ttf"))
     {
         throw runtime_error("Kunde inte ladda font");
     }
-    vector<string> labels{ "Resume", "Highscore", "Go to Menu"};
+    vector<string> labels{ "Resume", "Highscore", "Settings", "Go to Menu"};
     options.clear();
     float y_step = 60.f;
     float totalHeight = y_step * static_cast<float>(labels.size());
@@ -242,8 +254,8 @@ int PauseState::get_selected_index()
 }
 
 //////////////////////////////
-MenuState::MenuState(const sf::Vector2u& windowSize)
-    :State(windowSize), texture{}, my_id{"Menu"}
+MenuState::MenuState(const sf::Vector2u& windowSize, Settings& settings)
+    :State(windowSize, settings), texture{}, my_id{"Menu"}
 {
     /*if(!texture.loadFromFile("menu.jpeg"))
     {
@@ -256,7 +268,7 @@ MenuState::MenuState(const sf::Vector2u& windowSize)
     {
         throw runtime_error("Kunde inte ladda font");
     }
-    vector<string> labels{ "New game", "Highscore", "Quit"};
+    vector<string> labels{ "New game", "Highscore", "Settings", "Quit"};
     options.clear();
     float y_step = 60.f;
     float totalHeight = y_step * static_cast<float>(labels.size());
@@ -355,11 +367,11 @@ int MenuState::get_selected_index()
     return selected_index;
 }
 /////////////////////////////
-GameState::GameState(const sf::Vector2u& windowSize)
-    :State(windowSize), object{} , my_id{"Game"}, proj_collision{false}
+GameState::GameState(const sf::Vector2u& windowSize, Settings& settings)
+    :State(windowSize, settings), object{} , my_id{"Game"}, proj_collision{false}
 {
-    GameObjects* player_1{new Player(100.0f, 100.0f, 1)};
-    GameObjects* player_2{new Player(700.0f, 100.0f, 2)};
+    GameObjects* player_1{new Player(100.0f, 100.0f, 1, name1)};
+    GameObjects* player_2{new Player(700.0f, 100.0f, 2, name2)};
 
     sf::Vector2f size{800.f,1.f};
     sf::Vector2f pos{0, 500};
@@ -373,7 +385,6 @@ GameState::GameState(const sf::Vector2u& windowSize)
     object.push_back(player_2);
     //players[player_index] -> set_turn(true); //player 1 startar
     players[player_index] -> set_turn(0); //player 1 startar
-
 
 };
 
