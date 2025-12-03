@@ -312,21 +312,8 @@ Bomb::Bomb(float deg, float pow,int players)
 	Projectiles::new_shot();
 	if (state == -1)
 	{
-		if( player == 1)
-		{
-		
-		bomb2.setPosition(player_pos.x,player_pos.y);
-
-		}
-		if ( player == 2)
-		{
-
-			bomb2.setPosition(player_pos.x,player_pos.y); 
-		
-		}
-		/////
-		//jag tror du kan ta bort logiken med player
-		
+		spawn_projectile();
+		//bomb2.setPosition(player_pos.x,player_pos.y-50); 
 		sight.setScale(0.1,0.1);
 		sight.setRotation(0.f);
 
@@ -352,14 +339,16 @@ Bomb::Bomb(float deg, float pow,int players)
 	
  }
 
+
 void Bomb::bounce()
-{
+{	
+	
 	floor_hit += 1;
 	if( floor_hit == 3)
 	{
 		floor_hit = 0;
 	}
-
+	std::cout << floor_hit <<  "kolla vi öka floor_hit med ett" << std::endl;
 }
 
 void Bomb::give_bounce(sf::Time dt)
@@ -367,6 +356,7 @@ void Bomb::give_bounce(sf::Time dt)
 	float gravity = 9.82;
 	if( floor_hit== 1 ) 
 	{
+	bomb2.setPosition(x_movement,y_movement - 30);
 	// Sätter nya begynelse hastigheter
 	v_y = std::sin(30) * 250;
 	v_x = std::cos(30) * 250;
@@ -408,7 +398,7 @@ sf::FloatRect Bomb::bounds() const
 
 void Bomb::spawn_projectile()
 {
-	bomb2.setPosition(player_pos);
+	bomb2.setPosition(player_pos.x,player_pos.y -50);
 	Projectiles::spawn_projectile();
 }
 
@@ -445,18 +435,7 @@ void Missile::handle(const sf::Event& e)
 	std::cout << state << std::endl;
 	if (state == -1 or state == 0)
 	{
-		if( player == 1)
-		{
-		
-			missile.setPosition(player_pos.x,player_pos.y);
-
-		}
-		if ( player == 2)
-		{
-
-			missile.setPosition(player_pos.x, player_pos.y);
-		}
-		
+		spawn_projectile();
 		sight.setScale(0.1,0.1);
 		sight.setRotation(0.f);
 
@@ -481,11 +460,7 @@ void Missile::update(sf::Time dt)
 	
  }
 
- bool Missile::bounce()
-{
 
-    return true;
-}
 float Missile::area_damage()
 {
 	return 30;
@@ -504,7 +479,7 @@ sf::FloatRect Missile::bounds() const
 
 void Missile::spawn_projectile()
 {
-	missile.setPosition(player_pos);
+	missile.setPosition(player_pos.x,player_pos.y-50);
 	Projectiles::spawn_projectile();
 }
 
@@ -700,18 +675,7 @@ void Default_Weapon::handle(const sf::Event& event)
 	Projectiles::new_shot();
 	if (state == -1 or state == 0)
 	{
-		if( player == 1)
-		{
-		
-		kofot.setPosition(player_pos.x,player_pos.y);
-
-		}  
-		if ( player == 2)
-		{
-
-			kofot.setPosition(player_pos.x,player_pos.y);
-		}
-		
+		spawn_projectile();
 		sight.setScale(0.1,0.1);
 		sight.setRotation(0.f);
 		kofot.setRotation(0.f);
@@ -760,7 +724,7 @@ void Projectiles::spawn_projectile()
 
 {
 
-	sprite.setPosition(player_pos.x,player_pos.y);
+	sprite.setPosition(player_pos.x-20,player_pos.y-20);
 	sight.setPosition(player_pos);
 
 }
@@ -769,7 +733,7 @@ void Default_Weapon::spawn_projectile()
 
 {
 
-	kofot.setPosition(player_pos);
+	kofot.setPosition(player_pos.x,player_pos.y-50);
 	Projectiles::spawn_projectile();
 }
 
