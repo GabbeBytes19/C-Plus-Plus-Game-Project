@@ -371,9 +371,6 @@ int MenuState::get_selected_index()
 GameState::GameState(const sf::Vector2u& windowSize, Settings& settings)
     :State(windowSize, settings), object{} , my_id{"Game"}, proj_collision{false}
 {
-    float xSize = windowSize.x;
-    float ySize = windowSize.y;
-
     if(!nameFont.loadFromFile("images/font.ttf"))
     {
         throw std::runtime_error("Kunde inte ladda font i GameState");
@@ -381,6 +378,7 @@ GameState::GameState(const sf::Vector2u& windowSize, Settings& settings)
     promptText.setFont(nameFont);
     promptText.setCharacterSize(32);
     promptText.setFillColor(sf::Color::Blue);
+    promptText.setString("Enter name for player 1:");
     promptText.setString("Enter name for player 1:");
     sf::FloatRect bounds = promptText.getLocalBounds();
     promptText.setOrigin(
@@ -405,8 +403,6 @@ GameState::GameState(const sf::Vector2u& windowSize, Settings& settings)
     sf::Vector2f pos{0, (ySize*9)/10};
     GameObjects* ground{new Terrain(size, pos)};
     object.push_back(ground);
-    //object.push_back(player_1);
-    //object.push_back(player_2);
     players.push_back(player_1);
     players.push_back(player_2);
     object.push_back(player_1);
