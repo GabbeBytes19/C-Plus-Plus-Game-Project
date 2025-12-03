@@ -58,7 +58,7 @@ Floor::Floor(const sf::Vector2f& size, const sf::Vector2f& position)
     : Terrain(size, position)
 {
     // Anpassa utseendet så golvet blir tydligt                                 
-    shape.setFillColor(sf::Color(100, 200, 100));
+    shape.setFillColor(sf::Color(173, 135, 75));
     shape.setOutlineColor(sf::Color::Black);
 } 
 
