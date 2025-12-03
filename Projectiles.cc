@@ -378,6 +378,7 @@ sf::FloatRect Bomb::bounds() const
 void Bomb::spawn_projectile()
 {
 	bomb2.setPosition(player_pos);
+	Projectiles::spawn_projectile();
 }
 
 //////////////////////////////Missile-Klassen/////////////////////
@@ -473,6 +474,7 @@ sf::FloatRect Missile::bounds() const
 void Missile::spawn_projectile()
 {
 	missile.setPosition(player_pos);
+	Projectiles::spawn_projectile();
 }
 
 
@@ -737,6 +739,7 @@ void Default_Weapon::spawn_projectile()
 {
 
 	kofot.setPosition(player_pos);
+	Projectiles::spawn_projectile();
 }
 
 
