@@ -778,7 +778,8 @@ void GameState::check_map_collision(GameObjects* player, GameObjects* obj2)
     {
         sf::Vector2f old_position {(players[player_index] -> get_position())};
         if ( player -> collides(terrain) )
-        {
+        {   
+            std::cout<<"går in i vägg"<< std::endl;
             player -> set_position(sf::Vector2f {old_position.x ,old_position.y});
         }
     }
@@ -817,6 +818,7 @@ void GameState::check_proj_collision(GameObjects* act_proj, GameObjects* obj2)
             {
                 if ((act_proj -> return_state()) == 2)
                 {
+                    //get_position()
                     //act_proj -> bounce();
                     std::cout << "golv träffad"<<std::endl;
                 }
