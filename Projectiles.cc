@@ -163,8 +163,7 @@ if ( state == 0 )
 		
 		if ( player == 2)
 		{
-			float flipped_angle = 180.f - degree;
-			sight.setRotation(flipped_angle);
+			sight.setRotation(180.f - degree);
 
 		}
 	
@@ -195,18 +194,17 @@ if ( state == 0 )
 
 	    }
 	
-		
-		
-
+	
 	
 		if ( player == 1)
 		{
         	sight.setScale(power, 0.1);
-		}
+		}	
 		
 		if ( player == 2)
 		{
 			sight.setScale(power, 0.1);
+			sight.setRotation(180.f - degree);
 
 		}
 		 
@@ -355,9 +353,10 @@ Bomb::Bomb(float deg, float pow,int players)
 
 bool Bomb::bounce()
 {
-
+	// studsar 3 gånger då sprängs den 
     return true;
 }
+
 
 float Bomb::area_damage()
 {
