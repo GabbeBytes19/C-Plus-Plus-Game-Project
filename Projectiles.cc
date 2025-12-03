@@ -115,22 +115,18 @@ void Projectiles::projectile_calculate(sf::Time &dt )
 	
 	if ( player == 1)
 	{
-	 x_movement = (v_x * dt.asSeconds());
-	 y_movement = -1 * (v_y* dt.asSeconds() - (gravity* dt.asSeconds() * dt.asSeconds())*0.5);
-	 v_y -= gravity * dt.asSeconds();
+		x_movement = (v_x * dt.asSeconds());
+		y_movement = -1 * (v_y* dt.asSeconds() - (gravity* dt.asSeconds() * dt.asSeconds())*0.5);
+		v_y -= gravity * dt.asSeconds();
 	}
 	if ( player == 2)
 	{
-	 x_movement = (v_x * dt.asSeconds());
-	 y_movement = (v_y* dt.asSeconds() - (gravity* dt.asSeconds() * dt.asSeconds())*0.5);
-	 v_y -= gravity * dt.asSeconds();
-
-
-
+		x_movement = (v_x * dt.asSeconds());
+		y_movement = (v_y* dt.asSeconds() - (gravity* dt.asSeconds() * dt.asSeconds())*0.5);
+		v_y -= gravity * dt.asSeconds();
 	}
 	
 	sprite.move(x_movement,y_movement);
-	
 }
 
 
@@ -291,20 +287,13 @@ Bomb::Bomb(float deg, float pow,int players)
 
  if (!bomb2_texture.loadFromFile("images/bomb2.png"))
     {
-	std::cout << "Fel:" << std::endl;
+		std::cout << "Fel:" << std::endl;
     }
-
 	//Behövs inte set position här också ?
     bomb2.setTexture(bomb2_texture);
     bomb2.setScale(0.05,0.05);
-
-
 	//bomb2.setOrigin(size.x/2, size.y/2);
-
-
 }
-
-
 
  void Bomb::render(sf::RenderWindow& window)
  {
@@ -314,7 +303,6 @@ Bomb::Bomb(float deg, float pow,int players)
 	}
 	window.draw(bomb2);
 	Projectiles::render(window);
-
  }
 
  void Bomb::handle(sf::Event const& event)
@@ -466,9 +454,9 @@ Missile::Missile(float deg, float pow,int players)
 
 
 	missile.setTexture(missile_texture);
-    missile.setScale(1,1);
+    missile.setScale(0.05,0.05);
     //missile.setPosition(20,540);
-	//missile.setRotation(45);
+	missile.setRotation(90);
 
 }
 
@@ -567,15 +555,13 @@ Split::Split(float deg, float pow,int players)
 
 	if (!drone_texture.loadFromFile("images/drone.png"))
     {
-	std::cout << "Fel:" << std::endl;
+		std::cout << "Fel:" << std::endl;
     }
 
 	if (!missile_texture.loadFromFile("images/missile.png"))
     {
-	std::cout << "Fel:" << std::endl;
+		std::cout << "Fel:" << std::endl;
     }
-
-
 	drone.setTexture(drone_texture);
     drone.setScale(0.5,0.5);
     drone.setPosition(player_pos.x,player_pos.y);
@@ -606,15 +592,13 @@ void Split::render(sf::RenderWindow& window)
 	}
 	window.draw(drone);
 	Projectiles::render(window);
-	if ( have_splitted())
+	/*if ( have_splitted())
 	{
 		window.draw(missile_left);
 		window.draw(missile_center);
 		window.draw(missile_right);
 		Projectiles::render(window);
-	}
-
-
+	}*/
 }
 
 void Split::handle(const sf::Event& e)
@@ -640,11 +624,11 @@ void Split::handle(const sf::Event& e)
 	 }
 	Projectiles::handle(e);
 	
-	if (state == 3)
+	/*if (state == 3)
 	{
 		split_fire();
 
-	}
+	}*/
 }
 
 void Split::update(sf::Time dt)
@@ -657,8 +641,16 @@ void Split::update(sf::Time dt)
 		show_ammo();
 	}
 
+		if( player == 1)
+		{
+			drone.move(x_movement*5,y_movement*5);
+		}
+		if ( player == 2)
+		{
+			drone.move(-x_movement*5,-y_movement*5);
+		}
 }
-
+/*
 bool Split::have_splitted()
 {
 	if (state == 3)
@@ -694,12 +686,16 @@ void Split::split_fire()
 		
 	//skapa 3 missiler, ge dem olika vinklar, sätta deras utgångsposition till drönarens position, skjuta dem neråt
 }
-
+*/
 float Split::area_damage()
 {
 	return 20;
-
 }
+sf::FloatRect Split::bounds() const
+{
+	return drone.getGlobalBounds();
+}
+
 
 void Split::spawn_projectile()
 
@@ -791,7 +787,6 @@ void Default_Weapon::handle(const sf::Event& event)
 		//sight.setScale(1,1);
 		//sight.setRotation(0.f);
 		kofot.setRotation(0.f);
-
 	 }
 	Projectiles::handle(event);
 }

@@ -136,6 +136,8 @@ public:
     void spawn_projectile() override;
 
     void show_ammo() override;
+    sf::FloatRect bounds() const override;
+   
 private:
     sf::Sprite drone;
     sf::Sprite missile_left;
