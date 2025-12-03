@@ -47,6 +47,8 @@ Player::Player(float pos_x,float pos_y,int id, string& input_name)
 
     sprite.setPosition(position.x, position.y);
 
+   
+
 
 
     GameObjects* test_bomb{new Bomb(360.f, 0.1f,player_id)};
