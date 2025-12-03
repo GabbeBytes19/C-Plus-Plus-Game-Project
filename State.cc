@@ -482,11 +482,8 @@ void GameState::setup_players()
     player2label.setPosition(static_cast<float>(windowSize.x) - 10.f, 10.f);
 
     game_started = true; //spelet börjar efter namn
-}
-
-    game_started = false;
 };
-*/
+
 
 GameState::~GameState()
 {
@@ -496,25 +493,6 @@ GameState::~GameState()
     object.clear();
 }
 
-void GameState::setup_players()//helper-funktion funderar på om den behövs
-{
-    GameObjects* player_1{new Player(100.0f, 100.0f, 1, player1_name)};
-    GameObjects* player_2{new Player(700.0f, 100.0f, 2, player2_name)};
-
-    sf::Vector2f size{800.f, 1.f};
-    sf::Vector2f pos{0.f, 500.f};
-    GameObjects* ground{new Terrain(size, pos)};
-    object.push_back(ground);
-
-    players.push_back(player_1);
-    players.push_back(player_2);
-    object.push_back(player_1);
-    object.push_back(player_2);
-
-    players[player_index]->set_turn(0); // player 1 startar
-
-    game_started = true; //spelet börjar efter namn
-}
 void GameState::changeState()
 {
     return;
