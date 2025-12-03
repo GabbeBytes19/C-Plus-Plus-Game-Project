@@ -418,51 +418,7 @@ void GameState::setup_players()//helper-funktion funderar på om den behövs
     players.push_back(player_4);
     object.push_back(player_3);
     object.push_back(player_4);
-    //players[player_index] -> set_turn(true); //player 1 startar
-    players[player_index] -> set_turn(0); //player 1 startar
-    */
-    game_started = false;
-};
-/*
-void GameState::setup_players()//helper-funktion funderar på om den behövs
-{
-    GameObjects* player_1{new Player(100.0f, 100.0f, 1, player1_name)};
-    GameObjects* player_2{new Player(700.0f, 100.0f, 2, player2_name)};
-
-    sf::Vector2f size{800.f, 1.f};
-    sf::Vector2f pos{0.f, 500.f};
-    GameObjects* ground{new Terrain(size, pos)};
-    object.push_back(ground);
-
-    players.push_back(player_1);
-    players.push_back(player_2);
-    object.push_back(player_1);
-    object.push_back(player_2);
-
-    players[player_index]->set_turn(0); // player 1 startar
-
-    game_started = true; //spelet börjar efter namn
-}
-
-    game_started = false;
-};
-*/
-
-void GameState::setup_players()//helper-funktion funderar på om den behövs
-{
-    GameObjects* player_1{new Player(100.0f, 100.0f, 1, player1_name)};
-    GameObjects* player_2{new Player(700.0f, 100.0f, 2, player2_name)};
-
-    /*sf::Vector2f size{800.f, 1.f};
-    sf::Vector2f pos{0.f, 500.f};
-    GameObjects* ground{new Terrain(size, pos)};
-    object.push_back(ground);*/
-
-    players.push_back(player_1);
-    players.push_back(player_2);
-    object.push_back(player_1);
-    object.push_back(player_2);
-
+    
     //Terrain
     const float windowWidth  = 800.f;
     const float windowHeight = 600.f;
