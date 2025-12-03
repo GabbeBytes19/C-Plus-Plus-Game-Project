@@ -514,7 +514,7 @@ void GameState::update(sf::Time dt)
     {
         return;
     }
-    sf::Vector2f old_position {(players[1] -> get_position())};
+   //sf::Vector2f old_position {(players[player_index] -> get_position())};
     if (goPause)
     {
         std::cout << "Lösningar för att komma till menu" << std::endl;
@@ -696,7 +696,7 @@ string GameState::find_id()
 
 void GameState::check_map_collision(GameObjects* player, GameObjects* obj2)
 {
-    if(auto terrain = dynamic_cast<Terrain*>(obj2))
+    if(auto terrain = dynamic_cast<Floor*>(obj2))
     {
         if ( player -> collides(terrain) )
         {
@@ -704,6 +704,16 @@ void GameState::check_map_collision(GameObjects* player, GameObjects* obj2)
             player -> set_position(sf::Vector2f {player->get_position().x, terrainTop});
         }
     }
+
+    if(auto terrain = dynamic_cast<ActiveWall*>(obj2))
+    {
+        sf::Vector2f old_position {(players[player_index] -> get_position())};
+        if ( player -> collides(terrain) )
+        {
+            player -> set_position(sf::Vector2f {old_position.x ,old_position.y});
+        }
+    }
+
 }
 
 void GameState::check_proj_collision(GameObjects* act_proj, GameObjects* obj2)
@@ -719,6 +729,28 @@ void GameState::check_proj_collision(GameObjects* act_proj, GameObjects* obj2)
                 other_player->takeDamage(taken_damage);
                 std::cout << "heeej"<<std::endl;
                 proj_collision = true;
+            }
+        }
+        else if (auto walls = dynamic_cast<PassiveWall*>(obj2))
+        {
+            if (act_proj -> collides(walls))
+            {
+                if ((act_proj -> return_state()) == 2)
+                {
+
+                    std::cout << "vägg träffad"<<std::endl;
+                }
+            }
+        }
+        else if (auto floor = dynamic_cast<Floor*>(obj2))
+        {
+            if (act_proj -> collides(floor))
+            {
+                if ((act_proj -> return_state()) == 2)
+                {
+                    //act_proj -> bounce();
+                    std::cout << "golv träffad"<<std::endl;
+                }
             }
         }
     }
