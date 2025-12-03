@@ -11,6 +11,7 @@
 #include <iostream>
 #include "Projectiles.h"
 
+
 using namespace std;
 ////////////////////////////
 State::State(const sf::Vector2u & windowSize, Settings& settings)
@@ -152,6 +153,74 @@ bool State::wants_quit()
 {
     return quit_requested;
 }
+
+void State::load_data_from_files(const std::string& filename)
+{
+    highscore_list.clear();
+    std::ifstream file("highscores.txt");
+    {
+        std::cerr << "Kunde inte öppna highscore-fil" << filename << "\n"; 
+        return; 
+    }
+
+    std::string name;
+    int wins; 
+
+    while(file >> name >> wins)
+    {
+        Score s;
+        s.player_name = name;
+        s.win_score = wins; 
+        highscore_list.push_back(s);
+    }
+}
+
+void State::sort_data()
+{
+    std::sort(highscore_list.begin(), highscore_list.end(),
+            [](const Score& a, const Score& b)
+            {
+                return a.win_score > b.win_score;
+            });
+}
+
+std::string winner_name; 
+
+void State::update_data(const std::string& player_name)
+{
+    for (auto& entry : highscore_list)
+    {
+        if (entry.player_name == player_name)
+        {
+            entry.win_score += 1;  
+            return;
+        }
+    }
+
+    Score new_score;
+    new_score.player_name = player_name;
+    new_score.win_score = 1;
+    highscore_list.push_back(new_score);
+}
+
+
+void State::save_data(const std::string& filename)
+{
+    sort_data(); 
+    std::ofstream file("highscore.txt"); 
+    if(!file.is_open()) 
+    {
+        std::cerr << "Kunde inte skriva till highscore-filen: " << filename << "\n"; 
+        return; 
+    }
+
+    for(const auto& s : highscore_list)
+    {
+        file << s.player_name << " " << s.win_score << "\n"; 
+    }
+}
+
+
 
 ////////////////////
 PauseState::PauseState(const sf::Vector2u& windowSize, Settings& settings)
@@ -420,8 +489,8 @@ void GameState::setup_players()//helper-funktion funderar på om den behövs
     object.push_back(player_4);
     
     //Terrain
-    const float windowWidth  = 800.f;
-    const float windowHeight = 600.f;
+    const float windowWidth  = 800.f; //Se till så att dessa är uppdaterade med den aktuell windowsize 
+    const float windowHeight = 600.f; //Se till så att dessa är uppdaterade med den aktuell windowsize 
 
     //Floor
     sf::Vector2f floorSize{windowWidth, 40.f};

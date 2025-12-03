@@ -4,6 +4,8 @@
 #include <string>
 #include <iostream>
 #include <sstream>
+#include <fstream>
+#include <algorithm>
 #include <SFML/System.hpp>
 #include <SFML/Window/Event.hpp>
 #include <SFML/Graphics.hpp>
@@ -32,28 +34,31 @@ public:
     virtual int get_selected_index() {return 100000;}
     void request_quit();
     bool wants_quit();
-private:
+    void load_data_from_files(const std::string& filename);
+    void sort_data();
+    void update_data(const std::string& player_name);
+    void save_data(const std::string& filename);
 
-struct Score
-{
-    std::string player_name{};
-    // statistik, hur och vad ska
-    //sparas?
-};
+
+private:
+    int temporar_variabel {}; 
 
 protected:
     sf::Vector2u windowSize;
     Settings& settings;
     std::stack<State*> state_stack {};
+    struct Score
+        {
+            std::string player_name{};
+            int  win_score{};
+        };
     std::vector<Score> highscore_list {};
-
     sf::Texture texture{};
     sf::Sprite sprite{};
     sf::Vector2f velocity{100.f,0.f};
     sf::Vector2u position{0,0};
     bool goPause = false;
     bool quit_requested = false;
-
 };
 
 class PauseState :public State
