@@ -50,9 +50,8 @@ Player::Player(float pos_x,float pos_y,int id, string& input_name)
    
 
 
-
-    GameObjects* test_bomb{new Bomb(360.f, 0.1f,player_id)};
     GameObjects* test_kofot{new Default_Weapon(360.f, 0.1f,player_id)};
+    GameObjects* test_bomb{new Bomb(360.f, 0.1f,player_id)};
     GameObjects* test_missil{new Missile(360.f, 0.1f,player_id)};
 
     projectiles.push_back(test_bomb);
@@ -314,8 +313,11 @@ void Player::next_proj()
     int curr_state {projectiles[proj_index]->return_state()};
     if (curr_state == 0)
     {
-        proj_index = (proj_index +1) % projectiles.size();
+        proj_index = (proj_index +1) % projectiles.size(); 
         projectiles[proj_index] -> set_turn(curr_state);
+        auto* proj = static_cast<Projectiles*>(projectiles[proj_index]);
+        proj->fetch_player_pos(get_position());
+        proj->spawn_projectile();
     }
 }
 

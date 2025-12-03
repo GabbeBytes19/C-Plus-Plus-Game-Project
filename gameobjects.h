@@ -25,7 +25,7 @@ class GameObjects
         virtual sf::Vector2f get_position() const = 0;
         virtual void set_position(const sf::Vector2f& new_pos) = 0;
         virtual int return_state() {return 100;}
-        
+        virtual void spawn_projectile() = 0;
         
 }; 
 

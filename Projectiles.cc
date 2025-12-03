@@ -35,7 +35,7 @@ Projectiles::Projectiles(float deg, float pow, int ammo, float dmg, float r,int 
 
 	sf::Vector2u size = texture.getSize();
 	
-	sight.setPosition(20,540);
+	sight.setPosition(player_pos.x,player_pos.y);
   	sight.setOrigin(size.x / 2, size.y / 2);
     sight.setScale(0.1,0.1);
  
@@ -96,6 +96,7 @@ void Projectiles::update(sf::Time dt)
 {
 
 	shoot(dt);
+	
 
 }
 
@@ -104,7 +105,7 @@ void Projectiles::projectile_calculate(sf::Time &dt )
 {	
 	
 
- 	 float gravity = 9.82;
+ 	float gravity = 9.82;
 	
 	if ( player == 1)
 	{
@@ -250,7 +251,7 @@ void Projectiles::new_shot()
 		if ( player == 2)
 		{
 
-			sight.setPosition(700,540);
+			sight.setPosition(player_pos.x,player_pos.y);
 
 		}
 
@@ -316,14 +317,13 @@ Bomb::Bomb(float deg, float pow,int players)
 		{
 		
 		bomb2.setPosition(player_pos.x,player_pos.y);
-		sight.setPosition(player_pos.x,player_pos.y); //lade till 
 
 		}
 		if ( player == 2)
 		{
 
 			bomb2.setPosition(player_pos.x,player_pos.y); 
-			sight.setPosition(player_pos.x,player_pos.y); //lade till 
+		
 		}
 		/////
 		//jag tror du kan ta bort logiken med player
@@ -338,6 +338,7 @@ Bomb::Bomb(float deg, float pow,int players)
  void Bomb::update(sf::Time dt)
  {
 	Projectiles::update(dt); 
+
 		if( player == 1)
 		{
 		
@@ -374,7 +375,10 @@ sf::FloatRect Bomb::bounds() const
 	return bomb2.getGlobalBounds();
 }
 
-
+void Bomb::spawn_projectile()
+{
+	bomb2.setPosition(player_pos);
+}
 
 //////////////////////////////Missile-Klassen/////////////////////
 
@@ -406,12 +410,13 @@ void Missile::render(sf::RenderWindow& window)
 void Missile::handle(const sf::Event& e)
 {
 	Projectiles::new_shot();
-	if (state == -1)
+	std::cout << state << std::endl;
+	if (state == -1 or state == 0)
 	{
 		if( player == 1)
 		{
 		
-		missile.setPosition(player_pos.x,player_pos.y);
+			missile.setPosition(player_pos.x,player_pos.y);
 
 		}
 		if ( player == 2)
@@ -456,7 +461,7 @@ float Missile::area_damage()
 }
 
 void Missile::set_turn(int set_state)
-{
+{ 
 	state = set_state;
 }
 
@@ -465,6 +470,10 @@ sf::FloatRect Missile::bounds() const
 	return missile.getGlobalBounds();
 }
 
+void Missile::spawn_projectile()
+{
+	missile.setPosition(player_pos);
+}
 
 
 
@@ -489,7 +498,7 @@ Split::Split(float deg, float pow,int players)
 
 	drone.setTexture(drone_texture);
     drone.setScale(0.5,0.5);
-    drone.setPosition(20,540);
+    drone.setPosition(player_pos.x,player_pos.y);
 
 	missile_left.setTexture(missile_texture);
 	missile_left.setScale(0.5, 0.5);
@@ -519,18 +528,18 @@ void Split::render(sf::RenderWindow& window)
 void Split::handle(const sf::Event& e)
 {
 	Projectiles::new_shot();
-	if (state == -1)
+	if (state == -1 )
 	{
 		if( player == 1)
 		{
 		
-		drone.setPosition(20,540);
+		drone.setPosition(player_pos.x,player_pos.y);
 
 		}
 		if ( player == 2)
 		{
 
-			drone.setPosition(700,540);
+			drone.setPosition(player_pos.x,player_pos.y);
 		}
 		
 		sight.setScale(0.1,0.1);
@@ -595,6 +604,11 @@ float Split::area_damage()
 
 }
 
+void Split::spawn_projectile()
+
+{
+
+}
 
 
 
@@ -621,13 +635,13 @@ Default_Weapon::Default_Weapon(float deg, float pow, int players)
 	if( player == 1)
 	{
 		
-		kofot.setPosition(20,540);
+		kofot.setPosition(player_pos.x,player_pos.y);
 
 	}
 	if ( player == 2)
 	{
 
-		kofot.setPosition(700,540);
+		kofot.setPosition(player_pos.x,player_pos.y);
 	}
 }
 
@@ -640,21 +654,29 @@ float Default_Weapon::area_damage()
 	return 20;
 }
 
+void Default_Weapon::render(sf::RenderWindow& window)
+{	
+	window.draw(kofot);
+	Projectiles::render(window);
+
+}
+
+
 void Default_Weapon::handle(const sf::Event& event)
 {	
 	Projectiles::new_shot();
-	if (state == -1)
+	if (state == -1 or state == 0)
 	{
 		if( player == 1)
 		{
 		
-		kofot.setPosition(20,540);
+		kofot.setPosition(player_pos.x,player_pos.y);
 
 		}  
 		if ( player == 2)
 		{
 
-			kofot.setPosition(700,540);
+			kofot.setPosition(player_pos.x,player_pos.y);
 		}
 		
 		sight.setScale(0.1,0.1);
@@ -669,33 +691,24 @@ void Default_Weapon::handle(const sf::Event& event)
 
 
 void Default_Weapon::update(sf::Time dt)
-{
-	Projectiles::update(dt); 
+{	Projectiles::update(dt); 
 
 	if ( fired == true )
 	{
 		kofot.rotate(0.01);
 	}
-		if( player == 1)
-		{
+
+	if( player == 1)
+	{
 		
-		kofot.move(x_movement*5,y_movement*5);
-
-		}
-		if ( player == 2)
-		{
-		kofot.move(-x_movement*5,-y_movement*5);
+	kofot.move(x_movement*5,y_movement*5);
+ 
+	}
+	if ( player == 2)
+	{
+	kofot.move(-x_movement*5,-y_movement*5);
 			
-		}
-
-
-}
-
-void Default_Weapon::render(sf::RenderWindow& window)
-{
-	window.draw(kofot);
-	Projectiles::render(window);
-
+	}
 
 }
 
@@ -704,17 +717,33 @@ sf::FloatRect Default_Weapon::bounds() const
 	return kofot.getGlobalBounds();
 }
 
+void Default_Weapon::set_turn(int set_state)
+{
+	state = set_state;
+}
+
+
+void Projectiles::spawn_projectile()
+
+{
+
+	sprite.setPosition(player_pos.x,player_pos.y);
+	sight.setPosition(player_pos);
+
+}
+
+void Default_Weapon::spawn_projectile()
+
+{
+
+	kofot.setPosition(player_pos);
+}
 
 
 ///////////////////////////////////////////////////////////////////////////////////////////////
 void Projectiles::render(sf::RenderWindow& window)
 {
 	window.draw(sight);
-}
-
-void Default_Weapon::set_turn(int set_state)
-{
-	state = set_state;
 }
 
 

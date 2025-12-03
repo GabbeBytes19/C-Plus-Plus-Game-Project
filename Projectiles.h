@@ -32,6 +32,8 @@ public:
     void set_turn(int state) override;
     int return_state() override;
 
+    void spawn_projectile() override;
+
 protected:
 
     float degree;
@@ -81,7 +83,7 @@ public:
     void update(sf::Time dt) override;
     void set_turn(int state) override;
     sf::FloatRect bounds() const override;
-
+    void spawn_projectile() override;
 
 private:
     sf::Sprite bomb2;
@@ -101,7 +103,7 @@ public:
     bool bounce();
     void set_turn(int state) override;
     sf::FloatRect bounds() const override;
-
+    void spawn_projectile() override;
 
 private:
     sf::Sprite missile;
@@ -122,7 +124,7 @@ public:
     void render(sf::RenderWindow& window) override;
     void handle(const sf::Event& e) override; 
     void update(sf::Time dt) override;
-   
+    void spawn_projectile() override;
 private:
     sf::Sprite drone;
     sf::Sprite missile_left;
@@ -144,6 +146,8 @@ public:
     void update(sf::Time dt) override;
     void set_turn(int set_state);
     sf::FloatRect bounds() const override;
+    void spawn_projectile() override;
+
 
 private:
 
