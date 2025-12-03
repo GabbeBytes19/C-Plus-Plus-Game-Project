@@ -25,7 +25,7 @@ Projectiles::Projectiles(float deg, float pow, int ammo, float dmg, float r,int 
     :degree(deg),power(pow),ammunution(ammo),damage(dmg),radius(r),speed(0.01f),
       oscillate(false),width(false),state(-1),player{players},sight{},texture{},player_pos{}
 {
-    if (!texture.loadFromFile("images/arrow.jpg"))
+    if (!texture.loadFromFile("images/arrow.png"))
     {
 	std::cout << "Fel:" << std::endl;
     }
@@ -37,7 +37,7 @@ Projectiles::Projectiles(float deg, float pow, int ammo, float dmg, float r,int 
 	
 	sight.setPosition(20,540);
   	sight.setOrigin(0, size.y / 2);
-    sight.setScale(0.1,0.1);
+    //sight.setScale(0.1,0.1);
  
 
 	sprite.setScale(0.05,0.05);
@@ -173,24 +173,24 @@ if ( state == 0 )
 	if ( state == 1 )
 
 	{
-	    if ( power < 0.05 )
+	    if ( power < 0.5 )
 	    {
 		width = false;
 	
 	    }
 	    if ( width == false)
 	    {
-		power += 0.0001;
+		power += 0.0005;
 	    }
 
-	    if ( power > 0.5)
+	    if ( power > 2)
 	    {
 		width = true;
 	
 	    }
 	    if ( width == true)
 	    {
-		power -= 0.0001;
+		power -= 0.0005;
 
 	    }
 	
@@ -200,12 +200,12 @@ if ( state == 0 )
 	
 		if ( player == 1)
 		{
-        	sight.setScale(power, 0.1);
+        	sight.setScale(power, 1);
 		}
 		
 		if ( player == 2)
 		{
-			sight.setScale(power, 0.1);
+			sight.setScale(power, 1);
 
 		}
 		 
@@ -221,8 +221,8 @@ if ( state == 0 )
 		float pi = 3.14159265358979323846;
 	 	float real_angle = 360 - degree;
 	 	float radius_angle = real_angle * pi/ 180.f;
-	 	v_y = std::sin(radius_angle) * power*250;
-	 	v_x = std::cos(radius_angle) * power*250;
+	 	v_y = std::sin(radius_angle) * power*50;
+	 	v_x = std::cos(radius_angle) * power*50;
 		
 		fired = true;
 		}
@@ -328,7 +328,7 @@ Bomb::Bomb(float deg, float pow,int players)
 		/////
 		//jag tror du kan ta bort logiken med player
 		
-		sight.setScale(0.1,0.1);
+		//sight.setScale(0.1,0.1);
 		sight.setRotation(0.f);
 
 	 }
@@ -420,7 +420,7 @@ void Missile::handle(const sf::Event& e)
 			missile.setPosition(player_pos.x, player_pos.y);
 		}
 		
-		sight.setScale(0.1,0.1);
+		//sight.setScale(0.1,0.1);
 		sight.setRotation(0.f);
 
 	 }
@@ -533,7 +533,7 @@ void Split::handle(const sf::Event& e)
 			drone.setPosition(700,540);
 		}
 		
-		sight.setScale(0.1,0.1);
+		//sight.setScale(0.1,0.1);
 		sight.setRotation(0.f);
 
 	 }
@@ -657,7 +657,7 @@ void Default_Weapon::handle(const sf::Event& event)
 			kofot.setPosition(700,540);
 		}
 		
-		sight.setScale(0.1,0.1);
+		//sight.setScale(0.1,0.1);
 		sight.setRotation(0.f);
 		kofot.setRotation(0.f);
 
