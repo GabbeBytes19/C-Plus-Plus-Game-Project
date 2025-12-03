@@ -76,7 +76,7 @@ class Bomb :public Projectiles
 {
 public:
     Bomb(float deg, float pow, int player);
-    bool bounce();
+    void bounce();
     float area_damage() override;
     void render(sf::RenderWindow& window) override;
     void handle(const sf::Event&) override; 
@@ -84,10 +84,12 @@ public:
     void set_turn(int state) override;
     sf::FloatRect bounds() const override;
     void spawn_projectile() override;
+    void give_bounce(sf::Time dt);
 
 private:
     sf::Sprite bomb2;
     sf::Texture bomb2_texture;
+    int floor_hit{0};
 
 
 };

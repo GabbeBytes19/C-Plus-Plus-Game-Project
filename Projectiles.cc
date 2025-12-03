@@ -351,10 +351,41 @@ Bomb::Bomb(float deg, float pow,int players)
 	
  }
 
-bool Bomb::bounce()
+void Bomb::bounce()
 {
-	// studsar 3 gånger då sprängs den 
-    return true;
+	floor_hit += 1;
+	if( floor_hit == 3)
+	{
+		floor_hit = 0;
+	}
+
+}
+
+void Bomb::give_bounce(sf::Time dt)
+{
+	float gravity = 9.82;
+	if( floor_hit== 1 ) 
+	{
+	// Sätter nya begynelse hastigheter
+	v_y = std::sin(30) * 250;
+	v_x = std::cos(30) * 250;
+	
+	}
+
+	if( floor_hit == 2)
+
+	{
+		v_y = std::sin(30) * 150;
+		v_x = std::cos(30) * 150;
+
+	}
+
+	x_movement = (v_x * dt.asSeconds());
+	y_movement = -1 * (v_y* dt.asSeconds() - (gravity* dt.asSeconds() * dt.asSeconds())*0.5);
+	v_y -= gravity * dt.asSeconds();
+	bomb2.move(x_movement,y_movement);
+
+
 }
 
 
