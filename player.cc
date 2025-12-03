@@ -73,6 +73,14 @@ Player::Player(float pos_x,float pos_y,int id, string& input_name)
     }
 }
 
+Player::~Player()
+{
+    for (auto* proj : projectiles)
+        delete proj;
+
+    projectiles.clear();
+}
+
 sf::Vector2f Player::get_position() const
 {
     return sprite.getPosition();
