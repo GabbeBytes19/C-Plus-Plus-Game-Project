@@ -411,50 +411,48 @@ GameState::GameState(const sf::Vector2u& windowSize, Settings& settings)
     players.push_back(player_4);
     object.push_back(player_3);
     object.push_back(player_4);
-    //players[player_index] -> set_turn(true); //player 1 startar
-    players[player_index] -> set_turn(0); //player 1 startar
-    */
-    game_started = false;
-};
-/*
-void GameState::setup_players()//helper-funktion funderar på om den behövs
-{
-    GameObjects* player_1{new Player(100.0f, 100.0f, 1, player1_name)};
-    GameObjects* player_2{new Player(700.0f, 100.0f, 2, player2_name)};
+    
+    //Terrain
+    const float windowWidth  = 800.f;
+    const float windowHeight = 600.f;
 
-    sf::Vector2f size{800.f, 1.f};
-    sf::Vector2f pos{0.f, 500.f};
-    GameObjects* ground{new Terrain(size, pos)};
-    object.push_back(ground);
+    //Floor
+    sf::Vector2f floorSize{windowWidth, 40.f};
+    sf::Vector2f floorPos{0.f, windowHeight - floorSize.y}; // (0, 560)
+    GameObjects* floor = new Floor(floorSize, floorPos);
+    object.push_back(floor);
 
-    players.push_back(player_1);
-    players.push_back(player_2);
-    object.push_back(player_1);
-    object.push_back(player_2);
+    //Vägg i mitten (ActiveWall)
+    sf::Vector2f wallSize{40.f, 200.f};
+    sf::Vector2f wallPos{
+        (windowWidth - wallSize.x) / 2.f,                  // centrerad i x
+        windowHeight - floorSize.y - wallSize.y           // står på golvet
+    };
+    GameObjects* midWall = new ActiveWall(wallSize, wallPos);
+    object.push_back(midWall);
 
-    players[player_index]->set_turn(0); // player 1 startar
+    //PassiveWall
 
-    game_started = true; //spelet börjar efter namn
-}
+    // Vänster vägg
+    GameObjects* leftWall = new PassiveWall(
+        sf::Vector2f{1.f, windowHeight},
+        sf::Vector2f{0.f, 0.f}
+    );
+    object.push_back(leftWall);
 
-    game_started = false;
-};
-*/
+    // Höger vägg
+    GameObjects* rightWall = new PassiveWall(
+        sf::Vector2f{1.f, windowHeight},
+        sf::Vector2f{windowWidth - 1.f, 0.f}
+    );
+    object.push_back(rightWall);
 
-void GameState::setup_players()//helper-funktion funderar på om den behövs
-{
-    GameObjects* player_1{new Player(100.0f, 100.0f, 1, player1_name)};
-    GameObjects* player_2{new Player(700.0f, 100.0f, 2, player2_name)};
-
-    sf::Vector2f size{800.f, 1.f};
-    sf::Vector2f pos{0.f, 500.f};
-    GameObjects* ground{new Terrain(size, pos)};
-    object.push_back(ground);
-
-    players.push_back(player_1);
-    players.push_back(player_2);
-    object.push_back(player_1);
-    object.push_back(player_2);
+    // Tak
+    GameObjects* ceiling = new PassiveWall(
+        sf::Vector2f{windowWidth, 1.f},
+        sf::Vector2f{0.f, 0.f}
+    );
+    object.push_back(ceiling);
 
     players[player_index]->set_turn(0); // player 1 startar
 
@@ -474,6 +472,7 @@ void GameState::setup_players()//helper-funktion funderar på om den behövs
 
     game_started = true; //spelet börjar efter namn
 }
+
 void GameState::changeState()
 {
     return;
