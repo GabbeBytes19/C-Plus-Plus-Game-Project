@@ -105,6 +105,7 @@ class GameState :public State
 {
 public:
     GameState(const sf::Vector2u& windowSize, Settings& settings);
+    ~GameState() override;
     void update(sf::Time dt) override; //sf::Time
     void render(sf::RenderWindow& window) override;
     void handle(const sf::Event& event) override; 
@@ -118,10 +119,12 @@ public:
     void save_score(); //&score
     void generate_map();
     void collision();
+    void check_proj_collision(GameObjects* act_proj, GameObjects* obj2);
+    void check_map_collision(GameObjects* player, GameObjects* obj2);
 
 private:
     std::vector<GameObjects*> object {};
-    std::vector<GameObjects*> players {}; //denna knasar
+    std::vector<GameObjects*> players {};
     void next_turn();
     std::size_t player_index = 0;
     std::string my_id{};
@@ -129,6 +132,8 @@ private:
     sf::Font nameFont;
     sf::Text promptText;
     sf::Text inputText;
+    sf::Text player1label;
+    sf::Text player2label;
     std::string currentInput;
     std::string player1_name;
     std::string player2_name;
