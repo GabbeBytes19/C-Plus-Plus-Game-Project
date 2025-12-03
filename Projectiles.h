@@ -32,7 +32,7 @@ public:
     void set_turn(int state) override;
     int return_state() override;
 
-    void spawn_projectile() override;
+    void virtual spawn_projectile();
 
 protected:
 

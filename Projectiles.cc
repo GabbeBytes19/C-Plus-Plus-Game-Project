@@ -105,7 +105,7 @@ void Projectiles::projectile_calculate(sf::Time &dt )
 {	
 	
 
- 	float gravity = 20.f;
+ 	//float gravity = 20.f;
  	float gravity = 9.82;
 	
 	if ( player == 1)
