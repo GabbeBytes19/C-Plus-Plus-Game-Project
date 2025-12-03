@@ -489,47 +489,27 @@ void GameState::update(sf::Time dt)
         std::cout << "Lösningar för att komma till menu" << std::endl;
     }
 
-    for (GameObjects* obj : object) //tar in alla spel objekt, och uppdaterar
-    {
-        obj->update(dt); 
-    }
-
     for (auto& obj1 : object)
     {
         for (auto& obj2 : object )
         {
             if (obj1 == obj2)
             {
-                continue; 
+                continue; //vill ej kolla kollision med sig själv
             }
             if(auto player = dynamic_cast<Player*>(obj1))
             {
-                if(auto terrain = dynamic_cast<Terrain*>(obj2))
-                {
-                    if ( player -> collides(terrain) )
-                    {
-                        float terrainTop = terrain->get_position().y;
-                        player -> set_position(sf::Vector2f {player->get_position().x, terrainTop});
-                    }
-                }
+                check_map_collision(player,obj2);
                 GameObjects* act_proj{player -> return_active_proj()};
-                if (!proj_collision)
-                {
-                    if (auto other_player = dynamic_cast<Player*>(obj2))
-                    {
-                        if (act_proj -> collides(other_player))
-                        {
-                            other_player->takeDamage(20);
-                            std::cout << "heeej"<<std::endl;
-                            proj_collision = true;
-                            //next_turn();
-                            break;
-                        }
-                    }
-                }
+                check_proj_collision(act_proj,obj2);
+                
             }
         }
        
+    }
+    for (GameObjects* obj : object) //tar in alla spel objekt, och uppdaterar
+    {
+        obj->update(dt); 
     }
     
     return;
@@ -665,6 +645,36 @@ void GameState::next_turn()
 string GameState::find_id()
 {
     return my_id;
+}
+
+void GameState::check_map_collision(GameObjects* player, GameObjects* obj2)
+{
+    if(auto terrain = dynamic_cast<Terrain*>(obj2))
+    {
+        if ( player -> collides(terrain) )
+        {
+            float terrainTop = terrain->get_position().y;
+            player -> set_position(sf::Vector2f {player->get_position().x, terrainTop});
+        }
+    }
+}
+
+void GameState::check_proj_collision(GameObjects* act_proj, GameObjects* obj2)
+{
+    if (!proj_collision)
+    {
+        if (auto other_player = dynamic_cast<Player*>(obj2))
+        {
+            if (act_proj -> collides(other_player))
+            {
+                auto* proj = static_cast<Projectiles*>(act_proj);
+                float taken_damage {proj -> area_damage()};
+                other_player->takeDamage(taken_damage);
+                std::cout << "heeej"<<std::endl;
+                proj_collision = true;
+            }
+        }
+    }
 }
 
 

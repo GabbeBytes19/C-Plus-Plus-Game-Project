@@ -118,6 +118,8 @@ public:
     void save_score(); //&score
     void generate_map();
     void collision();
+    void check_proj_collision(GameObjects* act_proj, GameObjects* obj2);
+    void check_map_collision(GameObjects* player, GameObjects* obj2);
 
 private:
     std::vector<GameObjects*> object {};
