@@ -64,7 +64,7 @@ int main()
 */
 int main()
 {
-    sf::RenderWindow window(sf::VideoMode(800,600), "exempel");
+    sf::RenderWindow window(sf::VideoMode(1960,1080), "exempel");
     SoundManager soundManager;
     Settings settings(soundManager);
     State test_state{window.getSize(), settings};

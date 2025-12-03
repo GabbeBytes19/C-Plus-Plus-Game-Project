@@ -129,6 +129,8 @@ private:
     sf::Font nameFont;
     sf::Text promptText;
     sf::Text inputText;
+    sf::Text player1label;
+    sf::Text player2label;
     std::string currentInput;
     std::string player1_name;
     std::string player2_name;

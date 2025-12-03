@@ -371,9 +371,6 @@ int MenuState::get_selected_index()
 GameState::GameState(const sf::Vector2u& windowSize, Settings& settings)
     :State(windowSize, settings), object{} , my_id{"Game"}, proj_collision{false}
 {
-    float xSize = windowSize.x;
-    float ySize = windowSize.y;
-
     if(!nameFont.loadFromFile("images/font.ttf"))
     {
         throw std::runtime_error("Kunde inte ladda font i GameState");
@@ -381,7 +378,7 @@ GameState::GameState(const sf::Vector2u& windowSize, Settings& settings)
     promptText.setFont(nameFont);
     promptText.setCharacterSize(32);
     promptText.setFillColor(sf::Color::Blue);
-    promptText.setString("Ange namn för spelare 1:");
+    promptText.setString("Enter name for player 1:");
     sf::FloatRect bounds = promptText.getLocalBounds();
     promptText.setOrigin(
         bounds.left + bounds.width / 2.f, bounds.top + bounds.height / 2.f
@@ -392,19 +389,27 @@ GameState::GameState(const sf::Vector2u& windowSize, Settings& settings)
     inputText.setCharacterSize(28);
     inputText.setFillColor(sf::Color::Blue);
     inputText.setString("");
-    inputText.setPosition(windowSize.x / 2.f - 200.f, windowSize.y / 2.f + 10.f);
+    sf::FloatRect ib = inputText.getLocalBounds();
+    inputText.setOrigin(ib.left + ib.width / 2.f, ib.top + ib.height / 2.f);
+    inputText.setPosition(promptText.getPosition().x, promptText.getPosition().y + 40.f);
+    
+    game_started = false;
+};
 
-    /*GameObjects* player_1{new Player((xSize*15)/100, 100.0f, 1)};
-    GameObjects* player_2{new Player((xSize*85)/100, 100.0f, 2, player1_name)};
-    GameObjects* player_3{new Player((xSize*5)/100, 100.0f, 1)};
+void GameState::setup_players()//helper-funktion funderar på om den behövs
+{
+    float xSize = windowSize.x;
+    float ySize = windowSize.y;
+
+    GameObjects* player_1{new Player((xSize*15)/100, 100.0f, 1, player1_name)};
+    GameObjects* player_2{new Player((xSize*85)/100, 100.0f, 2, player2_name)};
+    GameObjects* player_3{new Player((xSize*5)/100, 100.0f, 1, player1_name)};
     GameObjects* player_4{new Player((xSize*95)/100, 100.0f, 2, player2_name)};
 
     sf::Vector2f size{xSize,1};
     sf::Vector2f pos{0, (ySize*9)/10};
     GameObjects* ground{new Terrain(size, pos)};
     object.push_back(ground);
-    //object.push_back(player_1);
-    //object.push_back(player_2);
     players.push_back(player_1);
     players.push_back(player_2);
     object.push_back(player_1);
@@ -413,51 +418,7 @@ GameState::GameState(const sf::Vector2u& windowSize, Settings& settings)
     players.push_back(player_4);
     object.push_back(player_3);
     object.push_back(player_4);
-    //players[player_index] -> set_turn(true); //player 1 startar
-    players[player_index] -> set_turn(0); //player 1 startar
-    */
-    game_started = false;
-};
-/*
-void GameState::setup_players()//helper-funktion funderar på om den behövs
-{
-    GameObjects* player_1{new Player(100.0f, 100.0f, 1, player1_name)};
-    GameObjects* player_2{new Player(700.0f, 100.0f, 2, player2_name)};
-
-    sf::Vector2f size{800.f, 1.f};
-    sf::Vector2f pos{0.f, 500.f};
-    GameObjects* ground{new Terrain(size, pos)};
-    object.push_back(ground);
-
-    players.push_back(player_1);
-    players.push_back(player_2);
-    object.push_back(player_1);
-    object.push_back(player_2);
-
-    players[player_index]->set_turn(0); // player 1 startar
-
-    game_started = true; //spelet börjar efter namn
-}
-
-    game_started = false;
-};
-*/
-
-void GameState::setup_players()//helper-funktion funderar på om den behövs
-{
-    GameObjects* player_1{new Player(100.0f, 100.0f, 1, player1_name)};
-    GameObjects* player_2{new Player(700.0f, 100.0f, 2, player2_name)};
-
-    /*sf::Vector2f size{800.f, 1.f};
-    sf::Vector2f pos{0.f, 500.f};
-    GameObjects* ground{new Terrain(size, pos)};
-    object.push_back(ground);*/
-
-    players.push_back(player_1);
-    players.push_back(player_2);
-    object.push_back(player_1);
-    object.push_back(player_2);
-
+    
     //Terrain
     const float windowWidth  = 800.f;
     const float windowHeight = 600.f;
@@ -501,6 +462,20 @@ void GameState::setup_players()//helper-funktion funderar på om den behövs
     object.push_back(ceiling);
 
     players[player_index]->set_turn(0); // player 1 startar
+
+    player1label.setFont(nameFont);
+    player1label.setString(player1_name);
+    player1label.setCharacterSize(24);
+    player1label.setFillColor(sf::Color::Black);
+    player1label.setPosition(10.f, 10.f);
+
+    player2label.setFont(nameFont);
+    player2label.setString(player2_name);
+    player2label.setCharacterSize(24);
+    player2label.setFillColor(sf::Color::Black);
+    sf::FloatRect b = player2label.getLocalBounds();
+    player2label.setOrigin(b.left + b.width, b.top); // origin = övre högra hörnet
+    player2label.setPosition(static_cast<float>(windowSize.x) - 10.f, 10.f);
 
     game_started = true; //spelet börjar efter namn
 }
@@ -590,6 +565,8 @@ void GameState::render(sf::RenderWindow& window)
     {
         obj->render(window); 
     }
+    window.draw(player1label);
+    window.draw(player2label);
 
 }
 
@@ -612,6 +589,13 @@ void GameState::handle(const sf::Event& event)
                 currentInput.push_back(static_cast<char>(unicode));
             }
             inputText.setString(currentInput);
+            sf::FloatRect ib = inputText.getLocalBounds();
+            inputText.setOrigin(ib.left + ib.width / 2.f,
+                                ib.top  + ib.height / 2.f);
+            inputText.setPosition(
+                promptText.getPosition().x,
+                promptText.getPosition().y + 40.f
+            );
         }
         else if(event.type == sf::Event::KeyPressed)
         {
@@ -626,8 +610,15 @@ void GameState::handle(const sf::Event& event)
                     player1_name = currentInput;
                     currentInput.clear();
                     inputText.setString("");
+                    sf::FloatRect ib = inputText.getLocalBounds();
+                    inputText.setOrigin(ib.left + ib.width / 2.f,
+                                        ib.top  + ib.height / 2.f);
+                    inputText.setPosition(
+                        promptText.getPosition().x,
+                        promptText.getPosition().y + 40.f
+                    );
                     currentPlayerForName = 2;
-                    promptText.setString("Ange namn för spelare 2:");
+                    promptText.setString("Enter name for player 2:");
                     sf::FloatRect bounds = promptText.getLocalBounds();
                     promptText.setOrigin(
                         bounds.left + bounds.width / 2.f,bounds.top  + bounds.height / 2.f);
