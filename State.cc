@@ -20,7 +20,13 @@ State::State(const sf::Vector2u & windowSize, Settings& settings)
 };
 
 State::~State()
-{};
+{
+    while(!state_stack.empty())
+    {
+        delete state_stack.top();
+        state_stack.pop();
+    }
+};
 
 void State::init_game()
 {
@@ -442,6 +448,14 @@ void GameState::setup_players()//helper-funktion funderar på om den behövs
     game_started = false;
 };
 */
+
+GameState::~GameState()
+{
+    for (auto* obj : object)
+        delete obj;
+
+    object.clear();
+}
 
 void GameState::setup_players()//helper-funktion funderar på om den behövs
 {

@@ -105,6 +105,7 @@ class GameState :public State
 {
 public:
     GameState(const sf::Vector2u& windowSize, Settings& settings);
+    ~GameState() override;
     void update(sf::Time dt) override; //sf::Time
     void render(sf::RenderWindow& window) override;
     void handle(const sf::Event& event) override; 
@@ -123,7 +124,7 @@ public:
 
 private:
     std::vector<GameObjects*> object {};
-    std::vector<GameObjects*> players {}; //denna knasar
+    std::vector<GameObjects*> players {};
     void next_turn();
     std::size_t player_index = 0;
     std::string my_id{};
