@@ -706,7 +706,7 @@ int main()
         window.display();
 		
 		
-
+   q          
     }
 		
 }
