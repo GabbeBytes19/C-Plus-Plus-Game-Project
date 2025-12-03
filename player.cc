@@ -6,7 +6,7 @@ using namespace std;
 
 Player::Player(float pos_x,float pos_y,int id, string& input_name)
     :GameObjects{}, velocityX{100.f}, velocityY{0.f}, activeProjectile{}, projectiles{}, 
-    health{100}, texture{}, player_id{id}, active_turn{-1}, stamina{100.f}, onGround{false},
+    health{100}, texture{}, player_id{id}, active_turn{-1}, stamina{1000000.f}, onGround{false},
     health_texture{}, health_sprite{},proj_index{}, name{input_name}
 {
     if(player_id == 1)
@@ -283,6 +283,7 @@ void Player::update(sf::Time dt)
     }
 
     health_pos();
+    onGround = false;
     return;
 }
 
@@ -300,8 +301,11 @@ void Player::render(sf::RenderWindow& window)
 void Player::set_turn(int state) //ändrat från bool
 {
     active_turn = state;
-    velocityY = 0.f;
-    stamina = 100.f;
+    if (onGround)
+    {
+        velocityY = 0.f;
+    }
+    stamina = 1000110.f;
     return ;
 }
 
