@@ -399,8 +399,8 @@ void GameState::setup_players()//helper-funktion funderar på om den behövs
     float xSize = windowSize.x;
     float ySize = windowSize.y;
 
-    GameObjects* player_1{new Player((xSize*15)/100, 100.0f, 1, player1_name)};
-    GameObjects* player_2{new Player((xSize*85)/100, 100.0f, 2, player2_name)};
+    GameObjects* player_1{new Player((xSize*25)/100, 100.0f, 1, player1_name)};
+    GameObjects* player_2{new Player((xSize*75)/100, 100.0f, 2, player2_name)};
     GameObjects* player_3{new Player((xSize*5)/100, 100.0f, 1, player1_name)};
     GameObjects* player_4{new Player((xSize*95)/100, 100.0f, 2, player2_name)};
 

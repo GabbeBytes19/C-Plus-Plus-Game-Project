@@ -36,7 +36,7 @@ Projectiles::Projectiles(float deg, float pow, int ammo, float dmg, float r,int 
 	sf::Vector2u size = texture.getSize();
 	
 	sight.setPosition(20,540);
-  	sight.setOrigin(size.x / 2, size.y / 2);
+  	sight.setOrigin(0, size.y / 2);
     sight.setScale(0.1,0.1);
  
 
@@ -104,7 +104,7 @@ void Projectiles::projectile_calculate(sf::Time &dt )
 {	
 	
 
- 	 float gravity = 9.82;
+ 	float gravity = 20.f;
 	
 	if ( player == 1)
 	{
