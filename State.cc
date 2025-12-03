@@ -379,7 +379,6 @@ GameState::GameState(const sf::Vector2u& windowSize, Settings& settings)
     promptText.setCharacterSize(32);
     promptText.setFillColor(sf::Color::Blue);
     promptText.setString("Enter name for player 1:");
-    promptText.setString("Enter name for player 1:");
     sf::FloatRect bounds = promptText.getLocalBounds();
     promptText.setOrigin(
         bounds.left + bounds.width / 2.f, bounds.top + bounds.height / 2.f
@@ -394,15 +393,23 @@ GameState::GameState(const sf::Vector2u& windowSize, Settings& settings)
     inputText.setOrigin(ib.left + ib.width / 2.f, ib.top + ib.height / 2.f);
     inputText.setPosition(promptText.getPosition().x, promptText.getPosition().y + 40.f);
 
-    /*GameObjects* player_1{new Player((xSize*15)/100, 100.0f, 1)};
-    GameObjects* player_2{new Player((xSize*85)/100, 100.0f, 2, player1_name)};
-    GameObjects* player_3{new Player((xSize*5)/100, 100.0f, 1)};
-    GameObjects* player_4{new Player((xSize*95)/100, 100.0f, 2, player2_name)};
+    game_started = false;
+};
+void GameState::setup_players()
+{
+    float xSize = windowSize.x;
+    float ySize = windowSize.y;
 
+    GameObjects* player_1{new Player((xSize*15)/100, 100.0f, 1, player1_name)};
+    GameObjects* player_2{new Player((xSize*85)/100, 100.0f, 2, player2_name)};
+    GameObjects* player_3{new Player((xSize*5)/100, 100.0f, 1, player1_name)};
+    GameObjects* player_4{new Player((xSize*95)/100, 100.0f, 2, player2_name)};
+/*
     sf::Vector2f size{xSize,1};
     sf::Vector2f pos{0, (ySize*9)/10};
     GameObjects* ground{new Terrain(size, pos)};
     object.push_back(ground);
+    */
     players.push_back(player_1);
     players.push_back(player_2);
     object.push_back(player_1);
@@ -413,20 +420,18 @@ GameState::GameState(const sf::Vector2u& windowSize, Settings& settings)
     object.push_back(player_4);
     
     //Terrain
-    const float windowWidth  = 800.f;
-    const float windowHeight = 600.f;
 
     //Floor
-    sf::Vector2f floorSize{windowWidth, 40.f};
-    sf::Vector2f floorPos{0.f, windowHeight - floorSize.y}; // (0, 560)
+    sf::Vector2f floorSize{xSize, 40.f};
+    sf::Vector2f floorPos{0.f, ySize - floorSize.y}; // (0, 560)
     GameObjects* floor = new Floor(floorSize, floorPos);
     object.push_back(floor);
 
     //Vägg i mitten (ActiveWall)
     sf::Vector2f wallSize{40.f, 200.f};
     sf::Vector2f wallPos{
-        (windowWidth - wallSize.x) / 2.f,                  // centrerad i x
-        windowHeight - floorSize.y - wallSize.y           // står på golvet
+        (xSize - wallSize.x) / 2.f,                  // centrerad i x
+        ySize - floorSize.y - wallSize.y           // står på golvet
     };
     GameObjects* midWall = new ActiveWall(wallSize, wallPos);
     object.push_back(midWall);
@@ -435,21 +440,21 @@ GameState::GameState(const sf::Vector2u& windowSize, Settings& settings)
 
     // Vänster vägg
     GameObjects* leftWall = new PassiveWall(
-        sf::Vector2f{1.f, windowHeight},
+        sf::Vector2f{1.f, ySize},
         sf::Vector2f{0.f, 0.f}
     );
     object.push_back(leftWall);
 
     // Höger vägg
     GameObjects* rightWall = new PassiveWall(
-        sf::Vector2f{1.f, windowHeight},
-        sf::Vector2f{windowWidth - 1.f, 0.f}
+        sf::Vector2f{1.f, ySize},
+        sf::Vector2f{xSize - 1.f, 0.f}
     );
     object.push_back(rightWall);
 
     // Tak
     GameObjects* ceiling = new PassiveWall(
-        sf::Vector2f{windowWidth, 1.f},
+        sf::Vector2f{xSize, 1.f},
         sf::Vector2f{0.f, 0.f}
     );
     object.push_back(ceiling);
