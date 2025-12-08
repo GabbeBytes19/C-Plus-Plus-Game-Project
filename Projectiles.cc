@@ -22,7 +22,7 @@
 
 /////////////////////////Projectiles-Klassen//////////////////////////////////
 Projectiles::Projectiles(float deg, float pow, int ammo, float dmg, float r,int players)
-    :degree(deg),power(pow),ammunution(ammo),damage(dmg),radius(r),speed(0.01f),
+    :degree(deg),power(pow),ammunution(ammo),damage(dmg),radius(r),speed(0.1f),
       oscillate(false),width(false),state(-1),player{players},sight{},texture{},player_pos{}
 {
     if (!texture.loadFromFile("images/arrow.png"))
@@ -104,8 +104,8 @@ void Projectiles::projectile_calculate(sf::Time &dt )
 {	
 	
 
- 	//float gravity = 20.f;
- 	float gravity = 9.82;
+ 	float gravity = 20.f;
+ 	//float gravity = 9.82;
 	
 	if ( player == 1)
 	{
@@ -656,13 +656,26 @@ void Split::spawn_projectile()
 Default_Weapon::Default_Weapon(float deg, float pow, int players)
     :Projectiles(deg,pow,10000000,10,15,players)
 {
-	if (!kofot_texture.loadFromFile("images/kofot.png"))
-    {
-	std::cout << "Fel:" << std::endl;
-    }
+	if(player == 2)
+	{
+		if (!kofot_texture.loadFromFile("images/kofot.png"))
+		{
+		std::cout << "Fel:" << std::endl;
+		}
+		kofot.setTexture(kofot_texture);
+    	kofot.setScale(0.05,0.05);
+	}
+	else
+	{
+		if (!kofot_texture.loadFromFile("images/book.png"))
+		{
+		std::cout << "Fel:" << std::endl;
+		}
 
-	kofot.setTexture(kofot_texture);
-    kofot.setScale(0.05,0.05);
+		kofot.setTexture(kofot_texture);
+    	kofot.setScale(0.9,0.9);
+	}
+	
 	if( player == 1)
 	{
 		
