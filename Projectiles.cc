@@ -46,6 +46,10 @@ Projectiles::Projectiles(float deg, float pow, int ammo, float dmg, float r,int 
 
 }
 
+int Projectiles::get_ammo()
+{
+	return ammunution;
+}
 
 
 
@@ -70,7 +74,7 @@ float Projectiles::area_damage()
 bool Projectiles::empty_ammo()
 {
 	return ammunution == 0;
-	return ammunution == 0;
+	
 }
 
 void Projectiles::setup()
@@ -223,6 +227,7 @@ if ( state == 0 )
 	 	v_y = std::sin(radius_angle) * power*50;
 	 	v_x = std::cos(radius_angle) * power*50;
 		
+		ammunution -= 1;
 		fired = true;
 		}
 	projectile_calculate(dt);
@@ -365,6 +370,18 @@ void Bomb::bounce()
 	{
 		explode();
 		floor_hit = 0;
+	}
+
+	if(std::abs(v_x) < 20.f)
+	{ 	if(player == 1)
+			{
+				v_x += 50.f;
+			}
+		if(player == 2)
+		{
+			v_x -= 50.f;
+		}
+	
 	}
 
 	v_x = 0.7f;

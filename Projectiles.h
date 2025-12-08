@@ -17,7 +17,7 @@ public:
     void projectile_calculate(sf::Time &dt );
     void setup();
     void new_shot();
-    
+    int get_ammo();
     
    
    
