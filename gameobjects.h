@@ -26,7 +26,6 @@ class GameObjects
         virtual void set_position(const sf::Vector2f& new_pos) = 0;
         virtual int return_state() {return 100;}
         
-        
 }; 
 
 #endif 

@@ -32,6 +32,8 @@ public:
     void set_turn(int state) override;
     int return_state() override;
 
+    void virtual spawn_projectile();
+
 protected:
 
     float degree;
@@ -74,18 +76,20 @@ class Bomb :public Projectiles
 {
 public:
     Bomb(float deg, float pow, int player);
-    bool bounce();
+    void bounce();
     float area_damage() override;
     void render(sf::RenderWindow& window) override;
     void handle(const sf::Event&) override; 
     void update(sf::Time dt) override;
     void set_turn(int state) override;
     sf::FloatRect bounds() const override;
-
+    void spawn_projectile() override;
+    void give_bounce(sf::Time dt);
 
 private:
     sf::Sprite bomb2;
     sf::Texture bomb2_texture;
+    int floor_hit{0};
 
 
 };
@@ -101,7 +105,7 @@ public:
     bool bounce();
     void set_turn(int state) override;
     sf::FloatRect bounds() const override;
-
+    void spawn_projectile() override;
 
 private:
     sf::Sprite missile;
@@ -122,7 +126,7 @@ public:
     void render(sf::RenderWindow& window) override;
     void handle(const sf::Event& e) override; 
     void update(sf::Time dt) override;
-   
+    void spawn_projectile() override;
 private:
     sf::Sprite drone;
     sf::Sprite missile_left;
@@ -144,6 +148,8 @@ public:
     void update(sf::Time dt) override;
     void set_turn(int set_state);
     sf::FloatRect bounds() const override;
+    void spawn_projectile() override;
+
 
 private:
 
