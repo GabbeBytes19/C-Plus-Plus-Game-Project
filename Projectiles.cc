@@ -338,7 +338,6 @@ Bomb::Bomb(float deg, float pow,int players)
 	
  }
 
-
 void Bomb::bounce()
 {	
 	
@@ -435,7 +434,7 @@ void Missile::handle(const sf::Event& e)
 	if (state == -1 or state == 0)
 	{
 		spawn_projectile();
-		sight.setScale(0.1,0.1);
+		//sight.setScale(0.1,0.1);
 		//sight.setRotation(0.f);
 
 	 }
