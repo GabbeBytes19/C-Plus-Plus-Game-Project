@@ -817,8 +817,11 @@ void GameState::check_proj_collision(GameObjects* act_proj, GameObjects* obj2)
             {
                 if ((act_proj -> return_state()) == 2)
                 {
-                    //act_proj -> bounce();
-                    std::cout << "golv träffad"<<std::endl;
+                    if (auto proj = dynamic_cast<Bomb*>(act_proj))
+                    {
+                        proj -> bounce();
+                        std::cout << "golv träffad"<<std::endl;
+                    }
                 }
             }
         }
