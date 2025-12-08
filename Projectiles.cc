@@ -203,8 +203,9 @@ if ( state == 0 )
 		
 		if ( player == 2)
 		{
+			
 			sight.setScale(power, 1);
-
+			sight.setRotation(180.f - degree);
 		}
 		 
 	    
@@ -312,8 +313,8 @@ Bomb::Bomb(float deg, float pow,int players)
 	{
 		spawn_projectile();
 		//bomb2.setPosition(player_pos.x,player_pos.y-50); 
-		sight.setScale(0.1,0.1);
-		sight.setRotation(0.f);
+		//sight.setScale(0.1,0.1);
+		//sight.setRotation(0.f);
 
 	 }
 	Projectiles::handle(event);
@@ -435,7 +436,7 @@ void Missile::handle(const sf::Event& e)
 	{
 		spawn_projectile();
 		sight.setScale(0.1,0.1);
-		sight.setRotation(0.f);
+		//sight.setRotation(0.f);
 
 	 }
 	Projectiles::handle(e);
@@ -549,7 +550,7 @@ void Split::handle(const sf::Event& e)
 		}
 		
 		//sight.setScale(0.1,0.1);
-		sight.setRotation(0.f);
+		//sight.setRotation(0.f);
 
 	 }
 	Projectiles::handle(e);
@@ -665,9 +666,6 @@ Default_Weapon::Default_Weapon(float deg, float pow, int players)
 }
 
 
-
-
-
 float Default_Weapon::area_damage()
 {
 	return 20;
@@ -687,8 +685,8 @@ void Default_Weapon::handle(const sf::Event& event)
 	if (state == -1 or state == 0)
 	{
 		spawn_projectile();
-		sight.setScale(0.1,0.1);
-		sight.setRotation(0.f);
+		//sight.setScale(1,1);
+		//sight.setRotation(0.f);
 		kofot.setRotation(0.f);
 
 	 }
