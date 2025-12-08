@@ -70,6 +70,7 @@ void State::clear()
 void State::update(sf::Time dt)
 {
     //std::cout << state_stack.size() << std::endl;
+    check_win_cond();
     state_stack.top() -> update(dt);
     return;
 }
@@ -223,6 +224,27 @@ void State::save_data(const std::string& filename)
     for(const auto& s : highscore_list)
     {
         file << s.player_name << " " << s.win_score << "\n"; 
+    }
+}
+
+void State::check_win_cond()
+{   
+    State* active_state = state_stack.top();
+    if( (active_state -> find_id()) == "Game")
+    {
+        if (auto game = dynamic_cast<GameState*>(active_state))
+            if (game -> last_player())
+            {
+                Player* winner {game -> return_last_play()};
+                std::string name {winner -> return_player_name()};
+                std::cout << "spelare" << name << std::endl;
+                update_data(name);
+                /////
+                //Här kan du implemenera isak
+                //update_data(name);
+
+                /////////
+            }
     }
 }
 
@@ -825,6 +847,51 @@ void GameState::check_proj_collision(GameObjects* act_proj, GameObjects* obj2)
             }
         }
     }
+}
+
+void GameState::remove_dead_player()
+{
+    for (unsigned int i = 0; i < players.size(); ++i)
+    {
+        if (auto play = dynamic_cast<Player*>(players[i]))
+        {
+            if (play -> return_health() <= 0)
+            {
+                delete play;
+                players.erase(players.begin()+i);
+                //////Båda vektorerna innehåller players, tar bara bort från ena!!
+            }
+        }
+    }
+}
+
+bool GameState::last_player() const
+{
+    return (players.size() == 1);
+}
+
+Player* GameState::return_last_play() const
+{   
+    if (last_player())
+    {
+        if (auto play = dynamic_cast<Player*>(players[0]))
+        {
+            return play;
+        }
+        //return players[0];
+    }
+    return nullptr;
+   /*
+    if (players.size() == 1)
+    {
+        if (auto winner = dynamic_cast<Player*>(players[0]))
+        //Player* winner{play[0]};
+        {
+            return std::string name {winner -> return_player_name()};
+        }
+
+    }
+        */
 }
 
 

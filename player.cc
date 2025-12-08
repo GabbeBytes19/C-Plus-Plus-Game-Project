@@ -314,6 +314,16 @@ int Player::return_state()
     return active_turn;
 }
 
+int Player::return_health() const
+{
+    return health;
+}
+
+std::string Player::return_player_name() const
+{
+    return name;
+}
+
 
 sf::FloatRect Player::bounds() const
 {
