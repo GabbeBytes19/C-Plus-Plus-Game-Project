@@ -108,9 +108,13 @@ void State::handle(const sf::Event& event)
                 }
                 else if(idx == 2)
                 {
-                    settings.set_volume();
+                    active_state ->open_instructions();
                 }
                 else if(idx == 3)
+                {
+                    settings.set_volume();
+                }
+                else if(idx == 4)
                 {
                     go_menu();
                 }
@@ -131,9 +135,13 @@ void State::handle(const sf::Event& event)
                 }
                 else if(idx == 2)
                 {
-                    settings.set_volume();
+                    active_state -> open_instructions();
                 }
                 else if(idx == 3)
+                {
+                    settings.set_volume();
+                }
+                else if(idx == 4)
                 {
                     request_quit();
                 }
@@ -226,6 +234,76 @@ void State::save_data(const std::string& filename)
     }
 }
 
+void State::open_instructions()
+{
+    sf::RenderWindow instructionsWindow(sf::VideoMode(
+        windowSize.x, windowSize.y), "Instructions");
+    if(!font.loadFromFile("images/font.ttf"))
+    {
+        throw runtime_error("Kunde inte ladda font");
+    }
+    vector<string> lines{
+        "INSTRUCTIONS", "", "Player1 uses button A and D to move forward and backwards and Player2 uses the arrowbuttons", 
+        "", "When it's your turn you start by changing position, thereafter you press SPACE to enter the shootingstate",
+        "You start by setting the trajectory  by pressing SPACE when the arrow points in the direction you want, then press SPACE again to set the force.", 
+        "Here, you also have an arrow to choose the force.",
+        "", "If you hit your opponent, their health decreases and it's Player2's turn after you have pressed SPACE again. Player2 does the same thing",
+        "", "You win when your opponent has zero health for both their players", "", 
+        "If you press Escape you Pause the game, and if you want to quit you press escape, then go to main menu and then click on Quit in the menu options", "", 
+        "To exit Game Intructions: press Escape"
+    };
+    vector <sf::Text> textLines;
+    textLines.reserve(lines.size());
+    float center_x = static_cast<float>(windowSize.x) / 2.f;
+    float start_y = static_cast<float>(windowSize.y) * 0.15f;
+    unsigned int baseSize = 24;
+    float y_step = 40.f;
+    for(size_t i = 0; i < lines.size(); ++i)
+    {
+        sf::Text text;
+        text.setFont(font);
+        text.setString(lines[i]);
+        if(i == 0)
+        {
+            text.setCharacterSize(baseSize + 8);
+        }
+        else
+        {
+            text.setCharacterSize(baseSize);
+        }
+        text.setFillColor(sf::Color::White);
+        sf::FloatRect bounds = text.getLocalBounds();
+        text.setOrigin(bounds.left + bounds.width / 2.f,
+        bounds.top + bounds.height / 2.f);
+        text.setPosition(center_x, start_y + static_cast<float>(i)*y_step);
+        textLines.push_back(text);
+    }
+    while (instructionsWindow.isOpen())
+    {
+        sf::Event event;
+        while(instructionsWindow.pollEvent(event))
+        {
+            if(event.type == sf::Event::Closed)
+            {
+                instructionsWindow.close();
+            }
+            if(event.type == sf::Event::KeyPressed)
+            {
+                if(event.key.code == sf::Keyboard::Escape)
+                {
+                    instructionsWindow.close();
+                }
+            }
+        }
+        instructionsWindow.clear(sf::Color(30, 30, 30));
+        for(const auto& t:textLines)
+        {
+            instructionsWindow.draw(t);
+        }
+        instructionsWindow.display();
+    }
+}
+
 
 
 ////////////////////
@@ -236,7 +314,7 @@ PauseState::PauseState(const sf::Vector2u& windowSize, Settings& settings)
     {
         throw runtime_error("Kunde inte ladda font");
     }
-    vector<string> labels{ "Resume", "Highscore", "Settings", "Go to Menu"};
+    vector<string> labels{ "Resume", "Highscore", "Instructions", "Settings", "Go to Menu"};
     options.clear();
     float y_step = 60.f;
     float totalHeight = y_step * static_cast<float>(labels.size());
@@ -344,7 +422,7 @@ MenuState::MenuState(const sf::Vector2u& windowSize, Settings& settings)
     {
         throw runtime_error("Kunde inte ladda font");
     }
-    vector<string> labels{ "New game", "Highscore", "Settings", "Quit"};
+    vector<string> labels{ "New game", "Highscore", "Instructions", "Settings", "Quit"};
     options.clear();
     float y_step = 60.f;
     float totalHeight = y_step * static_cast<float>(labels.size());
