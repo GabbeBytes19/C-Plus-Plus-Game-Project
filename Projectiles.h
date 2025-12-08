@@ -86,11 +86,14 @@ public:
     sf::FloatRect bounds() const override;
     void spawn_projectile() override;
     void give_bounce(sf::Time dt);
+    void explode();
+    bool has_bounced;
 
 private:
     sf::Sprite bomb2;
     sf::Texture bomb2_texture;
     int floor_hit{0};
+
 
 
 };

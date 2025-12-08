@@ -340,24 +340,53 @@ Bomb::Bomb(float deg, float pow,int players)
 
 void Bomb::bounce()
 {	
-	
-	floor_hit += 1;
-	if( floor_hit == 3)
+	if(has_bounced == true)
 	{
+		return;
+	}
+	has_bounced = true;
+	floor_hit += 1;
+	if (floor_hit == 1)
+	{
+		sf::Vector2f positions = bomb2.getPosition();
+		bomb2.setPosition(positions.x,positions.y - 100); 
+		v_y = 50;
+		
+	}
+
+	else if(floor_hit == 2)
+	{
+		sf::Vector2f positions = bomb2.getPosition();
+		bomb2.setPosition(positions.x,positions.y - 100); 
+		v_y = 25;
+
+	}
+	else if( floor_hit == 3)
+	{
+		explode();
 		floor_hit = 0;
 	}
+
+	v_x = 0.7f;
 	std::cout << floor_hit <<  "kolla vi öka floor_hit med ett" << std::endl;
+}
+
+void Bomb::explode()
+{
+
+	bomb2.setPosition(-1000,-1000); //TIllfällig lösning, kanske vill ha ett stor eld moln ? 
+
 }
 
 void Bomb::give_bounce(sf::Time dt)
 {
 	float gravity = 9.82;
+	/*
 	if( floor_hit== 1 ) 
 	{
-	bomb2.setPosition(x_movement,y_movement - 30);
 	// Sätter nya begynelse hastigheter
-	v_y = std::sin(30) * 250;
-	v_x = std::cos(30) * 250;
+	v_y = std::sin(30) * 500;
+	v_x = std::cos(30) * 500;
 	
 	}
 
@@ -368,12 +397,12 @@ void Bomb::give_bounce(sf::Time dt)
 		v_x = std::cos(30) * 150;
 
 	}
+	*/
 
 	x_movement = (v_x * dt.asSeconds());
 	y_movement = -1 * (v_y* dt.asSeconds() - (gravity* dt.asSeconds() * dt.asSeconds())*0.5);
 	v_y -= gravity * dt.asSeconds();
 	bomb2.move(x_movement,y_movement);
-
 
 }
 
@@ -396,7 +425,7 @@ sf::FloatRect Bomb::bounds() const
 
 void Bomb::spawn_projectile()
 {
-	bomb2.setPosition(player_pos.x,player_pos.y -50);
+	bomb2.setPosition(player_pos.x,player_pos.y -55);
 	Projectiles::spawn_projectile();
 }
 

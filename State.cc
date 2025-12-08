@@ -819,12 +819,29 @@ void GameState::check_proj_collision(GameObjects* act_proj, GameObjects* obj2)
                 {
                     if (auto proj = dynamic_cast<Bomb*>(act_proj))
                     {
+                        if(!proj -> has_bounced)
+                        {
+                        //proj -> set_position(proj->get_position().x, floor -> get_position().y);
                         proj -> bounce();
                         std::cout << "golv träffad"<<std::endl;
+                        }
+
                     }
                 }
             }
+            else{
+
+                 if(auto proj = dynamic_cast<Bomb*> (act_proj) )
+                {
+                    proj -> has_bounced = false;
+                }
+
+
+
+                }
         }
+
+
     }
 }
 
