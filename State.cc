@@ -69,16 +69,8 @@ void State::clear()
 
 void State::update(sf::Time dt)
 {
-    //std::cout << state_stack.size() << std::endl;
-    if (dynamic_cast<GameState*>(state_stack.top()) != nullptr)
-    {
-       if(!(state_stack.top() -> return_active_game()) )
-       {
-            check_win_cond();
-       }
-    }
+    check_win_cond();
     state_stack.top() -> update(dt);
-    return;
 }
 
 void State::render(sf::RenderWindow& window)
@@ -235,11 +227,11 @@ void State::save_data(const std::string& filename)
 
 void State::check_win_cond()
 {   
-    State* active_state = state_stack.top();
-    if( (active_state -> find_id()) == "Game")
+    if (auto game = dynamic_cast<GameState*>(state_stack.top()))
     {
-        if (auto game = dynamic_cast<GameState*>(active_state))
-            if (game -> last_player())
+       if( (game -> return_active_game()) ) //kollar ifall vi har initierat spelet
+       {
+            if (game -> check_last_player()) 
             {
                 Player* winner {game -> return_last_play()};
                 std::string name {winner -> return_player_name()};
@@ -252,6 +244,7 @@ void State::check_win_cond()
 
                 /////////
             }
+       }
     }
 }
 
@@ -825,8 +818,7 @@ void GameState::check_proj_collision(GameObjects* act_proj, GameObjects* obj2)
             {
                 auto* proj = static_cast<Projectiles*>(act_proj);
                 float taken_damage {proj -> area_damage()};
-                //other_player->takeDamage(taken_damage);
-                other_player->takeDamage(150);
+                other_player->takeDamage(taken_damage);
                 remove_dead_player();
                 std::cout << "heeej"<<std::endl;
                 proj_collision = true;
@@ -857,25 +849,6 @@ void GameState::check_proj_collision(GameObjects* act_proj, GameObjects* obj2)
         }
     }
 }
-/*
-void GameState::remove_dead_player()
-{
-    for (unsigned int i = 0; i < players.size(); ++i)
-    {
-        if (auto play = dynamic_cast<Player*>(players[i]))
-        {
-            if (play -> return_health() <= 0)
-            {
-                
-                
-                delete play;
-                players.erase(players.begin()+i);
-                //////Båda vektorerna innehåller players, tar bara bort från ena!!
-            }
-        }
-    }
-}
-    */
 
 void GameState::remove_dead_player()
 {
@@ -894,23 +867,16 @@ void GameState::remove_dead_player()
                     std::cout << "hitta samma"<<std::endl;
                     object.erase(it);
                 }
-
-                // 2. Frigör minnet EN gång
                 delete play;
-
-                // 3. Ta bort från players-listan
                 players.erase(players.begin() + i);
-
-                // Viktigt: hoppa INTE över nästa element
                 continue; // vi ökar inte i här
             }
         }
-
-        ++i; // bara om vi INTE tog bort element
+        ++i; 
     }
 }
 
-bool GameState::last_player() const
+bool GameState::check_last_player() const
 {
     std::string p1_name{""};
     for (GameObjects* player : players) //tar in alla spel objekt, och skickar med input
@@ -932,62 +898,17 @@ bool GameState::last_player() const
 
 Player* GameState::return_last_play() const
 {   
-    if (last_player())
+    if (check_last_player())
     {
         if (auto play = dynamic_cast<Player*>(players[0]))
         {
             return play;
         }
-        //return players[0];
     }
     return nullptr;
-   /*
-    if (players.size() == 1)
-    {
-        if (auto winner = dynamic_cast<Player*>(players[0]))
-        //Player* winner{play[0]};
-        {
-            return std::string name {winner -> return_player_name()};
-        }
-
-    }
-        */
 }
 
 bool GameState::return_active_game() const
 {
     return game_started;
 }
-
-
-/*
-int main()
-{
-    sf::RenderWindow window(sf::VideoMode(800,600), "exempel");
-    GameState s2{};
-    sf::Clock clock;
-
-    while (window.isOpen())
-    {
-        sf::Event event;
-        sf::Time dt{clock.restart()};
-
-        while (window.pollEvent(event)) //kö med händelser i fönstret
-        {
-            if (event.type == sf::Event::Closed) 
-            {
-                window.close();
-            }
-            s2.handle(event);
-        }
-
-        s2.update(dt);
-        window.clear();
-        s2.render(window);
-        window.display();
-    }
-    return 0;
-}
-
-*/
-
