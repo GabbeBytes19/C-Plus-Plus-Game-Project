@@ -5,36 +5,48 @@
 #include "gameobjects.h"
 #include "player.h"
 #include "terrain.h"
+#include "settings.h"
+#include "settings.h"
 #include <vector>
 #include <iostream>
+#include "Projectiles.h"
+
 
 using namespace std;
 ////////////////////////////
-
-State::State(const sf::Vector2u & windowSize)
-    :windowSize{windowSize}, highscore_list{}
+State::State(const sf::Vector2u & windowSize, Settings& settings)
+    :windowSize{windowSize}, settings{settings}, highscore_list{}
     //state_stack{}
 {
 };
 
 State::~State()
-{};
+{
+    while(!state_stack.empty())
+    {
+        delete state_stack.top();
+        state_stack.pop();
+    }
+};
 
 void State::init_game()
 {
-    State* play_state = new GameState(windowSize) ; 
+    SoundManager& sm = settings.getSoundManager();
+    sm.addTrack("game_music", "images/music.wav");
+    sm.playTrack("game_music", true);
+    State* play_state = new GameState(windowSize, settings) ; 
     state_stack.push(play_state);
 }
 
 void State::pause_game()
 {
-    State* pause_state = new PauseState(windowSize);
+    State* pause_state = new PauseState(windowSize, settings);
     state_stack.push(pause_state);
 }
 
 void State:: go_menu()
 {
-    State* menu_state = new MenuState(windowSize);
+    State* menu_state = new MenuState(windowSize, settings);
     state_stack.push(menu_state);
 }
 
@@ -93,7 +105,19 @@ void State::handle(const sf::Event& event)
                 {
                     state_stack.pop();
                 }
+                else if(idx == 1)
+                {
+                    ;
+                }
                 else if(idx == 2)
+                {
+                    active_state ->open_instructions();
+                }
+                else if(idx == 3)
+                {
+                    settings.set_volume();
+                }
+                else if(idx == 4)
                 {
                     go_menu();
                 }
@@ -113,6 +137,14 @@ void State::handle(const sf::Event& event)
                     ;
                 }
                 else if(idx == 2)
+                {
+                    active_state -> open_instructions();
+                }
+                else if(idx == 3)
+                {
+                    settings.set_volume();
+                }
+                else if(idx == 4)
                 {
                     request_quit();
                 }
@@ -139,15 +171,153 @@ bool State::wants_quit()
     return quit_requested;
 }
 
+void State::load_data_from_files(const std::string& filename)
+{
+    highscore_list.clear();
+    std::ifstream file("highscores.txt");
+    {
+        std::cerr << "Kunde inte öppna highscore-fil" << filename << "\n"; 
+        return; 
+    }
+
+    std::string name;
+    int wins; 
+
+    while(file >> name >> wins)
+    {
+        Score s;
+        s.player_name = name;
+        s.win_score = wins; 
+        highscore_list.push_back(s);
+    }
+}
+
+void State::sort_data()
+{
+    std::sort(highscore_list.begin(), highscore_list.end(),
+            [](const Score& a, const Score& b)
+            {
+                return a.win_score > b.win_score;
+            });
+}
+
+std::string winner_name; 
+
+void State::update_data(const std::string& player_name)
+{
+    for (auto& entry : highscore_list)
+    {
+        if (entry.player_name == player_name)
+        {
+            entry.win_score += 1;  
+            return;
+        }
+    }
+
+    Score new_score;
+    new_score.player_name = player_name;
+    new_score.win_score = 1;
+    highscore_list.push_back(new_score);
+}
+
+
+void State::save_data(const std::string& filename)
+{
+    sort_data(); 
+    std::ofstream file("highscore.txt"); 
+    if(!file.is_open()) 
+    {
+        std::cerr << "Kunde inte skriva till highscore-filen: " << filename << "\n"; 
+        return; 
+    }
+
+    for(const auto& s : highscore_list)
+    {
+        file << s.player_name << " " << s.win_score << "\n"; 
+    }
+}
+
+void State::open_instructions()
+{
+    sf::RenderWindow instructionsWindow(sf::VideoMode(
+        windowSize.x, windowSize.y), "Instructions");
+    if(!font.loadFromFile("images/font.ttf"))
+    {
+        throw runtime_error("Kunde inte ladda font");
+    }
+    vector<string> lines{
+        "INSTRUCTIONS", "", "Player1 uses button A and D to move forward and backwards and Player2 uses the arrowbuttons", 
+        "", "When it's your turn you start by changing position, thereafter you press SPACE to enter the shootingstate",
+        "You start by setting the trajectory  by pressing SPACE when the arrow points in the direction you want, then press SPACE again to set the force.", 
+        "Here, you also have an arrow to choose the force.",
+        "", "If you hit your opponent, their health decreases and it's Player2's turn after you have pressed SPACE again. Player2 does the same thing",
+        "", "You win when your opponent has zero health for both their players", "", 
+        "If you press Escape you Pause the game, and if you want to quit you press escape, then go to main menu and then click on Quit in the menu options", "", 
+        "To exit Game Intructions: press Escape"
+    };
+    vector <sf::Text> textLines;
+    textLines.reserve(lines.size());
+    float center_x = static_cast<float>(windowSize.x) / 2.f;
+    float start_y = static_cast<float>(windowSize.y) * 0.15f;
+    unsigned int baseSize = 24;
+    float y_step = 40.f;
+    for(size_t i = 0; i < lines.size(); ++i)
+    {
+        sf::Text text;
+        text.setFont(font);
+        text.setString(lines[i]);
+        if(i == 0)
+        {
+            text.setCharacterSize(baseSize + 8);
+        }
+        else
+        {
+            text.setCharacterSize(baseSize);
+        }
+        text.setFillColor(sf::Color::White);
+        sf::FloatRect bounds = text.getLocalBounds();
+        text.setOrigin(bounds.left + bounds.width / 2.f,
+        bounds.top + bounds.height / 2.f);
+        text.setPosition(center_x, start_y + static_cast<float>(i)*y_step);
+        textLines.push_back(text);
+    }
+    while (instructionsWindow.isOpen())
+    {
+        sf::Event event;
+        while(instructionsWindow.pollEvent(event))
+        {
+            if(event.type == sf::Event::Closed)
+            {
+                instructionsWindow.close();
+            }
+            if(event.type == sf::Event::KeyPressed)
+            {
+                if(event.key.code == sf::Keyboard::Escape)
+                {
+                    instructionsWindow.close();
+                }
+            }
+        }
+        instructionsWindow.clear(sf::Color(30, 30, 30));
+        for(const auto& t:textLines)
+        {
+            instructionsWindow.draw(t);
+        }
+        instructionsWindow.display();
+    }
+}
+
+
+
 ////////////////////
-PauseState::PauseState(const sf::Vector2u& windowSize)
-    :State(windowSize), texture{}, my_id{"Pause"}
+PauseState::PauseState(const sf::Vector2u& windowSize, Settings& settings)
+    :State(windowSize, settings), texture{}, my_id{"Pause"}
 {
     if(!font.loadFromFile("images/font.ttf"))
     {
         throw runtime_error("Kunde inte ladda font");
     }
-    vector<string> labels{ "Resume", "Highscore", "Go to Menu"};
+    vector<string> labels{ "Resume", "Highscore", "Instructions", "Settings", "Go to Menu"};
     options.clear();
     float y_step = 60.f;
     float totalHeight = y_step * static_cast<float>(labels.size());
@@ -241,8 +411,8 @@ int PauseState::get_selected_index()
 }
 
 //////////////////////////////
-MenuState::MenuState(const sf::Vector2u& windowSize)
-    :State(windowSize), texture{}, my_id{"Menu"}
+MenuState::MenuState(const sf::Vector2u& windowSize, Settings& settings)
+    :State(windowSize, settings), texture{}, my_id{"Menu"}
 {
     /*if(!texture.loadFromFile("menu.jpeg"))
     {
@@ -255,7 +425,7 @@ MenuState::MenuState(const sf::Vector2u& windowSize)
     {
         throw runtime_error("Kunde inte ladda font");
     }
-    vector<string> labels{ "New game", "Highscore", "Quit"};
+    vector<string> labels{ "New game", "Highscore", "Instructions", "Settings", "Quit"};
     options.clear();
     float y_step = 60.f;
     float totalHeight = y_step * static_cast<float>(labels.size());
@@ -354,27 +524,126 @@ int MenuState::get_selected_index()
     return selected_index;
 }
 /////////////////////////////
-GameState::GameState(const sf::Vector2u& windowSize)
-    :State(windowSize), object{} , my_id{"Game"}
+GameState::GameState(const sf::Vector2u& windowSize, Settings& settings)
+    :State(windowSize, settings), object{} , my_id{"Game"}, proj_collision{false}
 {
-    GameObjects* player_1{new Player(100.0f, 100.0f, 1)};
-    GameObjects* player_2{new Player(700.0f, 100.0f, 2)};
+    if(!nameFont.loadFromFile("images/font.ttf"))
+    {
+        throw std::runtime_error("Kunde inte ladda font i GameState");
+    }
+    promptText.setFont(nameFont);
+    promptText.setCharacterSize(32);
+    promptText.setFillColor(sf::Color::Blue);
+    promptText.setString("Enter name for player 1:");
+    sf::FloatRect bounds = promptText.getLocalBounds();
+    promptText.setOrigin(
+        bounds.left + bounds.width / 2.f, bounds.top + bounds.height / 2.f
+        );
+    promptText.setPosition(windowSize.x / 2.f, windowSize.y / 2.f - 50.f);
 
-    sf::Vector2f size{800.f,1.f};
-    sf::Vector2f pos{0, 500};
+    inputText.setFont(nameFont);
+    inputText.setCharacterSize(28);
+    inputText.setFillColor(sf::Color::Blue);
+    inputText.setString("");
+    sf::FloatRect ib = inputText.getLocalBounds();
+    inputText.setOrigin(ib.left + ib.width / 2.f, ib.top + ib.height / 2.f);
+    inputText.setPosition(promptText.getPosition().x, promptText.getPosition().y + 40.f);
+
+    game_started = false;
+};
+
+void GameState::setup_players()
+{
+    float xSize = windowSize.x;
+    float ySize = windowSize.y;
+
+    GameObjects* player_1{new Player((xSize*25)/100, 100.0f, 1, player1_name)};
+    GameObjects* player_2{new Player((xSize*75)/100, 100.0f, 2, player2_name)};
+    GameObjects* player_3{new Player((xSize*5)/100, 100.0f, 1, player1_name)};
+    GameObjects* player_4{new Player((xSize*95)/100, 100.0f, 2, player2_name)};
+/*
+    sf::Vector2f size{xSize,1};
+    sf::Vector2f pos{0, (ySize*9)/10};
     GameObjects* ground{new Terrain(size, pos)};
     object.push_back(ground);
-    //object.push_back(player_1);
-    //object.push_back(player_2);
+    */
     players.push_back(player_1);
     players.push_back(player_2);
     object.push_back(player_1);
     object.push_back(player_2);
-    //players[player_index] -> set_turn(true); //player 1 startar
-    players[player_index] -> set_turn(0); //player 1 startar
+    players.push_back(player_3);
+    players.push_back(player_4);
+    object.push_back(player_3);
+    object.push_back(player_4);
+    
+    //Terrain
 
+    //Floor
+    sf::Vector2f floorSize{xSize, 40.f};
+    sf::Vector2f floorPos{0.f, ySize - floorSize.y}; // (0, 560)
+    GameObjects* floor = new Floor(floorSize, floorPos);
+    object.push_back(floor);
 
+    //Vägg i mitten (ActiveWall)
+    sf::Vector2f wallSize{40.f, 200.f};
+    sf::Vector2f wallPos{
+        (xSize - wallSize.x) / 2.f,                  // centrerad i x
+        ySize - floorSize.y - wallSize.y           // står på golvet
+    };
+    GameObjects* midWall = new ActiveWall(wallSize, wallPos);
+    object.push_back(midWall);
+
+    //PassiveWall
+
+    // Vänster vägg
+    GameObjects* leftWall = new PassiveWall(
+        sf::Vector2f{1.f, ySize},
+        sf::Vector2f{0.f, 0.f}
+    );
+    object.push_back(leftWall);
+
+    // Höger vägg
+    GameObjects* rightWall = new PassiveWall(
+        sf::Vector2f{1.f, ySize},
+        sf::Vector2f{xSize - 1.f, 0.f}
+    );
+    object.push_back(rightWall);
+
+    // Tak
+    GameObjects* ceiling = new PassiveWall(
+        sf::Vector2f{xSize, 1.f},
+        sf::Vector2f{0.f, 0.f}
+    );
+    object.push_back(ceiling);
+
+    players[player_index]->set_turn(0); // player 1 startar
+
+    player1label.setFont(nameFont);
+    player1label.setString(player1_name);
+    player1label.setCharacterSize(24);
+    player1label.setFillColor(sf::Color::Black);
+    player1label.setPosition(10.f, 10.f);
+
+    player2label.setFont(nameFont);
+    player2label.setString(player2_name);
+    player2label.setCharacterSize(24);
+    player2label.setFillColor(sf::Color::Black);
+    sf::FloatRect b = player2label.getLocalBounds();
+    player2label.setOrigin(b.left + b.width, b.top); // origin = övre högra hörnet
+    player2label.setPosition(static_cast<float>(windowSize.x) - 10.f, 10.f);
+
+    game_started = true; //spelet börjar efter namn
 };
+
+
+GameState::~GameState()
+{
+    settings.getSoundManager().stop();
+    for (auto* obj : object)
+        delete obj;
+
+    object.clear();
+}
 
 void GameState::changeState()
 {
@@ -393,72 +662,145 @@ void GameState::pushState()
 
 void GameState::update(sf::Time dt)
 {
-    sf::Vector2f old_position {(players[1] -> get_position())};
+    if(!game_started)
+    {
+        return;
+    }
+   //sf::Vector2f old_position {(players[player_index] -> get_position())};
     if (goPause)
     {
         std::cout << "Lösningar för att komma till menu" << std::endl;
     }
 
-    for (GameObjects* obj : object) //tar in alla spel objekt, och uppdaterar
-    {
-        obj->update(dt); 
-    }
-
     for (auto& obj1 : object)
     {
-        if(auto player = dynamic_cast<Player*>(obj1))
+        for (auto& obj2 : object )
         {
-            for (auto& obj2 : object)
+            if (obj1 == obj2)
             {
-                if(auto terrain = dynamic_cast<Terrain*>(obj2))
-                {
-                    if ( player -> collides(terrain) )
-                    {
-                        float terrainTop = terrain->get_position().y;
-                        player -> set_position(sf::Vector2f {player->get_position().x, terrainTop});
-                    }
-                }
+                continue; //vill ej kolla kollision med sig själv
+            }
+            if(auto player = dynamic_cast<Player*>(obj1))
+            {
+                check_map_collision(player,obj2);
+                GameObjects* act_proj{player -> return_active_proj()};
+                check_proj_collision(act_proj,obj2);
+                
             }
         }
        
+    }
+    for (GameObjects* obj : object) //tar in alla spel objekt, och uppdaterar
+    {
+        obj->update(dt); 
     }
     
     return;
 }
 
 void GameState::render(sf::RenderWindow& window)
-{     
+{
+    if(!game_started)
+    {
+        window.draw(promptText);
+        window.draw(inputText);
+        return;
+    }
     for (GameObjects* obj : object) //tar in alla spel objekt, och uppdaterar window
     {
         obj->render(window); 
     }
-    return;
+    window.draw(player1label);
+    window.draw(player2label);
+
 }
 
 void GameState::handle(const sf::Event& event)
 {
-    if (event.type == sf::Event::KeyPressed)
+    if(!game_started)
     {
-        if (event.key.code == sf::Keyboard::Escape)
+        if(event.type == sf::Event::TextEntered)
         {
-            //goPause = true;
+            sf::Uint32 unicode = event.text.unicode;
+            if(unicode == 8) //backspace
+            {
+                if(!currentInput.empty())
+                {
+                    currentInput.pop_back();
+                }
+            }
+            else if(unicode >= 32 && unicode <127) //skrivbara ASCII-tecken
+            {
+                currentInput.push_back(static_cast<char>(unicode));
+            }
+            inputText.setString(currentInput);
+            sf::FloatRect ib = inputText.getLocalBounds();
+            inputText.setOrigin(ib.left + ib.width / 2.f,
+                                ib.top  + ib.height / 2.f);
+            inputText.setPosition(
+                promptText.getPosition().x,
+                promptText.getPosition().y + 40.f
+            );
         }
-        
-        if (event.key.code == sf::Keyboard::Space)
+        else if(event.type == sf::Event::KeyPressed)
         {
-            next_turn();
-            //Vi byter tur genom space
+            if(event.key.code == sf::Keyboard::Enter)
+            {
+                if(currentInput.empty())
+                {
+                    return;
+                }
+                if(currentPlayerForName ==1)
+                {
+                    player1_name = currentInput;
+                    currentInput.clear();
+                    inputText.setString("");
+                    sf::FloatRect ib = inputText.getLocalBounds();
+                    inputText.setOrigin(ib.left + ib.width / 2.f,
+                                        ib.top  + ib.height / 2.f);
+                    inputText.setPosition(
+                        promptText.getPosition().x,
+                        promptText.getPosition().y + 40.f
+                    );
+                    currentPlayerForName = 2;
+                    promptText.setString("Enter name for player 2:");
+                    sf::FloatRect bounds = promptText.getLocalBounds();
+                    promptText.setOrigin(
+                        bounds.left + bounds.width / 2.f,bounds.top  + bounds.height / 2.f);
+                }
+                else
+                {
+                    player2_name = currentInput;
+                    currentInput.clear();
+                    inputText.setString("");
+                    setup_players();
+                }
+            }
+        }
+    }
+    else if(event.type == sf::Event::KeyPressed)
+    {
+        if (event.type == sf::Event::KeyPressed)
+        {
+            if (event.key.code == sf::Keyboard::Escape)
+            {
+                //goPause = true;
+            }
+            if (event.key.code == sf::Keyboard::Space)
+            {
+                next_turn();
+                //Vi byter tur genom space
+            }        
+        }
+    //object[player_index] -> handle(event);
+        
+        for (GameObjects* obj : object) //tar in alla spel objekt, och skickar med input
+        {
+            obj->handle(event); 
         }
             
+        return;
     }
-    //object[player_index] -> handle(event);
-    
-    for (GameObjects* obj : object) //tar in alla spel objekt, och skickar med input
-    {
-        obj->handle(event); 
-    }
-        
-    return;
 }
 
 void GameState::gameover()
@@ -489,6 +831,7 @@ void GameState::next_turn()
         players[player_index] -> set_turn(-1); //va false
         player_index = (player_index + 1) % players.size();
         players[player_index] -> set_turn(0); //va true
+        proj_collision = false;
     }
     else
     {
@@ -501,6 +844,89 @@ void GameState::next_turn()
 string GameState::find_id()
 {
     return my_id;
+}
+
+void GameState::check_map_collision(GameObjects* player, GameObjects* obj2)
+{
+    if(auto terrain = dynamic_cast<Floor*>(obj2))
+    {
+        if ( player -> collides(terrain) )
+        {
+            float terrainTop = terrain->get_position().y;
+            player -> set_position(sf::Vector2f {player->get_position().x, terrainTop});
+        }
+    }
+
+    if(auto terrain = dynamic_cast<ActiveWall*>(obj2))
+    {
+        sf::Vector2f old_position {(players[player_index] -> get_position())};
+        if ( player -> collides(terrain) )
+        {   
+            std::cout<<"går in i vägg"<< std::endl;
+            player -> set_position(sf::Vector2f {old_position.x ,old_position.y});
+        }
+    }
+
+}
+
+void GameState::check_proj_collision(GameObjects* act_proj, GameObjects* obj2)
+{
+    if (!proj_collision)
+    {
+        if (auto other_player = dynamic_cast<Player*>(obj2))
+        {
+            if (act_proj -> collides(other_player))
+            {
+                auto* proj = static_cast<Projectiles*>(act_proj);
+                float taken_damage {proj -> area_damage()};
+                other_player->takeDamage(taken_damage);
+                std::cout << "heeej"<<std::endl;
+                proj_collision = true;
+            }
+        }
+        else if (auto walls = dynamic_cast<PassiveWall*>(obj2))
+        {
+            if (act_proj -> collides(walls))
+            {
+                if ((act_proj -> return_state()) == 2)
+                {
+
+                    std::cout << "vägg träffad"<<std::endl;
+                }
+            }
+        }
+        else if (auto floor = dynamic_cast<Floor*>(obj2))
+        {
+            if (act_proj -> collides(floor))
+            {
+                if ((act_proj -> return_state()) == 2)
+                {
+                    if (auto proj = dynamic_cast<Bomb*>(act_proj))
+                    {
+                        if(!proj -> has_bounced)
+                        {
+                        //proj -> set_position(proj->get_position().x, floor -> get_position().y);
+                        proj -> bounce();
+                        std::cout << "golv träffad"<<std::endl;
+                        }
+
+                    }
+                }
+            }
+            else{
+
+                 if(auto proj = dynamic_cast<Bomb*> (act_proj) )
+                {
+                    proj -> has_bounced = false;
+                }
+
+
+
+                }
+        }
+
+
+    }
 }
 
 

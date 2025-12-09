@@ -8,7 +8,7 @@ class Projectiles : public GameObjects
 
 public:
 
-    Projectiles(float deg, float pow, int ammo, float dmg, float r);
+    Projectiles(float deg, float pow, int ammo, float dmg, float r,int player);
 
     float virtual area_damage();
     //float virtual area_damage();
@@ -17,25 +17,30 @@ public:
     void projectile_calculate(sf::Time &dt );
     void setup();
     void new_shot();
-    
+    int get_ammo();
     
    
    
     void handle(const sf::Event&) override; 
     void update(sf::Time dt) override;
     void render(sf::RenderWindow& window) override;
+    void fetch_player_pos(sf::Vector2f fetch_pos);
 
-    sf::FloatRect bounds() const override;
+    
     sf::Vector2f get_position() const override;
     void set_position(const sf::Vector2f& new_pos) override;
     void set_turn(int state) override;
     int return_state() override;
 
+    void virtual spawn_projectile();
+
+    virtual void show_ammo() = 0;
+
 protected:
 
     float degree;
     float power;
-    int ammunution;
+    int ammunition;
     float damage;
     float radius;
 
@@ -45,6 +50,8 @@ protected:
     int state;
     bool fired{false};
     int player;
+    
+
 
 
     sf::Sprite sight;
@@ -57,9 +64,11 @@ protected:
     float v_y{0};
 	float v_x{0};
     float x_movement{0};
-	float y_movement{0}; 
+	float y_movement{0};
+    sf::Vector2f player_pos{}; 
 
-
+    sf::Font font{};
+	sf::Text ammoText{};
   
 
 
@@ -69,17 +78,25 @@ protected:
 class Bomb :public Projectiles
 {
 public:
-    Bomb(float deg, float pow);
-    bool bounce();
+    Bomb(float deg, float pow, int player);
+    void bounce();
     float area_damage() override;
     void render(sf::RenderWindow& window) override;
     void handle(const sf::Event&) override; 
     void update(sf::Time dt) override;
     void set_turn(int state) override;
+    sf::FloatRect bounds() const override;
+    void spawn_projectile() override;
+    void give_bounce(sf::Time dt);
+    void explode();
+    bool has_bounced;
 
-public:
+    void show_ammo() override;
+private:
     sf::Sprite bomb2;
     sf::Texture bomb2_texture;
+    int floor_hit{0};
+
 
 
 };
@@ -87,21 +104,16 @@ public:
 class Missile : public Projectiles
 {
 public:
-    Missile(float deg, float pow);
+    Missile(float deg, float pow,int player);
     float area_damage() override;
     void render(sf::RenderWindow& window) override;
     void handle(const sf::Event& e) override; 
     void update(sf::Time dt) override;
-
     void set_turn(int state) override;
-
-
-
-
     sf::FloatRect bounds() const override;
     void spawn_projectile() override;
-  
 
+    void show_ammo() override;
 private:
     sf::Sprite missile;
     sf::Texture missile_texture;
@@ -113,7 +125,7 @@ private:
 class Split : public Projectiles
 {
 public:
-    Split(float deg, float pow);
+    Split(float deg, float pow,int player);
     bool have_splitted();
     sf::Vector2f get_split_position();
     void split_fire();
@@ -121,6 +133,10 @@ public:
     void render(sf::RenderWindow& window) override;
     void handle(const sf::Event& e) override; 
     void update(sf::Time dt) override;
+    void spawn_projectile() override;
+
+    void show_ammo() override;
+    sf::FloatRect bounds() const override;
    
 private:
     sf::Sprite drone;
@@ -136,13 +152,17 @@ class Default_Weapon : public Projectiles
 {
 
 public:
-    Default_Weapon(float deg, float pow);
+    Default_Weapon(float deg, float pow,int player);
     float area_damage() override;
     void render(sf::RenderWindow& window) override;
     void handle(const sf::Event& e) override; 
     void update(sf::Time dt) override;
+    void set_turn(int set_state);
+    sf::FloatRect bounds() const override;
+    void spawn_projectile() override;
 
-public:
+    void show_ammo() override;
+private:
 
     sf::Sprite kofot;
     sf::Texture kofot_texture;

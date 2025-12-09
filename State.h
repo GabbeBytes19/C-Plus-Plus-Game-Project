@@ -4,18 +4,21 @@
 #include <string>
 #include <iostream>
 #include <sstream>
+#include <fstream>
+#include <algorithm>
 #include <SFML/System.hpp>
 #include <SFML/Window/Event.hpp>
 #include <SFML/Graphics.hpp>
 #include "gameobjects.h"
 #include "player.h"
+#include "settings.h"
 
-
+class Setiings;
 
 class State
 {
 public:
-    State(const sf::Vector2u& windowSize);
+    State(const sf::Vector2u& windowSize, Settings& settings);
     virtual ~State();
     virtual void changeState(); //&stack ska tas in 
     virtual void popState(); //&Stack ska tas in
@@ -31,33 +34,39 @@ public:
     virtual int get_selected_index() {return 100000;}
     void request_quit();
     bool wants_quit();
-private:
+    void load_data_from_files(const std::string& filename);
+    void sort_data();
+    void update_data(const std::string& player_name);
+    void save_data(const std::string& filename);
+    void open_instructions();
 
-struct Score
-{
-    std::string player_name{};
-    // statistik, hur och vad ska
-    //sparas?
-};
+
+private:
+    int temporar_variabel {}; 
 
 protected:
     sf::Vector2u windowSize;
+    Settings& settings;
     std::stack<State*> state_stack {};
-    std::vector<Score> highscore_list {}; 
-
+    struct Score
+        {
+            std::string player_name{};
+            int  win_score{};
+        };
+    std::vector<Score> highscore_list {};
     sf::Texture texture{};
     sf::Sprite sprite{};
     sf::Vector2f velocity{100.f,0.f};
     sf::Vector2u position{0,0};
     bool goPause = false;
     bool quit_requested = false;
-
+    sf::Font font{};
 };
 
 class PauseState :public State
 {
 public:
-    PauseState(const sf::Vector2u& windowSize);
+    PauseState(const sf::Vector2u& windowSize, Settings& settings);
     void update(sf::Time dt) override; 
     void render(sf::RenderWindow& window) override;
     void handle(const sf::Event& event) override;  //ref? const?
@@ -78,7 +87,7 @@ private:
 class MenuState :public State
 {
 public:
-    MenuState(const sf::Vector2u& windowSize);
+    MenuState(const sf::Vector2u& windowSize, Settings& settings);
     void update(sf::Time dt) override;
     void render(sf::RenderWindow& window) override;
     void handle(const sf::Event& event) override;
@@ -102,7 +111,8 @@ private:
 class GameState :public State
 {
 public:
-    GameState(const sf::Vector2u& windowSize);
+    GameState(const sf::Vector2u& windowSize, Settings& settings);
+    ~GameState() override;
     void update(sf::Time dt) override; //sf::Time
     void render(sf::RenderWindow& window) override;
     void handle(const sf::Event& event) override; 
@@ -116,11 +126,25 @@ public:
     void save_score(); //&score
     void generate_map();
     void collision();
+    void check_proj_collision(GameObjects* act_proj, GameObjects* obj2);
+    void check_map_collision(GameObjects* player, GameObjects* obj2);
 
 private:
     std::vector<GameObjects*> object {};
-    std::vector<GameObjects*> players {}; //denna knasar
+    std::vector<GameObjects*> players {};
     void next_turn();
     std::size_t player_index = 0;
     std::string my_id{};
+    bool game_started = false;
+    sf::Font nameFont;
+    sf::Text promptText;
+    sf::Text inputText;
+    sf::Text player1label;
+    sf::Text player2label;
+    std::string currentInput;
+    std::string player1_name;
+    std::string player2_name;
+    int currentPlayerForName = 1;
+    void setup_players();
+    bool proj_collision{};
 };

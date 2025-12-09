@@ -4,10 +4,10 @@
 
 using namespace std;
 
-Player::Player(float pos_x,float pos_y,int id)
+Player::Player(float pos_x,float pos_y,int id, string& input_name)
     :GameObjects{}, velocityX{100.f}, velocityY{0.f}, activeProjectile{}, projectiles{}, 
-    health{100}, texture{}, player_id{id}, active_turn{-1}, stamina{100.f}, onGround{false},
-    health_texture{}, health_sprite{},proj_index{}
+    health{100}, texture{}, player_id{id}, active_turn{-1}, stamina{1000000.f}, onGround{false},
+    health_texture{}, health_sprite{},proj_index{}, name{input_name}
 {
     if(player_id == 1)
     {
@@ -47,16 +47,19 @@ Player::Player(float pos_x,float pos_y,int id)
 
     sprite.setPosition(position.x, position.y);
 
-    hitbox = sprite.getGlobalBounds();
+   
 
-    GameObjects* test_bomb{new Bomb(360.f, 0.1f)};
-    GameObjects* test_kofot{new Default_Weapon(360.f, 0.1f)};
-    GameObjects* test_missil{new Missile(360.f, 0.1f)};
+
+    GameObjects* test_bomb{new Bomb(360.f, 0.1f,player_id)};
+    GameObjects* test_kofot{new Default_Weapon(360.f, 0.1f,player_id)};
+    GameObjects* test_missil{new Missile(360.f, 0.1f,player_id)};
+    GameObjects* test_split{new Split(360.f, 0.1f,player_id)};
+
     projectiles.push_back(test_bomb);
     projectiles.push_back(test_kofot);
     projectiles.push_back(test_missil);
-
-
+    projectiles.push_back(test_split);
+    
     if (!health_texture.loadFromFile("images/heart_sprite01.png"))
     {
         throw runtime_error("Kunde inte ladda textur (health)");
@@ -71,23 +74,14 @@ Player::Player(float pos_x,float pos_y,int id)
     {
         throw runtime_error("Kunde inte ladda textur (health)");
     }
-/*
-    health_sprite.setTexture(health_texture);
-    sf::Vector2u sizeH = health_texture.getSize();
-    health_sprite.setOrigin(sizeH.x / 2.f, sizeH.y);
-    
+}
 
-    if (!health_texture.loadFromFile("images/heart_sprite01.png"))
-    {
-        throw runtime_error("Kunde inte ladda textur (health)");
-    }
+Player::~Player()
+{
+    for (auto* proj : projectiles)
+        delete proj;
 
-    health_sprite.setTexture(health_texture);
-    sf::Vector2u sizeH = health_texture.getSize();
-    health_sprite.setOrigin(sizeH.x / 2.f, sizeH.y);
-    */
-    
-
+    projectiles.clear();
 }
 
 sf::Vector2f Player::get_position() const
@@ -129,25 +123,26 @@ void Player::updateHealthTexture()
         throw runtime_error("Kunde inte ladda textur (health)");
         }
     }
-    else if(health > 40)
+    else if(health <= 60 and health > 40)
     {
         if (!health_texture.loadFromFile("images/heart_sprite03.png"))
         {
         throw runtime_error("Kunde inte ladda textur (health)");
         }
     }
-    else if(health > 20)
+    else if(health <= 40 and health > 20)
     {
         if (!health_texture.loadFromFile("images/heart_sprite04.png"))
         {
         throw runtime_error("Kunde inte ladda textur (health)");
         }
     }
-    else if(health > 0)
+    else if(health <= 20 and health > 0)
     {
         if (!health_texture.loadFromFile("images/heart_sprite05.png"))
         {
         throw runtime_error("Kunde inte ladda textur (health)");
+
         }
     }
     else if(health <= 0)
@@ -156,6 +151,8 @@ void Player::updateHealthTexture()
         {
         throw runtime_error("Kunde inte ladda textur (health)");
         }
+
+        health = 0;
     }
 
     health_sprite.setTexture(health_texture);
@@ -179,6 +176,7 @@ void Player::move(sf::Vector2f /*direction*/)
 void Player::takeDamage(int amount)
 {
     health -= amount;
+    std::cout << health << std::endl;
     updateHealthTexture();
 
 }
@@ -273,7 +271,10 @@ void Player::update(sf::Time dt)
         } 
 
         ///////Nedåt mot Projektil///
-
+        auto* proj = static_cast<Projectiles*>(projectiles[proj_index]);
+        //kanske bättre lösnignar för detta
+        sf::Vector2f curr_pos = get_position();
+        proj -> fetch_player_pos(curr_pos);
         projectiles[proj_index] ->update(dt);
     }
 
@@ -284,6 +285,7 @@ void Player::update(sf::Time dt)
     }
 
     health_pos();
+    onGround = false;
     return;
 }
 
@@ -301,8 +303,11 @@ void Player::render(sf::RenderWindow& window)
 void Player::set_turn(int state) //ändrat från bool
 {
     active_turn = state;
-    velocityY = 0.f;
-    stamina = 100.f;
+    if (onGround)
+    {
+        velocityY = 0.f;
+    }
+    stamina = 1000110.f;
     return ;
 }
 
@@ -322,7 +327,15 @@ void Player::next_proj()
     int curr_state {projectiles[proj_index]->return_state()};
     if (curr_state == 0)
     {
-        proj_index = (proj_index +1) % projectiles.size();
+        proj_index = (proj_index +1) % projectiles.size(); 
         projectiles[proj_index] -> set_turn(curr_state);
+        auto* proj = static_cast<Projectiles*>(projectiles[proj_index]);
+        proj->fetch_player_pos(get_position());
+        proj->spawn_projectile();
     }
+}
+
+GameObjects* const& Player::return_active_proj() const
+{
+    return projectiles[proj_index];
 }

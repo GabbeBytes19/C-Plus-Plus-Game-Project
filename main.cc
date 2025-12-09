@@ -6,6 +6,7 @@
 #include "State.h"
 #include "gameobjects.h"
 #include "player.h"
+#include "settings.h"
 #include <vector>
 /*
 int main()
@@ -63,8 +64,10 @@ int main()
 */
 int main()
 {
-    sf::RenderWindow window(sf::VideoMode(800,600), "exempel");
-    State test_state{window.getSize()};
+    sf::RenderWindow window(sf::VideoMode(1960,1080), "exempel");
+    SoundManager soundManager;
+    Settings settings(soundManager);
+    State test_state{window.getSize(), settings};
     test_state.go_menu();
     sf::Clock clock;
 

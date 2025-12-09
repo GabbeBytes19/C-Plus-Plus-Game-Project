@@ -5,11 +5,13 @@
 #include <SFML/Graphics.hpp>
 #include <SFML/Window.hpp>
 #include <SFML/System.hpp>
+#include <string>
 
 class Player : public GameObjects
 {
 public:
-    Player(float pos_x, float pos_y, int id);
+    Player(float pos_x, float pos_y, int id, std::string& input_name);
+    ~Player();
     void swap_projectile();
     void shoot() const;
     void move(sf::Vector2f direction);
@@ -25,6 +27,7 @@ public:
     void next_proj();
     void health_pos();
     void updateHealthTexture();
+    GameObjects* const& return_active_proj() const;
     
 
 private:
@@ -42,6 +45,7 @@ private:
     sf::Texture health_texture{};
     sf::Sprite health_sprite{};
     int proj_index{};
+    std::string name{};
 };
 
 #endif
