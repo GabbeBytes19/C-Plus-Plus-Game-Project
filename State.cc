@@ -470,6 +470,7 @@ GameState::GameState(const sf::Vector2u& windowSize, Settings& settings)
 
     game_started = false;
 };
+
 void GameState::setup_players()
 {
     float xSize = windowSize.x;
