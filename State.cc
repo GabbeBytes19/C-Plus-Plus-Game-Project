@@ -95,10 +95,6 @@ void State::handle(const sf::Event& event)
     if (event.type == sf::Event::KeyPressed)
     {
         std::string id = active_state->find_id();
-
-        // =========================
-        // GameState – ESC = pausa
-        // =========================
         if (id == "Game")
         {
             if (event.key.code == sf::Keyboard::Escape)
@@ -106,9 +102,7 @@ void State::handle(const sf::Event& event)
                 pause_game();
             }
         }
-        // =========================
-        // PauseState – Space = välj meny
-        // =========================
+
         else if (id == "Pause")
         {
             if (event.key.code == sf::Keyboard::Space)
@@ -116,27 +110,21 @@ void State::handle(const sf::Event& event)
                 int idx = active_state->get_selected_index();
                 if (idx == 0)
                 {
-                    // Resume
                     state_stack.pop();
                 }
                 else if (idx == 1)
                 {
-                    // Settings
                     settings.set_volume();
                 }
                 else if (idx == 2)
                 {
-                    // Go to Menu
                     go_menu();
                 }
             }
         }
-        // =========================
-        // MenuState – Space = välj meny
-        // =========================
+
         else if (id == "Menu")
         {
-            // OBS: vi lyssnar på SPACE här
             if (event.key.code == sf::Keyboard::Space)
             {
                 if (auto* menu = dynamic_cast<MenuState*>(active_state))
@@ -144,30 +132,27 @@ void State::handle(const sf::Event& event)
                     // Om vi just nu visar highscore: ignorera Space
                     if (menu->showhighscore_active)
                     {
-                        // Gör inget, ESC hanteras inne i MenuState::handle
+                            //Som sagt, inget ska hända här
                     }
+
                     else
                     {
                         int idx = menu->get_selected_index();
 
                         if (idx == 0)
                         {
-                            // New game
                             init_game();
                         }
                         else if (idx == 1)
                         {
-                            // Highscore
                             menu->showhighscore();
                         }
                         else if (idx == 2)
                         {
-                            // Settings
                             settings.set_volume();
                         }
                         else if (idx == 3)
                         {
-                            // Quit
                             request_quit();
                         }
                     }
@@ -176,7 +161,6 @@ void State::handle(const sf::Event& event)
         }
     }
 
-    // Viktigt: efter ev. push/pop, hämta top igen innan vi skickar vidare eventet
     if (!state_stack.empty())
     {
         state_stack.top()->handle(event);
