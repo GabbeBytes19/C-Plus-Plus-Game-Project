@@ -72,9 +72,8 @@ void State::clear()
 
 void State::update(sf::Time dt)
 {
-    //std::cout << state_stack.size() << std::endl;
+    check_win_cond();
     state_stack.top() -> update(dt);
-    return;
 }
 
 void State::render(sf::RenderWindow& window)
@@ -304,6 +303,29 @@ void State::open_instructions()
             instructionsWindow.draw(t);
         }
         instructionsWindow.display();
+    }
+}
+
+void State::check_win_cond()
+{   
+    if (auto game = dynamic_cast<GameState*>(state_stack.top()))
+    {
+       if( (game -> return_active_game()) ) //kollar ifall vi har initierat spelet
+       {
+            if (game -> check_last_player()) 
+            {
+                Player* winner {game -> return_last_play()};
+                std::string name {winner -> return_player_name()};
+                std::cout << "spelare" << name << std::endl;
+                update_data(name);
+
+                /////
+                //Här kan du implemenera isak
+                //update_data(name);
+
+                /////////
+            }
+       }
     }
 }
 
@@ -880,6 +902,7 @@ void GameState::check_proj_collision(GameObjects* act_proj, GameObjects* obj2)
                 auto* proj = static_cast<Projectiles*>(act_proj);
                 float taken_damage {proj -> area_damage()};
                 other_player->takeDamage(taken_damage);
+                remove_dead_player();
                 std::cout << "heeej"<<std::endl;
                 proj_collision = true;
             }
@@ -929,37 +952,65 @@ void GameState::check_proj_collision(GameObjects* act_proj, GameObjects* obj2)
     }
 }
 
-
-
-
-/*
-int main()
+void GameState::remove_dead_player()
 {
-    sf::RenderWindow window(sf::VideoMode(800,600), "exempel");
-    GameState s2{};
-    sf::Clock clock;
-
-    while (window.isOpen())
+    for (std::size_t i = 0; i < players.size(); )
     {
-        sf::Event event;
-        sf::Time dt{clock.restart()};
-
-        while (window.pollEvent(event)) //kö med händelser i fönstret
+        if (auto* play = dynamic_cast<Player*>(players[i]))
         {
-            if (event.type == sf::Event::Closed) 
+            if (play->return_health() <= 0)
             {
-                window.close();
-            }
-            s2.handle(event);
-        }
+                GameObjects* victim = players[i]; // samma pekare som 'play'
 
-        s2.update(dt);
-        window.clear();
-        s2.render(window);
-        window.display();
+                // 1. Ta bort från object-listan
+                auto it = std::find(object.begin(), object.end(), victim);
+                if (it != object.end())
+                {
+                    std::cout << "hitta samma"<<std::endl;
+                    object.erase(it);
+                }
+                delete play;
+                players.erase(players.begin() + i);
+                continue; // vi ökar inte i här
+            }
+        }
+        ++i; 
     }
-    return 0;
 }
 
-*/
+bool GameState::check_last_player() const
+{
+    std::string p1_name{""};
+    for (GameObjects* player : players) //tar in alla spel objekt, och skickar med input
+        {
+            if (auto* play = dynamic_cast<Player*>(player))
+            {
+                if (p1_name.empty())
+                {
+                    p1_name = {play->return_player_name()};
+                }
+                else if (p1_name != play->return_player_name())
+                {
+                    return false;
+                }
+            }
+        }
+    return true;
+}
 
+Player* GameState::return_last_play() const
+{   
+    if (check_last_player())
+    {
+        if (auto play = dynamic_cast<Player*>(players[0]))
+        {
+            return play;
+        }
+    }
+    return nullptr;
+}
+
+bool GameState::return_active_game() const
+{
+    return game_started;
+}

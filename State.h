@@ -39,6 +39,7 @@ public:
     void update_data(const std::string& player_name);
     void save_data(const std::string& filename);
     void open_instructions();
+    virtual void check_win_cond();
 
 
 private:
@@ -128,6 +129,10 @@ public:
     void collision();
     void check_proj_collision(GameObjects* act_proj, GameObjects* obj2);
     void check_map_collision(GameObjects* player, GameObjects* obj2);
+    void remove_dead_player();
+    bool check_last_player() const; 
+    Player* return_last_play() const;
+    bool return_active_game() const;
 
 private:
     std::vector<GameObjects*> object {};
