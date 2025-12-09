@@ -49,6 +49,8 @@ protected:
     int state;
     bool fired{false};
     int player;
+
+    bool turn;// Lösning så länge
     
 
 
@@ -109,10 +111,12 @@ public:
     void set_turn(int state) override;
     sf::FloatRect bounds() const override;
     void spawn_projectile() override;
+    void turned();
 
 private:
     sf::Sprite missile;
     sf::Texture missile_texture;
+
   
     
 };

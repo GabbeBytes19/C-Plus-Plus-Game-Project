@@ -92,6 +92,12 @@ if ( event.type == sf::Event::KeyPressed )
 			{
 		  	 	state += 1;
 			}
+			if( event.key.code == sf::Keyboard::Enter)
+			{
+
+				turn = true;
+				std::cout << "nu sätter vi turn = true i projectiles" << std::endl;
+			}
 		}
 }
 
@@ -448,7 +454,7 @@ Missile::Missile(float deg, float pow,int players)
 
 
 	missile.setTexture(missile_texture);
-    missile.setScale(1,1);
+    missile.setScale(0.5,0.5);
     //missile.setPosition(20,540);
 	//missile.setRotation(45);
 
@@ -478,7 +484,8 @@ void Missile::handle(const sf::Event& e)
 
 void Missile::update(sf::Time dt)
  {
-	Projectiles::update(dt); 
+		Projectiles::update(dt); 
+		turned();
 		if( player == 1)
 		{
 		
@@ -490,8 +497,10 @@ void Missile::update(sf::Time dt)
 		missile.move(-x_movement*10,-y_movement*10);
 			
 		}
+
 	
  }
+
 
 
 float Missile::area_damage()
@@ -499,6 +508,27 @@ float Missile::area_damage()
 	return 30;
 
 }
+
+void Missile::turned()
+{	
+	if( turn == true)
+	{
+		std::cout << "kOLLA TURN BLEV TRUE" << std::endl;
+		if (player == 1)
+		{
+			missile.setRotation(120);
+
+		}
+		if(player == 2)
+		{
+			missile.setRotation(270);
+		}
+
+	}
+
+}
+
+
 
 void Missile::set_turn(int set_state)
 { 
@@ -511,11 +541,22 @@ sf::FloatRect Missile::bounds() const
 }
 
 void Missile::spawn_projectile()
-{
-	missile.setPosition(player_pos.x,player_pos.y-50);
+{ 
+	sf::Vector2u size = missile_texture.getSize();
+	missile.setOrigin(size.x / 2, size.y / 2);
+	missile.setPosition(player_pos.x,player_pos.y-60);
+
+
+	if (player == 1) 
+	{
+		missile.setRotation(45);
+	}
+	if(player == 2)
+	{
+		missile.setRotation(315);
+	}
 	Projectiles::spawn_projectile();
 }
-
 
 
 //////////////////////////////Split-Klassen/////////////////////
