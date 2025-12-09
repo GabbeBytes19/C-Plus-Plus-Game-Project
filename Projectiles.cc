@@ -355,15 +355,17 @@ void Bomb::bounce()
 	{
 		sf::Vector2f positions = bomb2.getPosition();
 		bomb2.setPosition(positions.x,positions.y - 100); 
-		v_y = 50;
+		v_y = 20;
+		v_x = 15;
 		
 	}
 
 	else if(floor_hit == 2)
 	{
 		sf::Vector2f positions = bomb2.getPosition();
-		bomb2.setPosition(positions.x,positions.y - 100); 
-		v_y = 25;
+		bomb2.setPosition(positions.x,positions.y - 70); 
+		v_y = 5;
+		v_x = 10;
 
 	}
 	else if( floor_hit == 3)
@@ -372,19 +374,6 @@ void Bomb::bounce()
 		floor_hit = 0;
 	}
 
-	if(std::abs(v_x) < 20.f)
-	{ 	if(player == 1)
-			{
-				v_x += 50.f;
-			}
-		if(player == 2)
-		{
-			v_x -= 50.f;
-		}
-	
-	}
-
-	v_x = 0.7f;
 	std::cout << floor_hit <<  "kolla vi öka floor_hit med ett" << std::endl;
 }
 
@@ -392,7 +381,7 @@ void Bomb::explode()
 {
 
 	bomb2.setPosition(-1000,-1000); //TIllfällig lösning, kanske vill ha ett stor eld moln ? 
-
+	//Här kan Ludiv lägga in ett står eldmoln !
 }
 
 void Bomb::give_bounce(sf::Time dt)
