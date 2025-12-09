@@ -38,6 +38,7 @@ public:
     void sort_data();
     void update_data(const std::string& player_name);
     void save_data(const std::string& filename);
+    void open_instructions();
 
 
 private:
@@ -59,6 +60,7 @@ protected:
     sf::Vector2u position{0,0};
     bool goPause = false;
     bool quit_requested = false;
+    sf::Font font{};
 };
 
 class PauseState :public State
