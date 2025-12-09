@@ -70,7 +70,13 @@ void State::clear()
 void State::update(sf::Time dt)
 {
     //std::cout << state_stack.size() << std::endl;
-    check_win_cond();
+    if (dynamic_cast<GameState*>(state_stack.top()) != nullptr)
+    {
+       if(!(state_stack.top() -> return_active_game()) )
+       {
+            check_win_cond();
+       }
+    }
     state_stack.top() -> update(dt);
     return;
 }
@@ -239,6 +245,7 @@ void State::check_win_cond()
                 std::string name {winner -> return_player_name()};
                 std::cout << "spelare" << name << std::endl;
                 update_data(name);
+
                 /////
                 //Här kan du implemenera isak
                 //update_data(name);
@@ -818,7 +825,9 @@ void GameState::check_proj_collision(GameObjects* act_proj, GameObjects* obj2)
             {
                 auto* proj = static_cast<Projectiles*>(act_proj);
                 float taken_damage {proj -> area_damage()};
-                other_player->takeDamage(taken_damage);
+                //other_player->takeDamage(taken_damage);
+                other_player->takeDamage(150);
+                remove_dead_player();
                 std::cout << "heeej"<<std::endl;
                 proj_collision = true;
             }
@@ -848,7 +857,7 @@ void GameState::check_proj_collision(GameObjects* act_proj, GameObjects* obj2)
         }
     }
 }
-
+/*
 void GameState::remove_dead_player()
 {
     for (unsigned int i = 0; i < players.size(); ++i)
@@ -857,6 +866,8 @@ void GameState::remove_dead_player()
         {
             if (play -> return_health() <= 0)
             {
+                
+                
                 delete play;
                 players.erase(players.begin()+i);
                 //////Båda vektorerna innehåller players, tar bara bort från ena!!
@@ -864,10 +875,59 @@ void GameState::remove_dead_player()
         }
     }
 }
+    */
+
+void GameState::remove_dead_player()
+{
+    for (std::size_t i = 0; i < players.size(); )
+    {
+        if (auto* play = dynamic_cast<Player*>(players[i]))
+        {
+            if (play->return_health() <= 0)
+            {
+                GameObjects* victim = players[i]; // samma pekare som 'play'
+
+                // 1. Ta bort från object-listan
+                auto it = std::find(object.begin(), object.end(), victim);
+                if (it != object.end())
+                {
+                    std::cout << "hitta samma"<<std::endl;
+                    object.erase(it);
+                }
+
+                // 2. Frigör minnet EN gång
+                delete play;
+
+                // 3. Ta bort från players-listan
+                players.erase(players.begin() + i);
+
+                // Viktigt: hoppa INTE över nästa element
+                continue; // vi ökar inte i här
+            }
+        }
+
+        ++i; // bara om vi INTE tog bort element
+    }
+}
 
 bool GameState::last_player() const
 {
-    return (players.size() == 1);
+    std::string p1_name{""};
+    for (GameObjects* player : players) //tar in alla spel objekt, och skickar med input
+        {
+            if (auto* play = dynamic_cast<Player*>(player))
+            {
+                if (p1_name.empty())
+                {
+                    p1_name = {play->return_player_name()};
+                }
+                else if (p1_name != play->return_player_name())
+                {
+                    return false;
+                }
+            }
+        }
+    return true;
 }
 
 Player* GameState::return_last_play() const
@@ -894,7 +954,10 @@ Player* GameState::return_last_play() const
         */
 }
 
-
+bool GameState::return_active_game() const
+{
+    return game_started;
+}
 
 
 /*

@@ -130,6 +130,7 @@ public:
     void remove_dead_player();
     bool last_player() const; 
     Player* return_last_play() const;
+    bool return_active_game() const;
 
 private:
     std::vector<GameObjects*> object {};
