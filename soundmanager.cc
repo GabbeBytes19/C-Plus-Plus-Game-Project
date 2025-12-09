@@ -16,7 +16,7 @@ void SoundManager::playTrack(const std::string& id, bool loop)
     auto it = m_tracks.find(id); 
     if ( it == m_tracks.end())
     {
-        std::cerr << "Okänd musik-id" << id << '\n'; 
+        std::cerr << "Kunde inte hitta musikspår med id: " << id << '\n'; 
         return;
     }
 
@@ -25,6 +25,7 @@ void SoundManager::playTrack(const std::string& id, bool loop)
         std::cerr << "Kunde inte öppna musikfil: " << it->second << '\n'; 
         return;
     }
+    std::cout << "Lyckades öppna musikfil: " << it->second<<'\n';
 
     m_music.setLoop(loop); 
     m_music.setVolume(m_volume); 

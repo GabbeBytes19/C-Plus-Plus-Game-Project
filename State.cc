@@ -31,6 +31,9 @@ State::~State()
 
 void State::init_game()
 {
+    SoundManager& sm = settings.getSoundManager();
+    sm.addTrack("game_music", "images/music.wav");
+    sm.playTrack("game_music", true);
     State* play_state = new GameState(windowSize, settings) ; 
     state_stack.push(play_state);
 }
@@ -548,6 +551,7 @@ GameState::GameState(const sf::Vector2u& windowSize, Settings& settings)
 
     game_started = false;
 };
+
 void GameState::setup_players()
 {
     float xSize = windowSize.x;
@@ -634,6 +638,7 @@ void GameState::setup_players()
 
 GameState::~GameState()
 {
+    settings.getSoundManager().stop();
     for (auto* obj : object)
         delete obj;
 
@@ -856,7 +861,8 @@ void GameState::check_map_collision(GameObjects* player, GameObjects* obj2)
     {
         sf::Vector2f old_position {(players[player_index] -> get_position())};
         if ( player -> collides(terrain) )
-        {
+        {   
+            std::cout<<"går in i vägg"<< std::endl;
             player -> set_position(sf::Vector2f {old_position.x ,old_position.y});
         }
     }

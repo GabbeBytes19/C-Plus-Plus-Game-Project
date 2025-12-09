@@ -25,3 +25,13 @@ void Settings::set_volume()
     soundManager.setVolume(static_cast<float>(volume));
     std::cout << "Volym satt till: " << volume << std::endl;
 }
+
+SoundManager& Settings::getSoundManager()
+{
+    return soundManager;
+}
+
+int Settings:: getVolume() const
+{
+    return volume;
+}
