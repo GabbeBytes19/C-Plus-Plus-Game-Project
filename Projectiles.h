@@ -94,8 +94,15 @@ public:
     void update(sf::Time dt) override;
     bool bounce();
     void set_turn(int state) override;
+<<<<<<< Updated upstream
 
 
+=======
+    sf::FloatRect bounds() const override;
+    void spawn_projectile() override;
+    void show_ammo() override;
+    bool bounce();
+>>>>>>> Stashed changes
 private:
     sf::Sprite missile;
     sf::Texture missile_texture;

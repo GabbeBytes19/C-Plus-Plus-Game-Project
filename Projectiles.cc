@@ -75,8 +75,13 @@ float Projectiles::area_damage()
 
 bool Projectiles::empty_ammo()
 {
+<<<<<<< Updated upstream
 	return ammunution == 0;
 	return ammunution == 0;
+=======
+	return ammunition == 0;
+	
+>>>>>>> Stashed changes
 }
 
 void Projectiles::setup()
@@ -228,6 +233,10 @@ if ( state == 0 )
 	 	v_y = std::sin(radius_angle) * power*250;
 	 	v_x = std::cos(radius_angle) * power*250;
 		
+<<<<<<< Updated upstream
+=======
+		ammunition -= 1;
+>>>>>>> Stashed changes
 		fired = true;
 		}
 	projectile_calculate(dt);
@@ -479,7 +488,11 @@ Split::Split(float deg, float pow)
 
 	drone.setTexture(drone_texture);
     drone.setScale(0.5,0.5);
+<<<<<<< Updated upstream
     drone.setPosition(20,540);
+=======
+    //drone.setPosition(player_pos.x,player_pos.y);
+>>>>>>> Stashed changes
 
 	missile_left.setTexture(missile_texture);
 	missile_left.setScale(0.5, 0.5);
@@ -490,9 +503,18 @@ Split::Split(float deg, float pow)
 	missile_right.setTexture(missile_texture);
 	missile_right.setScale(0.5, 0.5);
 }
+<<<<<<< Updated upstream
 
 void Split::render(sf::RenderWindow& window)
 {
+=======
+void Split::render(sf::RenderWindow& window)
+{
+	if (state == 0)
+	{
+		window.draw(ammoText);
+	}
+>>>>>>> Stashed changes
 	window.draw(drone);
 	Projectiles::render(window);
 	if ( have_splitted())
@@ -505,12 +527,12 @@ void Split::render(sf::RenderWindow& window)
 
 
 }
-
 void Split::handle(const sf::Event& e)
 {
 	Projectiles::new_shot();
 	if (state == -1)
 	{
+<<<<<<< Updated upstream
 		if( player == 1)
 		{
 		
@@ -534,12 +556,40 @@ void Split::handle(const sf::Event& e)
 		split_fire();
 
 	}
+=======
+		spawn_projectile();
+	}
+	Projectiles::handle(e);
+}
+
+void Split::show_ammo()
+{
+	sf::Vector2f projPos{drone.getPosition()};
+	ammoText.setPosition(projPos.x, projPos.y);
+	ammoText.setString(std::to_string(ammunition));
+>>>>>>> Stashed changes
 }
 
 void Split::update(sf::Time dt)
 {
 	Projectiles::update(dt); 
 	drone.move(x_movement*5,y_movement*5);
+<<<<<<< Updated upstream
+=======
+	if( player == 1)
+	{
+		drone.move(x_movement*5,y_movement*5);
+	}
+	if ( player == 2)
+	{
+		drone.move(-x_movement*5,-y_movement*5);
+	}
+	if(state == 0)
+	{
+		show_ammo();
+	}
+
+>>>>>>> Stashed changes
 
 }
 
