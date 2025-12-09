@@ -12,12 +12,15 @@
 #include "Projectiles.h"
 
 
+
 using namespace std;
 ////////////////////////////
 State::State(const sf::Vector2u & windowSize, Settings& settings)
     :windowSize{windowSize}, settings{settings}, highscore_list{}
     //state_stack{}
 {
+    load_data_from_files("highscores.txt");
+    sort_data();
 };
 
 State::~State()
@@ -85,27 +88,34 @@ void State::render(sf::RenderWindow& window)
 
 void State::handle(const sf::Event& event)
 {
+    if (state_stack.empty())
+    {
+        return;
+    }
+
     State* active_state = state_stack.top();
+
     if (event.type == sf::Event::KeyPressed)
     {
-        if( (active_state -> find_id()) == "Game")
+        std::string id = active_state->find_id();
+        if (id == "Game")
         {
             if (event.key.code == sf::Keyboard::Escape)
-                {
-                pause_game();
-                }
-        }
-    
-        if((active_state -> find_id()) == "Pause")
-        {
-            if(event.key.code == sf::Keyboard::Space)
             {
-                int idx = active_state -> get_selected_index();
-                if(idx == 0)
+                pause_game();
+            }
+        }
+
+        else if (id == "Pause")
+        {
+            if (event.key.code == sf::Keyboard::Space)
+            {
+                int idx = active_state->get_selected_index();
+                if (idx == 0)
                 {
                     state_stack.pop();
                 }
-                else if(idx == 1)
+                else if (idx == 1)
                 {
                     ;
                 }
@@ -123,36 +133,53 @@ void State::handle(const sf::Event& event)
                 }
             }
         }
-        if((active_state -> find_id()) == "Menu")
+
+        else if (id == "Menu")
         {
-            if(event.key.code == sf::Keyboard::Space)
+            if (event.key.code == sf::Keyboard::Space)
             {
-                int idx = active_state -> get_selected_index();
-                if(idx == 0)
+                if (auto* menu = dynamic_cast<MenuState*>(active_state))
                 {
-                    init_game();
-                }
-                else if(idx ==1)
-                {
-                    ;
-                }
-                else if(idx == 2)
-                {
-                    active_state -> open_instructions();
-                }
-                else if(idx == 3)
-                {
+                    // Om vi just nu visar highscore: ignorera Space
+                    if (menu->showhighscore_active)
+                    {
+                            //Som sagt, inget ska hända här
+                    }
+
+                    else
+                    {
+                        int idx = menu->get_selected_index();
+
+                        if (idx == 0)
+                        {
+                            init_game();
+                        }
+                        else if (idx == 1)
+                        {
+                            menu->showhighscore();
+                        }
+                        else if (idx == 2)
+                        {
+                            active_state -> open_instructions();
+                        }
+                        else if (idx == 3)
+                        {
                     settings.set_volume();
                 }
                 else if(idx == 4)
                 {
-                    request_quit();
+                            request_quit();
+                        }
+                    }
                 }
             }
         }
     }
-    state_stack.top() -> handle(event);
-    return;
+
+    if (!state_stack.empty())
+    {
+        state_stack.top()->handle(event);
+    }
 }
 
 
@@ -174,23 +201,26 @@ bool State::wants_quit()
 void State::load_data_from_files(const std::string& filename)
 {
     highscore_list.clear();
-    std::ifstream file("highscores.txt");
+    std::ifstream file(filename); 
+
+    if (!file.is_open())
     {
-        std::cerr << "Kunde inte öppna highscore-fil" << filename << "\n"; 
-        return; 
+        std::cerr << "Kunde inte öppna highscore-fil: " << filename << "\n";
+        return;
     }
 
     std::string name;
-    int wins; 
+    int wins;
 
-    while(file >> name >> wins)
+    while (file >> name >> wins)
     {
         Score s;
         s.player_name = name;
-        s.win_score = wins; 
+        s.win_score   = wins;
         highscore_list.push_back(s);
     }
 }
+
 
 void State::sort_data()
 {
@@ -223,17 +253,18 @@ void State::update_data(const std::string& player_name)
 
 void State::save_data(const std::string& filename)
 {
-    sort_data(); 
-    std::ofstream file("highscore.txt"); 
-    if(!file.is_open()) 
+    sort_data();
+
+    std::ofstream file(filename);   // <-- använd parametern
+    if (!file.is_open())
     {
-        std::cerr << "Kunde inte skriva till highscore-filen: " << filename << "\n"; 
-        return; 
+        std::cerr << "Kunde inte skriva till highscore-filen: " << filename << "\n";
+        return;
     }
 
-    for(const auto& s : highscore_list)
+    for (const auto& s : highscore_list)
     {
-        file << s.player_name << " " << s.win_score << "\n"; 
+        file << s.player_name << " " << s.win_score << "\n";
     }
 }
 
@@ -317,7 +348,7 @@ PauseState::PauseState(const sf::Vector2u& windowSize, Settings& settings)
     {
         throw runtime_error("Kunde inte ladda font");
     }
-    vector<string> labels{ "Resume", "Highscore", "Instructions", "Settings", "Go to Menu"};
+    vector<string> labels{ "Resume", "Instructions", "Settings", "Go to Menu"};
     options.clear();
     float y_step = 60.f;
     float totalHeight = y_step * static_cast<float>(labels.size());
@@ -412,7 +443,7 @@ int PauseState::get_selected_index()
 
 //////////////////////////////
 MenuState::MenuState(const sf::Vector2u& windowSize, Settings& settings)
-    :State(windowSize, settings), texture{}, my_id{"Menu"}
+    :State(windowSize, settings), texture{}, my_id{"Menu"}, showhighscore_active{false}
 {
     /*if(!texture.loadFromFile("menu.jpeg"))
     {
@@ -473,26 +504,46 @@ void MenuState::update(sf::Time /*dt*/)
 
 void MenuState::render(sf::RenderWindow& window)
 {
-    for (std::size_t i = 0; i < options.size(); ++i)
+    if(showhighscore_active)
     {
-        if(static_cast<int>(i) == selected_index)
+        for(auto& t : highscoresTexts)
         {
-
-            options[i].setFillColor(sf::Color::Red);
+            t.setFillColor(sf::Color::Black);
+            window.draw(t);
         }
-        else
-        {
-            options[i].setFillColor(sf::Color::Black);
-        }
-        window.draw(options[i]);
     }
-    return;
+    else
+    {
+
+        for (std::size_t i = 0; i < options.size(); ++i)
+        {
+            if(static_cast<int>(i) == selected_index)
+            {
+
+                options[i].setFillColor(sf::Color::Red);
+            }
+            else
+            {
+                options[i].setFillColor(sf::Color::Black);
+            }
+            window.draw(options[i]);
+        }
+    }
 }
 
 void MenuState::handle(const sf::Event& event)
 {
     if (event.type == sf::Event::KeyPressed)
     {
+        if (showhighscore_active)
+        {
+            if (event.key.code == sf::Keyboard::Escape)
+            {
+                showhighscore_active = false;
+            }
+            return;
+        }
+
         if (event.key.code == sf::Keyboard::Up)
         {
             selected_index--;
@@ -506,12 +557,43 @@ void MenuState::handle(const sf::Event& event)
                 selected_index = 0;
         }
     }
-    return;
 }
 
 void MenuState::showhighscore()
 {
-    return;
+    highscoresTexts.clear();
+    sf::Text title;
+    title.setFont(font);
+    title.setString("Highscore");
+    title.setCharacterSize(36);
+    title.setFillColor(sf::Color::Black);
+    sf::FloatRect tb = title.getLocalBounds();
+    title.setOrigin(tb.left + tb.width / 2.f, tb.top + tb.height / 2.f); 
+    title.setPosition(static_cast<float>(windowSize.x) / 2.f, 80.f);
+    highscoresTexts.push_back(title);
+    std::size_t max_rows = std::min<std::size_t>(highscore_list.size(), 10);
+
+    float y_start = 140.f;
+    float y_step  = 40.f;
+    float center_x = static_cast<float>(windowSize.x) / 2.f;
+
+    for (std::size_t i = 0; i < max_rows; ++i)
+    {
+        const auto& s = highscore_list[i];
+
+        sf::Text line;
+        line.setFont(font);
+        line.setString(std::to_string(i + 1) + ". " + s.player_name + " - " + std::to_string(s.win_score));
+        line.setCharacterSize(28);
+        line.setFillColor(sf::Color::Black);
+
+        sf::FloatRect lb = line.getLocalBounds();
+        line.setOrigin(lb.left + lb.width / 2.f, lb.top + lb.height / 2.f);
+        line.setPosition(center_x, y_start + static_cast<float>(i) * y_step);
+
+        highscoresTexts.push_back(line);
+    }
+    showhighscore_active = true;
 }
 
 string MenuState::find_id() 

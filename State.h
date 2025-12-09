@@ -97,13 +97,14 @@ public:
     void pushState() override; //&Stack ska tas in
     std::string find_id() override;
     int get_selected_index() override;
-
     void showhighscore();
+    bool showhighscore_active = false;
 private:
     sf::Texture texture{};
     std::string my_id{};
     sf::Font font{};
     std::vector<sf::Text> options{};
+    std::vector<sf::Text> highscoresTexts;
     int selected_index = 0;
 
 };
