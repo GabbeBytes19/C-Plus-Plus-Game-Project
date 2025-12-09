@@ -116,11 +116,15 @@ public:
     sf::FloatRect bounds() const override;
     void spawn_projectile() override;
     void turned();
-
+    void shoot_missile();
     void show_ammo() override;
 private:
     sf::Sprite missile;
     sf::Texture missile_texture;
+
+    sf::Vector2f direction;
+
+   
 
   
     

@@ -119,10 +119,12 @@ void Projectiles::projectile_calculate(sf::Time &dt )
  	float gravity = 20.f;
  	//float gravity = 9.82;
 	
+
+
 	if ( player == 1)
-	{
+	{	
 		x_movement = (v_x * dt.asSeconds());
-		y_movement = -1 * (v_y* dt.asSeconds() - (gravity* dt.asSeconds() * dt.asSeconds())*0.5);
+		y_movement = -1 * (v_y * dt.asSeconds() - (gravity* dt.asSeconds() * dt.asSeconds())*0.5);
 		v_y -= gravity * dt.asSeconds();
 	}
 	if ( player == 2)
@@ -133,6 +135,7 @@ void Projectiles::projectile_calculate(sf::Time &dt )
 		v_y -= gravity * dt.asSeconds();
 	}
 	
+
 	sprite.move(x_movement,y_movement);
 }
 
@@ -502,18 +505,38 @@ void Missile::handle(const sf::Event& e)
 	Projectiles::handle(e);
 }
 
+void Missile::shoot_missile()
+{
+	float angle_deg =( degree) * 3.14159f / 180.f;
+	float angle_rad = angle_deg * 3.14159f / 180.f;
+
+	direction.x = std::cos(angle_rad);
+	direction.y = std::sin(angle_rad);
+
+}
 void Missile::update(sf::Time dt)
  {
-		Projectiles::update(dt); 
+		//Projectiles::update(dt); 
+		if( state != 2)
+		{
+			Projectiles::update(dt); 
+			return;
+		}
+		float speeds = power * 100;
+		missile.move(direction * speeds * dt.asSeconds() );
 		turned();
+
 		if( player == 1)
 		{
-		missile.move(x_movement,y_movement_no_gravitation*5);
+	
+		//missile.move(x_movement,y_movement_no_gravitation*5);
 		//missile.move(x_movement*10,y_movement*10);
 
 	}
 	if ( player == 2)
-	{	missile.move(-1* x_movement,-1 *y_movement_no_gravitation*5);
+	{	
+		
+		//missile.move(-1* x_movement,-1 *y_movement_no_gravitation*);
 		//missile.move(-x_movement*10,-y_movement*10);
 			
 	}
@@ -534,7 +557,8 @@ float Missile::area_damage()
 void Missile::turned()
 {	
 	if( turn == true)
-	{
+	{	
+		direction = -1.0f * direction;
 		std::cout << "kOLLA TURN BLEV TRUE" << std::endl;
 		if (player == 1)
 		{
@@ -578,6 +602,7 @@ void Missile::spawn_projectile()
 	{
 		missile.setRotation(315);
 	}
+	shoot_missile();
 	Projectiles::spawn_projectile();
 }
 
