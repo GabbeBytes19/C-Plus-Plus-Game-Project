@@ -31,6 +31,9 @@ State::~State()
 
 void State::init_game()
 {
+    SoundManager& sm = settings.getSoundManager();
+    sm.addTrack("game_music", "images/music.wav");
+    sm.playTrack("game_music", true);
     State* play_state = new GameState(windowSize, settings) ; 
     state_stack.push(play_state);
 }
@@ -634,6 +637,7 @@ void GameState::setup_players()
 
 GameState::~GameState()
 {
+    settings.getSoundManager().stop();
     for (auto* obj : object)
         delete obj;
 
