@@ -67,6 +67,7 @@ protected:
 	float v_x{0};
     float x_movement{0};
 	float y_movement{0};
+    float y_movement_no_gravitation{0};
     sf::Vector2f player_pos{}; 
 
     sf::Font font{};

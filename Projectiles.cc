@@ -128,6 +128,7 @@ void Projectiles::projectile_calculate(sf::Time &dt )
 	if ( player == 2)
 	{
 		x_movement = (v_x * dt.asSeconds());
+		y_movement_no_gravitation = v_y * dt.asSeconds();
 		y_movement = (v_y* dt.asSeconds() - (gravity* dt.asSeconds() * dt.asSeconds())*0.5);
 		v_y -= gravity * dt.asSeconds();
 	}
@@ -461,7 +462,7 @@ Missile::Missile(float deg, float pow,int players)
 
 
 	missile.setTexture(missile_texture);
-    missile.setScale(0.05,0.05);
+    missile.setScale(0.15,0.15);
     //missile.setPosition(20,540);
 	missile.setRotation(90);
 
@@ -507,13 +508,13 @@ void Missile::update(sf::Time dt)
 		turned();
 		if( player == 1)
 		{
-		
-		missile.move(x_movement*10,y_movement*10);
+		missile.move(x_movement,y_movement_no_gravitation*5);
+		//missile.move(x_movement*10,y_movement*10);
 
 	}
 	if ( player == 2)
-	{
-		missile.move(-x_movement*10,-y_movement*10);
+	{	missile.move(-1* x_movement,-1 *y_movement_no_gravitation*5);
+		//missile.move(-x_movement*10,-y_movement*10);
 			
 	}
 
@@ -537,6 +538,7 @@ void Missile::turned()
 		std::cout << "kOLLA TURN BLEV TRUE" << std::endl;
 		if (player == 1)
 		{
+			
 			missile.setRotation(120);
 
 		}
@@ -546,7 +548,7 @@ void Missile::turned()
 		}
 
 	}
-
+	turn = false;
 }
 
 
