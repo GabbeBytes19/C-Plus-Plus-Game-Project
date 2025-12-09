@@ -102,7 +102,6 @@ public:
     void spawn_projectile() override;
     void show_ammo() override;
     bool bounce();
->>>>>>> Stashed changes
 private:
     sf::Sprite missile;
     sf::Texture missile_texture;
