@@ -34,12 +34,13 @@ public:
 
     void virtual spawn_projectile();
 
+    virtual void show_ammo() = 0;
 
 protected:
 
     float degree;
     float power;
-    int ammunution;
+    int ammunition;
     float damage;
     float radius;
 
@@ -66,7 +67,8 @@ protected:
 	float y_movement{0};
     sf::Vector2f player_pos{}; 
 
-
+    sf::Font font{};
+	sf::Text ammoText{};
   
 
 
@@ -89,6 +91,7 @@ public:
     void explode();
     bool has_bounced;
 
+    void show_ammo() override;
 private:
     sf::Sprite bomb2;
     sf::Texture bomb2_texture;
@@ -110,6 +113,7 @@ public:
     sf::FloatRect bounds() const override;
     void spawn_projectile() override;
 
+    void show_ammo() override;
 private:
     sf::Sprite missile;
     sf::Texture missile_texture;
@@ -130,6 +134,10 @@ public:
     void handle(const sf::Event& e) override; 
     void update(sf::Time dt) override;
     void spawn_projectile() override;
+
+    void show_ammo() override;
+    sf::FloatRect bounds() const override;
+   
 private:
     sf::Sprite drone;
     sf::Sprite missile_left;
@@ -153,7 +161,7 @@ public:
     sf::FloatRect bounds() const override;
     void spawn_projectile() override;
 
-
+    void show_ammo() override;
 private:
 
     sf::Sprite kofot;
