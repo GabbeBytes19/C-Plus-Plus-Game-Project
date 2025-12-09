@@ -78,7 +78,7 @@ float Projectiles::area_damage()
 
 bool Projectiles::empty_ammo()
 {
-	return ammunution == 0;
+	return ammunition == 0;
 	
 }
 
@@ -225,10 +225,10 @@ if ( state == 0 )
 	 	v_y = std::sin(radius_angle) * power*50;
 	 	v_x = std::cos(radius_angle) * power*50;
 		
-		ammunution -= 1;
+		ammunition -= 1;
 		fired = true;
 		}
-	projectile_calculate(dt);
+		projectile_calculate(dt);
 	}
 }
 void Projectiles::new_shot()
@@ -321,8 +321,9 @@ Bomb::Bomb(float deg, float pow,int players)
 
 void Bomb::show_ammo()
 {
+	sf::Vector2u size = texture.getSize();
 	sf::Vector2f projPos{bomb2.getPosition()};
-	ammoText.setPosition(projPos.x, projPos.y);
+	ammoText.setPosition(projPos.x+size.x/2, projPos.y);
 	ammoText.setString(std::to_string(ammunition));
 }
 
@@ -462,8 +463,9 @@ Missile::Missile(float deg, float pow,int players)
 
 void Missile::show_ammo()
 {
+	sf::Vector2u size = texture.getSize();
 	sf::Vector2f projPos{missile.getPosition()};
-	ammoText.setPosition(projPos.x, projPos.y);
+	ammoText.setPosition(projPos.x + size.x, projPos.y);
 	ammoText.setString(std::to_string(ammunition));
 }
 
@@ -494,7 +496,7 @@ void Missile::handle(const sf::Event& e)
 }
 
 void Missile::update(sf::Time dt)
- {
+{
 	Projectiles::update(dt); 
 	if( player == 1)
 	{
@@ -513,14 +515,8 @@ void Missile::update(sf::Time dt)
 		show_ammo();
 	}
 
-	
- }
-
- bool Missile::bounce()
-{
-
-    return true;
 }
+
 float Missile::area_damage()
 {
 	return 30;
@@ -578,8 +574,9 @@ Split::Split(float deg, float pow,int players)
 
 void Split::show_ammo()
 {
+	sf::Vector2u size = texture.getSize();
 	sf::Vector2f projPos{drone.getPosition()};
-	ammoText.setPosition(projPos.x, projPos.y);
+	ammoText.setPosition(projPos.x + size.x/2, projPos.y);
 	ammoText.setString(std::to_string(ammunition));
 }
 
@@ -749,13 +746,18 @@ Default_Weapon::Default_Weapon(float deg, float pow, int players)
 
 		kofot.setPosition(player_pos.x,player_pos.y-100);
 	}
+
+	ammoText.setString("8");
+	sf::FloatRect bounds = ammoText.getLocalBounds();
+	ammoText.setOrigin(bounds.width / 2, bounds.height / 2);
+	ammoText.setRotation(90);
 }
 
 void Default_Weapon::show_ammo()
 {
+	sf::Vector2u size = texture.getSize();
 	sf::Vector2f projPos{kofot.getPosition()};
-	ammoText.setPosition(projPos.x, projPos.y);
-	ammoText.setString("∞");
+	ammoText.setPosition(projPos.x + size.x/2 + 10, projPos.y);
 }
 
 
