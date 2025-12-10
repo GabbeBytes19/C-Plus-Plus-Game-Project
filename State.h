@@ -39,6 +39,7 @@ public:
     void update_data(const std::string& player_name);
     void save_data(const std::string& filename);
     void open_instructions();
+    virtual void check_win_cond();
 
 
 private:
@@ -61,6 +62,7 @@ protected:
     bool goPause = false;
     bool quit_requested = false;
     sf::Font font{};
+    bool gameMusicPlaying = false;
 };
 
 class PauseState :public State
@@ -97,13 +99,14 @@ public:
     void pushState() override; //&Stack ska tas in
     std::string find_id() override;
     int get_selected_index() override;
-
     void showhighscore();
+    bool showhighscore_active = false;
 private:
     sf::Texture texture{};
     std::string my_id{};
     sf::Font font{};
     std::vector<sf::Text> options{};
+    std::vector<sf::Text> highscoresTexts;
     int selected_index = 0;
 
 };
@@ -128,6 +131,10 @@ public:
     void collision();
     void check_proj_collision(GameObjects* act_proj, GameObjects* obj2);
     void check_map_collision(GameObjects* player, GameObjects* obj2);
+    void remove_dead_player();
+    bool check_last_player() const; 
+    Player* return_last_play() const;
+    bool return_active_game() const;
 
 private:
     std::vector<GameObjects*> object {};
@@ -147,4 +154,7 @@ private:
     int currentPlayerForName = 1;
     void setup_players();
     bool proj_collision{};
+
+    sf::Texture backgroundTexture{};
+    sf::Sprite backgroundSprite{};
 };
