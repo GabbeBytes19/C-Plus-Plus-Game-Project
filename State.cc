@@ -27,7 +27,6 @@ State::~State()
 {
     while(!state_stack.empty())
     {
-        delete state_stack.top();
         state_stack.pop();
     }
 };
@@ -190,6 +189,22 @@ bool State::wants_quit()
     return quit_requested;
 }
 
+std::string State::normalize_name(const std::string& s)
+{
+    std::size_t start = 0;
+    std::size_t end   = s.size();
+
+    // trimma vänster
+    while (start < end && std::isspace(static_cast<unsigned char>(s[start])))
+        ++start;
+
+    // trimma höger
+    while (end > start && std::isspace(static_cast<unsigned char>(s[end - 1])))
+        --end;
+
+    return s.substr(start, end - start);
+}
+
 void State::load_data_from_files(const std::string& filename)
 {
     highscore_list.clear();
@@ -227,26 +242,40 @@ std::string winner_name;
 
 void State::update_data(const std::string& player_name)
 {
+    std::string cleaned = normalize_name(player_name);
+    bool found = false; 
+
     for (auto& entry : highscore_list)
     {
-        if (entry.player_name == player_name)
+        // normalisera även gamla entries, ifall någon redan ligger med whitespace
+        std::string existing_clean = normalize_name(entry.player_name);
+
+        if (existing_clean == cleaned)
         {
-            entry.win_score += 1;  
-            return;
+            // se till att lagrat namn också är normaliserat
+            entry.player_name = cleaned;
+            entry.win_score += 1;
+            found = true;
+            break;
         }
     }
 
-    Score new_score;
-    new_score.player_name = player_name;
-    new_score.win_score = 1;
-    highscore_list.push_back(new_score);
+    if (!found)
+    {
+        Score new_score;
+        new_score.player_name = cleaned;
+        new_score.win_score   = 1;
+        highscore_list.push_back(new_score);
+    }
+
+    sort_data();
+    save_data("highscores.txt");
 }
+
 
 
 void State::save_data(const std::string& filename)
 {
-    sort_data();
-
     std::ofstream file(filename);   // <-- använd parametern
     if (!file.is_open())
     {
@@ -256,7 +285,7 @@ void State::save_data(const std::string& filename)
 
     for (const auto& s : highscore_list)
     {
-        file << s.player_name << " " << s.win_score << "\n";
+        file <<s.player_name<<" "<<s.win_score<<"\n";
     }
 }
 
@@ -342,12 +371,6 @@ void State::check_win_cond()
                 std::string name {winner -> return_player_name()};
                 std::cout << "spelare" << name << std::endl;
                 update_data(name);
-
-                /////
-                //Här kan du implemenera isak
-                //update_data(name);
-
-                /////////
             }
        }
     }
@@ -888,9 +911,13 @@ void GameState::handle(const sf::Event& event)
                 next_turn();
                 //Vi byter tur genom space
             }        
+            if (event.key.code == sf::Keyboard::K)
+            {
+                cheat_kill_all_players();
+            }
         }
+
     //object[player_index] -> handle(event);
-        
         for (GameObjects* obj : object) //tar in alla spel objekt, och skickar med input
         {
             obj->handle(event); 
@@ -1088,4 +1115,20 @@ Player* GameState::return_last_play() const
 bool GameState::return_active_game() const
 {
     return game_started;
+}
+
+void GameState::cheat_kill_all_players()
+{
+    for(auto* obj : players)
+    {
+        if(auto* p = dynamic_cast<Player*>(obj))
+        {
+            if(p->return_player_name() == player2_name)
+            {
+                p -> takeDamage(200.f);
+            }
+        }
+    }
+remove_dead_player(); 
+
 }

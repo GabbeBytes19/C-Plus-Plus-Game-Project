@@ -6,6 +6,7 @@
 #include <sstream>
 #include <fstream>
 #include <algorithm>
+#include <cctype>
 #include <SFML/System.hpp>
 #include <SFML/Window/Event.hpp>
 #include <SFML/Graphics.hpp>
@@ -39,6 +40,7 @@ public:
     void update_data(const std::string& player_name);
     void save_data(const std::string& filename);
     void open_instructions();
+    static std::string normalize_name(const std::string& s);
     virtual void check_win_cond();
 
 
@@ -134,6 +136,7 @@ public:
     bool check_last_player() const; 
     Player* return_last_play() const;
     bool return_active_game() const;
+    void cheat_kill_all_players();
 
 private:
     std::vector<GameObjects*> object {};
