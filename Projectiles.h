@@ -20,7 +20,7 @@ public:
     int get_ammo();
     
    
-   
+    bool have_collieded();
     void handle(const sf::Event&) override; 
     void update(sf::Time dt) override;
     void render(sf::RenderWindow& window) override;
@@ -50,8 +50,10 @@ protected:
     int state;
     bool fired{false};
     int player;
-    
 
+    bool turn;// Lösning så länge
+    
+    bool collided;
 
 
     sf::Sprite sight;
@@ -65,6 +67,7 @@ protected:
 	float v_x{0};
     float x_movement{0};
 	float y_movement{0};
+    float y_movement_no_gravitation{0};
     sf::Vector2f player_pos{}; 
 
     sf::Font font{};
@@ -112,11 +115,17 @@ public:
     void set_turn(int state) override;
     sf::FloatRect bounds() const override;
     void spawn_projectile() override;
-
+    void turned();
+    void shoot_missile();
     void show_ammo() override;
 private:
     sf::Sprite missile;
     sf::Texture missile_texture;
+
+    sf::Vector2f direction;
+
+   
+
   
     
 };
