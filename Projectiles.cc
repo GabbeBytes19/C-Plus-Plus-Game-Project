@@ -560,27 +560,17 @@ Split::Split(float deg, float pow,int players)
     }
 	drone.setTexture(drone_texture);
     drone.setScale(0.5,0.5);
-    drone.setPosition(player_pos.x,player_pos.y);
+    //drone.setPosition(player_pos.x,player_pos.y);
 
 	missile_left.setTexture(missile_texture);
-	missile_left.setScale(0.5, 0.5);
+	missile_left.setScale(0.05, 0.05);
 	
 	missile_center.setTexture(missile_texture);
-	missile_center.setScale(0.5, 0.5);
+	missile_center.setScale(0.05, 0.05);
 	
 	missile_right.setTexture(missile_texture);
-	missile_right.setScale(0.5, 0.5);
+	missile_right.setScale(0.05, 0.05);
 }
-
-/*
-void Split::show_ammo()
-{
-	sf::Vector2u size = texture.getSize();
-	sf::Vector2f projPos{drone.getPosition()};
-	ammoText.setPosition(projPos.x + size.x/2, projPos.y);
-	ammoText.setString(std::to_string(ammunition));
-}
-*/
 
 void Split::render(sf::RenderWindow& window)
 {
@@ -589,15 +579,13 @@ void Split::render(sf::RenderWindow& window)
 		window.draw(ammoText);
 	}
 	window.draw(drone);
+	window.draw(missile_left);
+	window.draw(missile_center);
+	window.draw(missile_right);
+
 	Projectiles::render(window);
-	/*if ( have_splitted())
-	{
-		window.draw(missile_left);
-		window.draw(missile_center);
-		window.draw(missile_right);
-		Projectiles::render(window);
-	}*/
 }
+
 void Split::handle(const sf::Event& e)
 {
 	Projectiles::new_shot();
@@ -610,42 +598,28 @@ void Split::handle(const sf::Event& e)
 
 void Split::show_ammo()
 {
+	sf::Vector2u size = texture.getSize();
 	sf::Vector2f projPos{drone.getPosition()};
-	ammoText.setPosition(projPos.x, projPos.y);
+	ammoText.setPosition(projPos.x + size.x/2, projPos.y);
 	ammoText.setString(std::to_string(ammunition));
 }
 
 void Split::update(sf::Time dt)
 {
 	Projectiles::update(dt); 
-	drone.move(x_movement*5,y_movement*5);
+	//drone.move(x_movement*5,y_movement*5);
 	if( player == 1)
 	{
-		drone.move(x_movement*5,y_movement*5);
+		drone.move(x_movement*10,y_movement*10);
 	}
 	if ( player == 2)
 	{
-		drone.move(-x_movement*5,-y_movement*5);
+		drone.move(-x_movement*10,-y_movement*10);
 	}
 	if(state == 0)
 	{
 		show_ammo();
 	}
-
-
-	if(state == 0)
-	{
-		show_ammo();
-	}
-
-		if( player == 1)
-		{
-			drone.move(x_movement*5,y_movement*5);
-		}
-		if ( player == 2)
-		{
-			drone.move(-x_movement*5,-y_movement*5);
-		}
 }
 /*
 bool Split::have_splitted()
@@ -688,26 +662,28 @@ float Split::area_damage()
 {
 	return 20;
 }
+
+void Split::set_turn(int set_state)
+{
+	state = set_state;
+}
+
 sf::FloatRect Split::bounds() const
 {
 	return drone.getGlobalBounds();
 }
 
-
 void Split::spawn_projectile()
 
 {
-
+	drone.setPosition(player_pos.x,player_pos.y -55);
+	missile_left.setPosition(player_pos.x,player_pos.y);
+	missile_left.rotate(150);
+	missile_center.setPosition(player_pos.x,player_pos.y);
+	missile_right.setPosition(player_pos.x,player_pos.y);
+	missile_right.rotate(180);
+	Projectiles::spawn_projectile();
 }
-
-
-
-
-
-
-
-
-
 
 
 //////////////////////////////Default_Weapon-Klassen/////////////////////

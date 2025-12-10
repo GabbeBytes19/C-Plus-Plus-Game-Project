@@ -133,6 +133,7 @@ public:
     void render(sf::RenderWindow& window) override;
     void handle(const sf::Event& e) override; 
     void update(sf::Time dt) override;
+    void set_turn(int state) override;    
     void spawn_projectile() override;
 
     void show_ammo() override;
