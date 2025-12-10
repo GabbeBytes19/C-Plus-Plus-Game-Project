@@ -810,6 +810,7 @@ void GameState::handle(const sf::Event& event)
             }
             if (event.key.code == sf::Keyboard::Space)
             {
+                proj_collision = false;
                 next_turn();
                 //Vi byter tur genom space
             }        
@@ -848,19 +849,25 @@ void GameState::collision()
 void GameState::next_turn()
 {
     int curr_state{players[player_index] -> return_state()}; //hämtar player state 
-    if (curr_state == 3)
+    std::cout << curr_state << std::endl;
+    if (proj_collision)
     {
-        players[player_index] -> set_turn(-1); //va false
+        //std::cout << "kmr vi till state == 3?"<<std::endl;
+        players[player_index] -> set_turn(-1);      
+         //players[player_index] -> set_proj_state(-1)
         player_index = (player_index + 1) % players.size();
-        players[player_index] -> set_turn(0); //va true
-        proj_collision = false;
+        players[player_index] -> set_turn(0); 
+        curr_state = players[player_index] -> return_state();
+        //std::cout << curr_state << std::endl;
     }
     else
     {
+        //std::cout << "kmr vi till else saken innan update??"<<std::endl;
+        //std::cout << curr_state << "innan update else "<<  std::endl;
         players[player_index] -> set_turn(curr_state + 1);
+        curr_state = players[player_index] -> return_state();
+        //std::cout << curr_state << "efter update else "<<  std::endl;
     }
-
-    return;
 }
 
 string GameState::find_id()
@@ -893,6 +900,7 @@ void GameState::check_map_collision(GameObjects* player, GameObjects* obj2)
 
 void GameState::check_proj_collision(GameObjects* act_proj, GameObjects* obj2)
 {
+    //std::cout << proj_collision << std::endl;
     if (!proj_collision)
     {
         if (auto other_player = dynamic_cast<Player*>(obj2))
@@ -901,7 +909,8 @@ void GameState::check_proj_collision(GameObjects* act_proj, GameObjects* obj2)
             {
                 auto* proj = static_cast<Projectiles*>(act_proj);
                 float taken_damage {proj -> area_damage()};
-                other_player->takeDamage(taken_damage);
+                //other_player->takeDamage(taken_damage);
+                other_player->takeDamage(250);
                 remove_dead_player();
                 std::cout << "heeej"<<std::endl;
                 proj_collision = true;
@@ -932,23 +941,29 @@ void GameState::check_proj_collision(GameObjects* act_proj, GameObjects* obj2)
                         proj -> bounce();
                         std::cout << "golv träffad"<<std::endl;
                         }
+                    }
+                    else
+                    {
+                        //std::cout << "golv träffad av ickebomb"<<std::endl;
+                        if (auto curr_proj = dynamic_cast<Default_Weapon*>(act_proj))
+                        {
+                            std::cout << "vi kollerdearar fortfarande"<<std::endl;
+                            proj_collision = true;
+                            curr_proj -> spawn_projectile();
+                            next_turn();
 
+                        }
                     }
                 }
             }
-            else{
-
-                 if(auto proj = dynamic_cast<Bomb*> (act_proj) )
+            else
+            {
+                if(auto proj = dynamic_cast<Bomb*> (act_proj) )
                 {
                     proj -> has_bounced = false;
                 }
-
-
-
-                }
+            }
         }
-
-
     }
 }
 
@@ -971,6 +986,12 @@ void GameState::remove_dead_player()
                 }
                 delete play;
                 players.erase(players.begin() + i);
+                /*
+                Jag tar för tillfället inte hänsyn till vilken spelare som dör
+                eftersom vi turordningen just nu bara iterarar över spelarena och 
+                inte vilket Id de tillhör så dödar du rätt gubbe kan det bli din 
+                tur igen
+                */
                 continue; // vi ökar inte i här
             }
         }

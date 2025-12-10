@@ -102,6 +102,7 @@ if ( event.type == sf::Event::KeyPressed )
 
 void Projectiles::update(sf::Time dt)
 {
+	//std::cout << state << std::endl;
 	shoot(dt);
 }
 
@@ -835,7 +836,7 @@ void Projectiles::spawn_projectile()
 
 {
 
-	sprite.setPosition(player_pos.x-20,player_pos.y-20);
+	sprite.setPosition(player_pos.x-20,player_pos.y-150);
 	sight.setPosition(player_pos);
 
 }
@@ -844,7 +845,7 @@ void Default_Weapon::spawn_projectile()
 
 {
 
-	kofot.setPosition(player_pos.x,player_pos.y-50);
+	kofot.setPosition(player_pos.x,player_pos.y-250);
 	Projectiles::spawn_projectile();
 }
 

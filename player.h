@@ -30,6 +30,7 @@ public:
     GameObjects* const& return_active_proj() const;
     int return_health() const;
     std::string return_player_name() const;
+    void set_proj_state(int input_state) const;
     
 
 private:

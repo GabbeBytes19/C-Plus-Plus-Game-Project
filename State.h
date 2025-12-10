@@ -39,7 +39,7 @@ public:
     void update_data(const std::string& player_name);
     void save_data(const std::string& filename);
     void open_instructions();
-    virtual void check_win_cond();
+    void check_win_cond();
 
 
 private:
