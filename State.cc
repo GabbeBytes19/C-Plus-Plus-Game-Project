@@ -93,10 +93,10 @@ void State::handle(const sf::Event& event)
     }
 
     State* active_state = state_stack.top();
-
     if (event.type == sf::Event::KeyPressed)
     {
-        std::string id = active_state->find_id();
+        const std::string id = active_state->find_id();
+
         if (id == "Game")
         {
             if (event.key.code == sf::Keyboard::Escape)
@@ -104,47 +104,41 @@ void State::handle(const sf::Event& event)
                 pause_game();
             }
         }
-
         else if (id == "Pause")
         {
             if (event.key.code == sf::Keyboard::Space)
             {
                 int idx = active_state->get_selected_index();
+
                 if (idx == 0)
                 {
                     state_stack.pop();
                 }
                 else if (idx == 1)
                 {
-                    ;
+                    active_state->open_instructions();
                 }
-                else if(idx == 2)
-                {
-                    active_state ->open_instructions();
-                }
-                else if(idx == 3)
+                else if (idx == 2)
                 {
                     settings.set_volume();
                 }
-                else if(idx == 4)
+                else if (idx == 3)
                 {
                     go_menu();
                 }
             }
         }
-
         else if (id == "Menu")
         {
             if (event.key.code == sf::Keyboard::Space)
             {
                 if (auto* menu = dynamic_cast<MenuState*>(active_state))
                 {
-                    // Om vi just nu visar highscore: ignorera Space
+                    // Om vi redan visar highscore: ignorera Space
                     if (menu->showhighscore_active)
                     {
-                            //Som sagt, inget ska hända här
+                        // Gör inget, ESC hanteras i MenuState::handle
                     }
-
                     else
                     {
                         int idx = menu->get_selected_index();
@@ -159,14 +153,14 @@ void State::handle(const sf::Event& event)
                         }
                         else if (idx == 2)
                         {
-                            active_state -> open_instructions();
+                            active_state->open_instructions();
                         }
                         else if (idx == 3)
                         {
-                    settings.set_volume();
-                }
-                else if(idx == 4)
-                {
+                            settings.set_volume();
+                        }
+                        else if (idx == 4)
+                        {
                             request_quit();
                         }
                     }
@@ -180,8 +174,7 @@ void State::handle(const sf::Event& event)
         state_stack.top()->handle(event);
     }
 }
-
-
+   
 std::string State::find_id()
 {
     return "";
@@ -465,7 +458,7 @@ int PauseState::get_selected_index()
 
 //////////////////////////////
 MenuState::MenuState(const sf::Vector2u& windowSize, Settings& settings)
-    :State(windowSize, settings), texture{}, my_id{"Menu"}, showhighscore_active{false}
+    :State(windowSize, settings), texture{}, my_id{"Menu"}
 {
     /*if(!texture.loadFromFile("menu.jpeg"))
     {
