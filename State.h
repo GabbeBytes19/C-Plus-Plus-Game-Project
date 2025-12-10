@@ -138,6 +138,8 @@ public:
     Player* return_last_play() const;
     bool return_active_game() const;
     void cheat_kill_all_players();
+    void set_game_over(const std::string& winnerName);
+    bool is_game_over() const;
 
 private:
     std::vector<GameObjects*> object {};
@@ -160,4 +162,7 @@ private:
 
     sf::Texture backgroundTexture{};
     sf::Sprite backgroundSprite{};
+    bool game_over = false;
+    std::string winner_name;
+    sf::Text gameOverText;
 };
