@@ -28,12 +28,13 @@ git pull - hämtar allt nytt från servern
 git checkout "liu-id" - flyttar sig till sin branch 
 git merge main - slå ihop dina dina filer med ändringarna från main
 
-Sedan under processens gång
+Sedan under processens gång - OBS jobba i din branch
 git status - de filer som är markerade med rött är modiferade
 git add "filename" /"." - "."
 git commit -m "Beskrivning här" -
-git push -u origin "liu-id" -
+git push 
 git checkout main
+git pull
 git merge "din branch" 
 git push
 

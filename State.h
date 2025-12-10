@@ -6,6 +6,7 @@
 #include <sstream>
 #include <fstream>
 #include <algorithm>
+#include <cctype>
 #include <SFML/System.hpp>
 #include <SFML/Window/Event.hpp>
 #include <SFML/Graphics.hpp>
@@ -39,7 +40,8 @@ public:
     void update_data(const std::string& player_name);
     void save_data(const std::string& filename);
     void open_instructions();
-    void check_win_cond();
+    static std::string normalize_name(const std::string& s);
+    virtual void check_win_cond();
 
 
 private:
@@ -62,6 +64,7 @@ protected:
     bool goPause = false;
     bool quit_requested = false;
     sf::Font font{};
+    bool gameMusicPlaying = false;
 };
 
 class PauseState :public State
@@ -98,13 +101,14 @@ public:
     void pushState() override; //&Stack ska tas in
     std::string find_id() override;
     int get_selected_index() override;
-
     void showhighscore();
+    bool showhighscore_active = false;
 private:
     sf::Texture texture{};
     std::string my_id{};
     sf::Font font{};
     std::vector<sf::Text> options{};
+    std::vector<sf::Text> highscoresTexts;
     int selected_index = 0;
 
 };
@@ -133,8 +137,13 @@ public:
     bool check_last_player() const; 
     Player* return_last_play() const;
     bool return_active_game() const;
+    void cheat_kill_all_players();
+    void set_game_over(const std::string& winnerName);
+    bool is_game_over() const;
 
 private:
+    void wallCollision(GameObjects* const& wall, GameObjects* const& player) const;
+
     std::vector<GameObjects*> object {};
     std::vector<GameObjects*> players {};
     void next_turn();
@@ -152,4 +161,10 @@ private:
     int currentPlayerForName = 1;
     void setup_players();
     bool proj_collision{};
+
+    sf::Texture backgroundTexture{};
+    sf::Sprite backgroundSprite{};
+    bool game_over = false;
+    std::string winner_name;
+    sf::Text gameOverText;
 };
