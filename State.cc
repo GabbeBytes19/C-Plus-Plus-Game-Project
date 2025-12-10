@@ -76,7 +76,33 @@ void State::clear()
 void State::update(sf::Time dt)
 {
     check_win_cond();
-    state_stack.top() -> update(dt);
+    State* active = state_stack.top();
+    string id = active -> find_id();
+    if (auto act_state= dynamic_cast<GameState*>(active))
+    {
+        if (act_state -> return_active_game())
+        {
+            if(!gameMusicPlaying)
+            {
+                std::cout << "Startar musik";
+                settings.getSoundManager().playTrack("game_music", true);
+                gameMusicPlaying = true;
+            }
+
+        }
+    //if (id == "Game" && active -> return_active_game())
+
+    }
+    else
+    {
+        if(gameMusicPlaying)
+        {
+            std::cout << "Stoppar musik";
+            settings.getSoundManager().stop();
+            gameMusicPlaying = false;
+        }
+    }
+    active -> update(dt);
 }
 
 void State::render(sf::RenderWindow& window)

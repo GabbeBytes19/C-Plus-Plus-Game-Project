@@ -62,6 +62,7 @@ protected:
     bool goPause = false;
     bool quit_requested = false;
     sf::Font font{};
+    bool gameMusicPlaying = false;
 };
 
 class PauseState :public State
