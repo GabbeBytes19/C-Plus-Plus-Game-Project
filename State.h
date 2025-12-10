@@ -142,6 +142,8 @@ public:
     bool is_game_over() const;
 
 private:
+    void wallCollision(GameObjects* const& wall, GameObjects* const& player) const;
+
     std::vector<GameObjects*> object {};
     std::vector<GameObjects*> players {};
     void next_turn();

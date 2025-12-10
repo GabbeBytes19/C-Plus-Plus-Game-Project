@@ -92,7 +92,7 @@ sf::Vector2f Player::get_position() const
 void Player::set_position(const sf::Vector2f& new_pos)
 {
     sf::Vector2f new_x {get_position()};
-    sprite.setPosition(new_x.x , new_pos.y);
+    sprite.setPosition(new_pos.x , new_pos.y);
     velocityY = 0.f;
     onGround = true;
 }
