@@ -52,6 +52,7 @@ protected:
     int player;
 
     bool turn;// Lösning så länge
+    bool drop;//Samma här
     
     bool collided;
 
@@ -144,9 +145,11 @@ public:
     void update(sf::Time dt) override;
     void set_turn(int state) override;    
     void spawn_projectile() override;
+    void gogogo();
 
     void show_ammo() override;
     sf::FloatRect bounds() const override;
+
    
 private:
     sf::Sprite drone;
@@ -155,6 +158,7 @@ private:
     sf::Sprite missile_right;
     sf::Texture drone_texture;
     sf::Texture missile_texture;
+    sf::Vector2f drone_pos;
 
 };
 

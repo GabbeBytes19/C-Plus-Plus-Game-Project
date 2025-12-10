@@ -107,6 +107,12 @@ if ( event.type == sf::Event::KeyPressed )
 				turn = true;
 				std::cout << "nu sätter vi turn = true i projectiles" << std::endl;
 			}
+			if( event.key.code == sf::Keyboard::R)
+			{
+
+				drop = true;
+				std::cout << "nu sätter vi drop = true i projectiles" << std::endl;
+			}			
 		}
 }
 
@@ -196,7 +202,7 @@ if ( state == 0 )
 	    }
 	    if ( width == false)
 	    {
-		power += 0.0005;
+		power += 0.001;
 	    }
 
 	    if ( power > 2)
@@ -206,7 +212,7 @@ if ( state == 0 )
 	    }
 	    if ( width == true)
 	    {
-		power -= 0.0005;
+		power -= 0.001;
 
 	    }
 	
@@ -676,6 +682,16 @@ Split::Split(float deg, float pow,int players)
     drone.setScale(0.5,0.5);
     //drone.setPosition(player_pos.x,player_pos.y);
 
+
+
+
+
+	sf::Vector2u size_missile = missile_texture.getSize();
+	
+  	missile_left.setOrigin(size_missile.x/2, size_missile.y / 2);
+	missile_center.setOrigin(size_missile.x/2, size_missile.y / 2);
+	missile_right.setOrigin(size_missile.x/2, size_missile.y / 2);
+
 	missile_left.setTexture(missile_texture);
 	missile_left.setScale(0.05, 0.05);
 	
@@ -684,22 +700,21 @@ Split::Split(float deg, float pow,int players)
 	
 	missile_right.setTexture(missile_texture);
 	missile_right.setScale(0.05, 0.05);
+	drop = false;
 }
 
-void Split::show_ammo()
-{
-	sf::Vector2f projPos{drone.getPosition()};
-	ammoText.setPosition(projPos.x, projPos.y);
-	ammoText.setString(std::to_string(ammunition));
-}
+
 
 
 void Split::render(sf::RenderWindow& window)
 {
 	window.draw(drone);
-	window.draw(missile_left);
-	window.draw(missile_center);
-	window.draw(missile_right);
+	if (drop == true)
+	{
+		window.draw(missile_left);
+		window.draw(missile_center);
+		window.draw(missile_right);
+	}
 
 	Projectiles::render(window);
 }
@@ -725,21 +740,49 @@ void Split::show_ammo()
 void Split::update(sf::Time dt)
 {
 	Projectiles::update(dt); 
+	gogogo();
 	//drone.move(x_movement*5,y_movement*5);
+	sf::Vector2f drone_poses{drone.getPosition()};
 	if( player == 1)
 	{
-		drone.move(x_movement*10,y_movement*10);
+		if (drop == false)
+		{
+			drone.move(x_movement*10,y_movement*10);
+		}
+		if (drop == true)
+		{
+			drone.setPosition(drone_poses );
+		}
 	}
 	if ( player == 2)
 	{
-		drone.move(-x_movement*10,-y_movement*10);
+		if (drop == false)
+		{
+			drone.move(-x_movement*10,-y_movement*10);
+		}
+		if (drop == true)
+		{
+			drone.setPosition(drone_poses  );
+		}
+
 	}
+
+
+
+
+
 	if(state == 0)
 	{
 		show_ammo();
 	}
 }
+
 /*
+sf::Vector2f Split::get_position() const
+{
+	return drone.get_position();
+}
+
 bool Split::have_splitted()
 {
 	if (state == 3)
@@ -791,16 +834,34 @@ sf::FloatRect Split::bounds() const
 	return drone.getGlobalBounds();
 }
 
+
+
+void Split::gogogo()
+{	sf::Vector2f drone_poses{drone.getPosition()};
+	if (drop == true)
+	{
+		std::cout << "kolla drop är true i SPlit" << std::endl;
+		missile_left.setPosition( drone_poses.x +10,drone_poses.y + 100);
+		missile_left.setRotation(150);
+		missile_center.setPosition( drone_poses.x +20,drone_poses.y + 200);
+		missile_center.setRotation(180);
+		missile_right.setPosition( drone_poses.x +30,drone_poses.y + 300) ;
+		missile_right.setRotation(210);
+		drone.setPosition( drone_poses);
+	}
+	
+}
+
 void Split::spawn_projectile()
 
-{
-	drone.setPosition(player_pos.x,player_pos.y -55);
-	missile_left.setPosition(player_pos.x,player_pos.y);
-	missile_left.rotate(150);
-	missile_center.setPosition(player_pos.x,player_pos.y);
-	missile_right.setPosition(player_pos.x,player_pos.y);
-	missile_right.rotate(180);
+{   
+	std::cout << "kolla drop är false i SPlit" << std::endl;
+	drone.setPosition(player_pos.x,player_pos.y -70);
+	
+
 	Projectiles::spawn_projectile();
+
+
 }
 
 
