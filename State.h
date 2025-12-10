@@ -153,4 +153,7 @@ private:
     int currentPlayerForName = 1;
     void setup_players();
     bool proj_collision{};
+
+    sf::Texture backgroundTexture{};
+    sf::Sprite backgroundSprite{};
 };

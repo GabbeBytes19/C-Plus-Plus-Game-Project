@@ -49,10 +49,9 @@ Projectiles::Projectiles(float deg, float pow, int ammo, float dmg, float r,int 
 
 	ammoText.setFont(font);
 	ammoText.setCharacterSize(24);
-	ammoText.setFillColor(sf::Color::Blue);
-	ammoText.setString(std::to_string(ammunition));
-
-	
+	ammoText.setOutlineThickness(2.f);
+	ammoText.setOutlineColor(sf::Color::Black);
+	ammoText.setFillColor(sf::Color::White);
 }
 
 void Projectiles::show_ammo() { }
@@ -297,10 +296,6 @@ Bomb::Bomb(float deg, float pow,int players)
 
  void Bomb::render(sf::RenderWindow& window)
  {
-	if(state == 0)
-	{
-		window.draw(ammoText);
-	}
 	window.draw(bomb2);
 	Projectiles::render(window);
  }
@@ -321,9 +316,8 @@ Bomb::Bomb(float deg, float pow,int players)
 
 void Bomb::show_ammo()
 {
-	sf::Vector2u size = texture.getSize();
 	sf::Vector2f projPos{bomb2.getPosition()};
-	ammoText.setPosition(projPos.x+size.x/2, projPos.y);
+	ammoText.setPosition(projPos.x, projPos.y);
 	ammoText.setString(std::to_string(ammunition));
 }
 
@@ -463,18 +457,13 @@ Missile::Missile(float deg, float pow,int players)
 
 void Missile::show_ammo()
 {
-	sf::Vector2u size = texture.getSize();
 	sf::Vector2f projPos{missile.getPosition()};
-	ammoText.setPosition(projPos.x + size.x, projPos.y);
+	ammoText.setPosition(projPos.x - 60.f, projPos.y);
 	ammoText.setString(std::to_string(ammunition));
 }
 
 void Missile::render(sf::RenderWindow& window)
 {
-	if(state == 0)
-	{
-		window.draw(ammoText);
-	}
 	window.draw(missile);
 	Projectiles::render(window);
 
@@ -574,19 +563,14 @@ Split::Split(float deg, float pow,int players)
 
 void Split::show_ammo()
 {
-	sf::Vector2u size = texture.getSize();
 	sf::Vector2f projPos{drone.getPosition()};
-	ammoText.setPosition(projPos.x + size.x/2, projPos.y);
+	ammoText.setPosition(projPos.x, projPos.y);
 	ammoText.setString(std::to_string(ammunition));
 }
 
 
 void Split::render(sf::RenderWindow& window)
 {
-	if(state == 0)
-	{
-		window.draw(ammoText);
-	}
 	window.draw(drone);
 	Projectiles::render(window);
 	/*if ( have_splitted())
@@ -638,14 +622,14 @@ void Split::update(sf::Time dt)
 		show_ammo();
 	}
 
-		if( player == 1)
-		{
-			drone.move(x_movement*5,y_movement*5);
-		}
-		if ( player == 2)
-		{
-			drone.move(-x_movement*5,-y_movement*5);
-		}
+	if( player == 1)
+	{
+		drone.move(x_movement*5,y_movement*5);
+	}
+	if ( player == 2)
+	{
+		drone.move(-x_movement*5,-y_movement*5);
+	}
 }
 /*
 bool Split::have_splitted()
@@ -755,9 +739,8 @@ Default_Weapon::Default_Weapon(float deg, float pow, int players)
 
 void Default_Weapon::show_ammo()
 {
-	sf::Vector2u size = texture.getSize();
 	sf::Vector2f projPos{kofot.getPosition()};
-	ammoText.setPosition(projPos.x + size.x/2 + 10, projPos.y);
+	ammoText.setPosition(projPos.x, projPos.y);
 }
 
 
@@ -770,10 +753,6 @@ float Default_Weapon::area_damage()
 
 void Default_Weapon::render(sf::RenderWindow& window)
 {	
-	if(state == 0)
-	{
-		window.draw(ammoText);
-	}
 	window.draw(kofot);
 	Projectiles::render(window);
 
@@ -843,7 +822,6 @@ void Projectiles::spawn_projectile()
 void Default_Weapon::spawn_projectile()
 
 {
-
 	kofot.setPosition(player_pos.x,player_pos.y-50);
 	Projectiles::spawn_projectile();
 }
@@ -853,6 +831,11 @@ void Default_Weapon::spawn_projectile()
 void Projectiles::render(sf::RenderWindow& window)
 {
 	window.draw(sight);
+
+	if(state == 0)
+	{
+		window.draw(ammoText);
+	}
 }
 
 
