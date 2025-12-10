@@ -129,6 +129,16 @@ void State::handle(const sf::Event& event)
             {
                 pause_game();
             }
+            if(event.key.code == sf::Keyboard::Enter)
+            {
+                if(auto* gameover = dynamic_cast<GameState*>(active_state))
+                {
+                    if(gameover -> is_game_over())
+                    {
+                        go_menu();
+                    }
+                }
+            }
         }
         else if (id == "Pause")
         {
@@ -374,6 +384,7 @@ void State::check_win_cond()
                 //update_data(name);
 
                 /////////
+                game -> set_game_over(name);
             }
        }
     }
@@ -654,6 +665,7 @@ GameState::GameState(const sf::Vector2u& windowSize, Settings& settings)
     {
         throw std::runtime_error("Kunde inte ladda font i GameState");
     }
+    //Namn-prompt
     promptText.setFont(nameFont);
     promptText.setCharacterSize(32);
     promptText.setFillColor(sf::Color::Blue);
@@ -672,7 +684,19 @@ GameState::GameState(const sf::Vector2u& windowSize, Settings& settings)
     inputText.setOrigin(ib.left + ib.width / 2.f, ib.top + ib.height / 2.f);
     inputText.setPosition(promptText.getPosition().x, promptText.getPosition().y + 40.f);
 
-    game_started = false;
+    //GameOver-prompt
+    gameOverText.setFont(nameFont);
+    gameOverText.setCharacterSize(48);
+    gameOverText.setFillColor(sf::Color::Yellow);
+    gameOverText.setString("");
+
+    sf::FloatRect gb = gameOverText.getLocalBounds();
+    gameOverText.setOrigin(gb.left + gb.width / 2.f,
+    gb.top + gb.height / 2.f);
+    gameOverText.setPosition(windowSize.x / 2.f, windowSize.y / 2.f);
+
+    game_started = false; //Spelet startar efter namn
+    game_over = false; // Ingen har vunnit från början
 };
 
 void GameState::setup_players()
@@ -789,6 +813,10 @@ void GameState::update(sf::Time dt)
     {
         return;
     }
+    if(game_over)
+    {
+        return;
+    }
    //sf::Vector2f old_position {(players[player_index] -> get_position())};
     if (goPause)
     {
@@ -835,6 +863,14 @@ void GameState::render(sf::RenderWindow& window)
     }
     window.draw(player1label);
     window.draw(player2label);
+    if (game_over)
+    {
+        sf::RectangleShape overlay;
+        overlay.setSize(sf::Vector2f(windowSize.x, windowSize.y));
+        overlay.setFillColor(sf::Color(0, 0, 0, 150)); //halvtransparent svart
+        window.draw(overlay);
+        window.draw(gameOverText);
+    }
 
 }
 
@@ -1002,7 +1038,8 @@ void GameState::check_proj_collision(GameObjects* act_proj, GameObjects* obj2)
             {
                 auto* proj = static_cast<Projectiles*>(act_proj);
                 float taken_damage {proj -> area_damage()};
-                other_player->takeDamage(taken_damage);
+               // other_player->takeDamage(taken_damage);
+                other_player->takeDamage(200);
                 remove_dead_player();
                 std::cout << "heeej"<<std::endl;
                 proj_collision = true;
@@ -1114,4 +1151,23 @@ Player* GameState::return_last_play() const
 bool GameState::return_active_game() const
 {
     return game_started;
+}
+
+void GameState::set_game_over(const string& winnerName)
+{
+    game_over = true;
+    winner_name = winnerName;
+
+    std::string msg = "Player " + winner_name + "wins!\nPress ENTER to continue";
+    gameOverText.setString(msg);
+
+    sf::FloatRect gb = gameOverText.getLocalBounds();
+    gameOverText.setOrigin(gb.left + gb.width / 2.f,
+    gb.top + gb. height / 2.f);
+    gameOverText.setPosition(windowSize.x / 2.f, windowSize.y / 2.f);
+}
+
+bool GameState::is_game_over() const
+{
+    return game_over;
 }

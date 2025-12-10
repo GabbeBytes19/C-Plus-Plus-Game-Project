@@ -135,6 +135,8 @@ public:
     bool check_last_player() const; 
     Player* return_last_play() const;
     bool return_active_game() const;
+    void set_game_over(const std::string& winnerName);
+    bool is_game_over() const;
 
 private:
     std::vector<GameObjects*> object {};
@@ -154,4 +156,7 @@ private:
     int currentPlayerForName = 1;
     void setup_players();
     bool proj_collision{};
+    bool game_over = false;
+    std::string winner_name;
+    sf::Text gameOverText;
 };
