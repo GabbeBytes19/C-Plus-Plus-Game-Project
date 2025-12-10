@@ -648,7 +648,8 @@ int MenuState::get_selected_index()
 }
 /////////////////////////////
 GameState::GameState(const sf::Vector2u& windowSize, Settings& settings)
-    :State(windowSize, settings), object{} , my_id{"Game"}, proj_collision{false}
+    :State(windowSize, settings), object{} , my_id{"Game"}, proj_collision{false}, backgroundTexture{}, 
+    backgroundSprite{}
 {
     if(!nameFont.loadFromFile("images/font.ttf"))
     {
@@ -684,12 +685,7 @@ void GameState::setup_players()
     GameObjects* player_2{new Player((xSize*75)/100, 100.0f, 2, player2_name)};
     GameObjects* player_3{new Player((xSize*5)/100, 100.0f, 1, player1_name)};
     GameObjects* player_4{new Player((xSize*95)/100, 100.0f, 2, player2_name)};
-/*
-    sf::Vector2f size{xSize,1};
-    sf::Vector2f pos{0, (ySize*9)/10};
-    GameObjects* ground{new Terrain(size, pos)};
-    object.push_back(ground);
-    */
+
     players.push_back(player_1);
     players.push_back(player_2);
     object.push_back(player_1);
@@ -698,8 +694,23 @@ void GameState::setup_players()
     players.push_back(player_4);
     object.push_back(player_3);
     object.push_back(player_4);
-    
-    //Terrain
+
+    //Bakgrund
+    if (!backgroundTexture.loadFromFile("images/background.png"))
+    {
+        throw runtime_error("Kunde inte ladda bakgrund");
+    }
+
+    backgroundSprite.setTexture(backgroundTexture);
+    sf::Vector2u backSize = backgroundTexture.getSize();
+    backgroundSprite.setOrigin(backSize.x / 2.f, backSize.y / 2.f);
+    backgroundSprite.setPosition(xSize / 2, ySize / 2);
+
+    float scaleX = xSize / backSize.x;
+    float scaleY = ySize / backSize.y;
+
+    float finalScale = std::max(scaleX, scaleY);
+    backgroundSprite.setScale(finalScale, finalScale);
 
     //Floor
     sf::Vector2f floorSize{xSize, 40.f};
@@ -829,6 +840,7 @@ void GameState::render(sf::RenderWindow& window)
         window.draw(inputText);
         return;
     }
+    window.draw(backgroundSprite);
     for (GameObjects* obj : object) //tar in alla spel objekt, och uppdaterar window
     {
         obj->render(window); 
