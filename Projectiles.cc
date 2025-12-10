@@ -54,6 +54,11 @@ Projectiles::Projectiles(float deg, float pow, int ammo, float dmg, float r,int 
 
 	
 }
+bool Projectiles::have_collieded()
+{
+	return collided;
+}
+
 
 void Projectiles::show_ammo() { }
 
@@ -467,7 +472,7 @@ Missile::Missile(float deg, float pow,int players)
 	missile.setTexture(missile_texture);
     missile.setScale(0.15,0.15);
     //missile.setPosition(20,540);
-	missile.setRotation(90);
+	//missile.setRotation(90); //Tog bort kolla lite
 
 }
 
@@ -506,13 +511,26 @@ void Missile::handle(const sf::Event& e)
 }
 
 void Missile::shoot_missile()
-{
-	float angle_deg =( degree) * 3.14159f / 180.f;
-	float angle_rad = angle_deg * 3.14159f / 180.f;
+{ 
+
+	float angle_rad = degree * 3.14159f / 180.f;
 
 	direction.x = std::cos(angle_rad);
 	direction.y = std::sin(angle_rad);
 
+	if(player == 2)
+	{
+
+		direction.x = -std::abs(direction.x);
+		direction.y = -std::abs(direction.y);
+
+	}
+	else if(player == 1)
+	{
+		direction.y = -std::abs(direction.y);
+
+	}
+	
 }
 void Missile::update(sf::Time dt)
  {
@@ -522,25 +540,63 @@ void Missile::update(sf::Time dt)
 			Projectiles::update(dt); 
 			return;
 		}
-		float speeds = power * 100;
-		missile.move(direction * speeds * dt.asSeconds() );
 		turned();
-
-		if( player == 1)
-		{
-	
-		//missile.move(x_movement,y_movement_no_gravitation*5);
-		//missile.move(x_movement*10,y_movement*10);
-
-	}
-	if ( player == 2)
-	{	
+		float speeds = power * 200;
+		missile.move(direction * speeds * dt.asSeconds() );
 		
-		//missile.move(-1* x_movement,-1 *y_movement_no_gravitation*);
-		//missile.move(-x_movement*10,-y_movement*10);
-			
-	}
+		float angle = std::atan2(direction.y, direction.x) * 180.f / 3.14159f;
+   		
+		if( direction.y > 0)
+		{
+			missile.setRotation(angle + 90.f);
 
+		}
+		
+		else
+		{
+
+			if( player == 1)
+		
+			{	
+				missile.setRotation(360 - angle); //Funkar
+				
+
+			}
+			else if(player == 2)
+			{
+
+				missile.setRotation(180-angle);
+			}
+		}
+
+		/*
+		if( player == 1)
+		{	float haha = 360 -angle;
+			if( direction.y > 0)
+			{
+				
+				missile.setRotation(haha); //Funkar
+			}
+			if( turn == true)
+			{
+				missile.setRotation(haha + 45);
+			}
+		}
+		else if(player == 2)
+		{
+			if( turn == false)
+			{
+			missile.setRotation(180-angle); // FUnkar
+			}
+			if( turn == true)
+			{
+				missile.setRotation(angle);
+
+			}
+		}
+		*/
+		
+		
 	if(state == 0)
 	{
 		show_ammo();
@@ -558,20 +614,20 @@ void Missile::turned()
 {	
 	if( turn == true)
 	{	
-		direction.y = std::abs(direction.y);
-		direction.x *= 1.2f;
-		std::cout << "kOLLA TURN BLEV TRUE" << std::endl;
-		if (player == 1)
+		std::cout << "kolla turn blev true och vi står i missile" << std::endl;
+		float dive = 1.0f;
+		if(player == 1)
 		{
-			
-			missile.setRotation(120);
+			direction.x = dive;
+			direction.y = dive;
+		}
+		else if( player == 2)
+		{
+			direction.x = -1*dive;
+			direction.y = dive;
 
 		}
-		if(player == 2)
-		{
-			missile.setRotation(270);
-		}
-
+		
 	}
 	turn = false;
 }
@@ -594,14 +650,16 @@ void Missile::spawn_projectile()
 	missile.setOrigin(size.x / 2, size.y / 2);
 	missile.setPosition(player_pos.x,player_pos.y-60);
 
-
-	if (player == 1) 
+	if( fired == false)
 	{
-		missile.setRotation(45);
-	}
-	if(player == 2)
-	{
-		missile.setRotation(315);
+		if (player == 1) 
+		{
+			missile.setRotation(45);
+		}
+		if(player == 2)
+		{
+			missile.setRotation(315);
+		}
 	}
 	shoot_missile();
 	Projectiles::spawn_projectile();

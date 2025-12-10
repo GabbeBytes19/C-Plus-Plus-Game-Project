@@ -20,7 +20,7 @@ public:
     int get_ammo();
     
    
-   
+    bool have_collieded();
     void handle(const sf::Event&) override; 
     void update(sf::Time dt) override;
     void render(sf::RenderWindow& window) override;
@@ -53,7 +53,7 @@ protected:
 
     bool turn;// Lösning så länge
     
-
+    bool collided;
 
 
     sf::Sprite sight;
