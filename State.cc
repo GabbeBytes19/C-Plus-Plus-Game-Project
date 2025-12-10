@@ -424,6 +424,13 @@ void State::center_origin_text(sf::Text& text)
     bounds.top + bounds.height / 2.f);
 }
 
+void State::setup_text(sf::Text& text, const sf::Font& font, const std::string& str, unsigned int charSize, sf::Color color)
+{
+    text.setFont(font);
+    text.setString(str);
+    text.setCharacterSize(charSize);
+    text.setFillColor(color);
+}
 
 ////////////////////
 PauseState::PauseState(const sf::Vector2u& windowSize, Settings& settings)
@@ -443,12 +450,7 @@ PauseState::PauseState(const sf::Vector2u& windowSize, Settings& settings)
     for(size_t i = 0; i < labels.size(); ++i)
     {
         sf::Text text;
-        text.setFont(font);
-        text.setString(labels[i]);
-        text.setCharacterSize(32);
-        text.setFillColor(sf::Color::Black);
-        
-
+        setup_text(text, font, labels[i], 32, sf::Color::Black);
         center_origin_text(text);
         text.setPosition(
             center_x, start_y + static_cast<float>(i)*y_step);
@@ -528,13 +530,6 @@ int PauseState::get_selected_index()
 MenuState::MenuState(const sf::Vector2u& windowSize, Settings& settings)
     :State(windowSize, settings), texture{}, my_id{"Menu"}
 {
-    /*if(!texture.loadFromFile("menu.jpeg"))
-    {
-        throw runtime_error("Kunde inte ladda textur");
-    }
-    sprite.setTexture(texture);
-    sprite.setPosition(100.f, 200.f);
-    */
     if(!font.loadFromFile("images/font.ttf"))
     {
         throw runtime_error("Kunde inte ladda font");
