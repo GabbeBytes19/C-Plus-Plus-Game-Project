@@ -841,11 +841,11 @@ void Split::gogogo()
 	if (drop == true)
 	{
 		std::cout << "kolla drop är true i SPlit" << std::endl;
-		missile_left.setPosition( drone_poses.x +10,drone_poses.y + 100);
+		missile_left.setPosition( drone_poses.x +55,drone_poses.y + 70);
 		missile_left.setRotation(150);
-		missile_center.setPosition( drone_poses.x +20,drone_poses.y + 200);
+		missile_center.setPosition( drone_poses.x +55,drone_poses.y + 70);
 		missile_center.setRotation(180);
-		missile_right.setPosition( drone_poses.x +30,drone_poses.y + 300) ;
+		missile_right.setPosition( drone_poses.x +55,drone_poses.y + 70) ;
 		missile_right.setRotation(210);
 		drone.setPosition( drone_poses);
 	}
