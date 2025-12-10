@@ -558,7 +558,8 @@ void Missile::turned()
 {	
 	if( turn == true)
 	{	
-		direction = -1.0f * direction;
+		direction.y = std::abs(direction.y);
+		direction.x *= 1.2f;
 		std::cout << "kOLLA TURN BLEV TRUE" << std::endl;
 		if (player == 1)
 		{
