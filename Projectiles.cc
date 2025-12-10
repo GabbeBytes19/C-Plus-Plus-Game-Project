@@ -572,6 +572,7 @@ Split::Split(float deg, float pow,int players)
 	missile_right.setScale(0.5, 0.5);
 }
 
+/*
 void Split::show_ammo()
 {
 	sf::Vector2u size = texture.getSize();
@@ -579,7 +580,7 @@ void Split::show_ammo()
 	ammoText.setPosition(projPos.x + size.x/2, projPos.y);
 	ammoText.setString(std::to_string(ammunition));
 }
-
+*/
 
 void Split::render(sf::RenderWindow& window)
 {
@@ -598,6 +599,7 @@ void Split::render(sf::RenderWindow& window)
 	}*/
 }
 void Split::handle(const sf::Event& e)
+{
 	Projectiles::new_shot();
 	if (state == -1 )
 	{
