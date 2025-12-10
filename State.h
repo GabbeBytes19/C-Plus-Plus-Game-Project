@@ -135,8 +135,11 @@ public:
     bool check_last_player() const; 
     Player* return_last_play() const;
     bool return_active_game() const;
+    
 
 private:
+    void wallCollision(GameObjects* const& wall, GameObjects* const& player) const;
+
     std::vector<GameObjects*> object {};
     std::vector<GameObjects*> players {};
     void next_turn();

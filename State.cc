@@ -992,16 +992,39 @@ void GameState::check_map_collision(GameObjects* player, GameObjects* obj2)
         }
     }
 
-    if(auto terrain = dynamic_cast<ActiveWall*>(obj2))
+    if(auto wall = dynamic_cast<ActiveWall*>(obj2))
     {
-        sf::Vector2f old_position {(players[player_index] -> get_position())};
-        if ( player -> collides(terrain) )
+        if ( player -> collides(wall) )
         {   
-            std::cout<<"går in i vägg"<< std::endl;
-            player -> set_position(sf::Vector2f {old_position.x ,old_position.y});
+            wallCollision(wall, player);
+        }
+    }
+    if(auto wall = dynamic_cast<PassiveWall*>(obj2))
+    {
+        if ( player -> collides(wall) )
+        {   
+            wallCollision(wall, player);
         }
     }
 
+}
+
+void GameState::wallCollision(GameObjects* const& wall, GameObjects* const& player) const
+{
+    sf::FloatRect p = player->bounds();
+    sf::FloatRect w = wall->bounds();
+
+    float pRight = p.left + p.width;
+    float wRight = w.left + w.width;
+
+    if(pRight > w.left && p.left < w.left)
+    {
+        player -> set_position(sf::Vector2f {w.left - p.width/2,player->get_position().y});  
+    }
+    else if(p.left < wRight && pRight > wRight)
+    {
+        player -> set_position(sf::Vector2f {wRight + p.width/2,player->get_position().y}); 
+    } 
 }
 
 void GameState::check_proj_collision(GameObjects* act_proj, GameObjects* obj2)
