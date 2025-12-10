@@ -640,7 +640,7 @@ void Split::update(sf::Time dt)
 
 		if( player == 1)
 		{
-			drone.move(x_movement*5,y_movement*5);
+			drone.move(x_movement*5,y_ movement*5);
 		}
 		if ( player == 2)
 		{
