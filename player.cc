@@ -92,7 +92,7 @@ sf::Vector2f Player::get_position() const
 void Player::set_position(const sf::Vector2f& new_pos)
 {
     sf::Vector2f new_x {get_position()};
-    sprite.setPosition(new_x.x , new_pos.y);
+    sprite.setPosition(new_pos.x , new_pos.y);
     velocityY = 0.f;
     onGround = true;
 }
@@ -204,15 +204,20 @@ void Player::handle(const sf::Event& event)
         {
             proj->handle(event); 
         }
-        */
-        if(active_turn == 0)
+        
+        if(active_turn == 1)
         {
-            projectiles[proj_index] -> set_turn(-1);
+            projectiles[proj_index] -> set_turn(0);
         }
+        //jag antar att vi vill flytta bort ^^ så att vi nollställer
+        //när vi har träffat- 
         else
         {
             projectiles[proj_index] -> handle(event);
         }
+            */
+        projectiles[proj_index] -> handle(event);
+
     }
     
     return;
@@ -307,8 +312,13 @@ void Player::set_turn(int state) //ändrat från bool
     {
         velocityY = 0.f;
     }
+    if (active_turn == -1)
+    {
+        std::cout << "jag vill veta om vi ändrar turn till -1" << std::endl;
+        projectiles[proj_index] -> set_turn(active_turn);
+    }
     stamina = 1000110.f;
-    return ;
+
 }
 
 int Player::return_state()
@@ -343,6 +353,11 @@ void Player::next_proj()
         proj->fetch_player_pos(get_position());
         proj->spawn_projectile();
     }
+}
+
+void Player::set_proj_state(int input_state) const
+{
+    projectiles[proj_index] -> set_turn(input_state);
 }
 
 GameObjects* const& Player::return_active_proj() const

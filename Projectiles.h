@@ -106,7 +106,6 @@ private:
     bool exploding;
     float explosionTime{0.f};
 
-
 };
 
 class Missile : public Projectiles
