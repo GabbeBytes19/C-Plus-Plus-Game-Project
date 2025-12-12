@@ -413,21 +413,19 @@ void Bomb::bounce()
 	if (floor_hit == 1)
 	{
 		sf::Vector2f positions = bomb2.getPosition();
-		bomb2.setPosition(positions.x,positions.y - 100); 
-		v_y = 10;
-		v_x = 25;
+		bomb2.setPosition(positions.x,positions.y - 70); 
+		v_y = -1*v_y *0.6;
+		v_x = v_x * 0.8;
 		
-		v_y = 20;
-		v_x = 15;	
+			
 	}
 	else if(floor_hit == 2)
 	{
 		sf::Vector2f positions = bomb2.getPosition();
-		bomb2.setPosition(positions.x,positions.y - 70); 
-		v_y = 5;
-		v_x = 15;
+		bomb2.setPosition(positions.x,positions.y - 40); 
+		v_y = -1*v_y *0.6;
+		v_x = v_x * 0.8;
 
-		v_x = 10;
 	}
 	else if( floor_hit ==  3)
 	{	
