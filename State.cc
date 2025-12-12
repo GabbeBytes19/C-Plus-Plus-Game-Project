@@ -16,7 +16,7 @@
 using namespace std;
 ////////////////////////////
 State::State(const sf::Vector2u & windowSize, Settings& settings)
-    :windowSize{windowSize}, settings{settings}, highscore_list{}
+    :match_won{}, windowSize{windowSize},settings{settings}, highscore_list{}
     //state_stack{}
 {
     load_data_from_files("highscores.txt");
@@ -38,7 +38,9 @@ void State::init_game()
     sm.playTrack("game_music", true);
     State* play_state = new GameState(windowSize, settings) ; 
     state_stack.push(play_state);
-    ////lägg till ändrin av bool för om matchen är vunnen.
+    match_won = false;
+
+    //Ändra win-bool här
 }
 
 void State::pause_game()
@@ -395,27 +397,30 @@ void State::open_instructions()
 }
 
 void State::check_win_cond()
-{   
-    if (auto game = dynamic_cast<GameState*>(state_stack.top()))
+{
+    if(!match_won)
     {
-       if( (game -> return_active_game()) ) //kollar ifall vi har initierat spelet
-       {
-            if (game -> check_last_player()) 
+        if (auto game = dynamic_cast<GameState*>(state_stack.top()))
+        {
+            if( (game -> return_active_game()) ) //kollar ifall vi har initierat spelet
             {
-                Player* winner {game -> return_last_play()};
-                std::string name {winner -> return_player_name()};
-                std::cout << "spelare" << name << std::endl;
-                update_data(name);
+                    if (game -> check_last_player()) 
+                    {
+                        Player* winner {game -> return_last_play()};
+                        std::string name {winner -> return_player_name()};
+                        std::cout << "spelare" << name << std::endl;
+                        update_data(name);
 
-                /////
-                //Här kan du implemenera isak
-                //update_data(name);
+                        /////
+                        //Här kan du implemenera isak
+                        //update_data(name);
 
-                /////////
-                game -> set_game_over(name);
-
+                        /////////
+                        game -> set_game_over(name);
+                        match_won = true; 
+                    }
             }
-       }
+        }
     }
 }
 
@@ -1035,6 +1040,34 @@ void GameState::next_turn()
     }
 }
 
+void GameState::rearrange_order()
+{
+    std::string previous_player{};
+
+    for(size_t i = 0; i < players.size(); i++)
+    {
+        if(auto player = dynamic_cast<Player*>(players[i]))
+        {
+            if(previous_player == player->return_player_name())
+            {
+                if(previous_player == player1_name)
+                {
+                    std::cout << "Byter ordning 1" << std::endl;
+                    std::swap(players[1], players[2]);
+                }
+                else
+                {
+                    std::cout << "Byter ordning 2" << std::endl;
+                    std::swap(players[0], players[2]);
+                }
+                break;
+            }
+
+            previous_player = player->return_player_name();
+        } 
+    }
+}
+
 string GameState::find_id()
 {
     return my_id;
@@ -1100,6 +1133,15 @@ void GameState::check_proj_collision(GameObjects* act_proj, GameObjects* obj2)
                // other_player->takeDamage(taken_damage);
                 other_player->takeDamage(200);
                 remove_dead_player();
+                rearrange_order();
+                for(GameObjects* p: players)
+                {
+                    if(auto player = dynamic_cast<Player*>(p))
+                    {
+                        std::cout << player->return_player_name() << std::endl;
+                    }
+                }
+
                 std::cout << "heeej"<<std::endl;
                 proj_collision = true;
             }
