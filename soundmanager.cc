@@ -43,3 +43,8 @@ void SoundManager::setVolume(float volume)
     m_volume = std::clamp(volume, 0.f, 100.f);
     m_music.setVolume(m_volume);
 }
+float SoundManager::getVolume() const
+{
+    return m_volume;
+}
+

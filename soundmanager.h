@@ -18,16 +18,13 @@ class SoundManager
         void playTrack(const std::string& id, bool loop = true); 
         void stop();
         void setVolume(float volume);
-        float getVolume() const 
-        { 
-            return m_volume; 
-        }
+        float getVolume() const;
      
 
     private: 
         sf::Music m_music; 
         std::map<std::string, std::string> m_tracks; 
-        float m_volume; 
+        float m_volume = 100.f; 
 
 }; 
 

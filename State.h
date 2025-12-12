@@ -28,7 +28,7 @@ public:
     void clear();
     virtual void update(sf::Time dt);
     virtual void render(sf::RenderWindow& window);
-    virtual void handle(const sf::Event& event); //ref? const?
+    virtual void handle(sf::RenderWindow& window, const sf::Event& event); //ref? const?
     void init_game();
     void pause_game();
     void go_menu();
@@ -77,7 +77,7 @@ public:
     PauseState(const sf::Vector2u& windowSize, Settings& settings);
     void update(sf::Time dt) override; 
     void render(sf::RenderWindow& window) override;
-    void handle(const sf::Event& event) override;  //ref? const?
+    void handle(sf::RenderWindow& /*window*/, const sf::Event& event) override;  //ref? const?
 
     void changeState() override; //&stack ska tas in 
     void popState() override; //&Stack ska tas in
@@ -98,7 +98,7 @@ public:
     MenuState(const sf::Vector2u& windowSize, Settings& settings);
     void update(sf::Time dt) override;
     void render(sf::RenderWindow& window) override;
-    void handle(const sf::Event& event) override;
+    void handle(sf::RenderWindow& /*window*/, const sf::Event& event) override;
 
     void changeState() override; //&stack ska tas in 
     void popState() override; //&Stack ska tas in
@@ -124,7 +124,7 @@ public:
     ~GameState() override;
     void update(sf::Time dt) override; //sf::Time
     void render(sf::RenderWindow& window) override;
-    void handle(const sf::Event& event) override; 
+    void handle(sf::RenderWindow& /*window*/, const sf::Event& event) override; 
 
     void changeState() override; //&stack ska tas in 
     void popState() override; //&Stack ska tas in
