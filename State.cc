@@ -363,9 +363,7 @@ void State::open_instructions()
             text.setCharacterSize(baseSize);
         }
         text.setFillColor(sf::Color::White);
-        sf::FloatRect bounds = text.getLocalBounds();
-        text.setOrigin(bounds.left + bounds.width / 2.f,
-        bounds.top + bounds.height / 2.f);
+        center_origin_text(text);
         text.setPosition(center_x, start_y + static_cast<float>(i)*y_step);
         textLines.push_back(text);
     }
@@ -419,7 +417,20 @@ void State::check_win_cond()
     }
 }
 
+void State::center_origin_text(sf::Text& text)
+{
+    sf::FloatRect bounds = text.getLocalBounds();
+    text.setOrigin(bounds.left + bounds.width / 2.f,
+    bounds.top + bounds.height / 2.f);
+}
 
+void State::setup_text(sf::Text& text, const sf::Font& font, const std::string& str, unsigned int charSize, sf::Color color)
+{
+    text.setFont(font);
+    text.setString(str);
+    text.setCharacterSize(charSize);
+    text.setFillColor(color);
+}
 
 ////////////////////
 PauseState::PauseState(const sf::Vector2u& windowSize, Settings& settings)
@@ -439,15 +450,8 @@ PauseState::PauseState(const sf::Vector2u& windowSize, Settings& settings)
     for(size_t i = 0; i < labels.size(); ++i)
     {
         sf::Text text;
-        text.setFont(font);
-        text.setString(labels[i]);
-        text.setCharacterSize(32);
-        text.setFillColor(sf::Color::Black);
-        
-        sf::FloatRect bounds = text.getLocalBounds();
-        text.setOrigin(
-            bounds.left + bounds.width / 2.f,
-            bounds.top + bounds.height / 2.f);
+        setup_text(text, font, labels[i], 32, sf::Color::Black);
+        center_origin_text(text);
         text.setPosition(
             center_x, start_y + static_cast<float>(i)*y_step);
         options.push_back(text);
@@ -526,13 +530,6 @@ int PauseState::get_selected_index()
 MenuState::MenuState(const sf::Vector2u& windowSize, Settings& settings)
     :State(windowSize, settings), texture{}, my_id{"Menu"}
 {
-    /*if(!texture.loadFromFile("menu.jpeg"))
-    {
-        throw runtime_error("Kunde inte ladda textur");
-    }
-    sprite.setTexture(texture);
-    sprite.setPosition(100.f, 200.f);
-    */
     if(!font.loadFromFile("images/font.ttf"))
     {
         throw runtime_error("Kunde inte ladda font");
@@ -552,10 +549,8 @@ MenuState::MenuState(const sf::Vector2u& windowSize, Settings& settings)
         text.setCharacterSize(32);
         text.setFillColor(sf::Color::Black);
 
-        sf::FloatRect bounds = text.getLocalBounds();
-        text.setOrigin(
-            bounds.left + bounds.width / 2.f,
-            bounds.top + bounds.height / 2.f);
+
+        center_origin_text(text);
         text.setPosition(
             center_x, start_y + static_cast<float>(i)*y_step);
         options.push_back(text);
@@ -648,8 +643,7 @@ void MenuState::showhighscore()
     title.setString("Highscore");
     title.setCharacterSize(36);
     title.setFillColor(sf::Color::Black);
-    sf::FloatRect tb = title.getLocalBounds();
-    title.setOrigin(tb.left + tb.width / 2.f, tb.top + tb.height / 2.f); 
+    center_origin_text(title);
     title.setPosition(static_cast<float>(windowSize.x) / 2.f, 80.f);
     highscoresTexts.push_back(title);
     std::size_t max_rows = std::min<std::size_t>(highscore_list.size(), 10);
@@ -668,8 +662,7 @@ void MenuState::showhighscore()
         line.setCharacterSize(28);
         line.setFillColor(sf::Color::Black);
 
-        sf::FloatRect lb = line.getLocalBounds();
-        line.setOrigin(lb.left + lb.width / 2.f, lb.top + lb.height / 2.f);
+        center_origin_text(line);
         line.setPosition(center_x, y_start + static_cast<float>(i) * y_step);
 
         highscoresTexts.push_back(line);
@@ -700,18 +693,14 @@ GameState::GameState(const sf::Vector2u& windowSize, Settings& settings)
     promptText.setCharacterSize(32);
     promptText.setFillColor(sf::Color::Blue);
     promptText.setString("Enter name for player 1:");
-    sf::FloatRect bounds = promptText.getLocalBounds();
-    promptText.setOrigin(
-        bounds.left + bounds.width / 2.f, bounds.top + bounds.height / 2.f
-        );
+    center_origin_text(promptText);
     promptText.setPosition(windowSize.x / 2.f, windowSize.y / 2.f - 50.f);
 
     inputText.setFont(nameFont);
     inputText.setCharacterSize(28);
     inputText.setFillColor(sf::Color::Blue);
     inputText.setString("");
-    sf::FloatRect ib = inputText.getLocalBounds();
-    inputText.setOrigin(ib.left + ib.width / 2.f, ib.top + ib.height / 2.f);
+    center_origin_text(inputText);
     inputText.setPosition(promptText.getPosition().x, promptText.getPosition().y + 40.f);
 
     //GameOver-prompt
@@ -720,9 +709,7 @@ GameState::GameState(const sf::Vector2u& windowSize, Settings& settings)
     gameOverText.setFillColor(sf::Color::Yellow);
     gameOverText.setString("");
 
-    sf::FloatRect gb = gameOverText.getLocalBounds();
-    gameOverText.setOrigin(gb.left + gb.width / 2.f,
-    gb.top + gb.height / 2.f);
+    center_origin_text(gameOverText);
     gameOverText.setPosition(windowSize.x / 2.f, windowSize.y / 2.f);
 
     game_started = false; //Spelet startar efter namn
@@ -934,9 +921,7 @@ void GameState::handle(const sf::Event& event)
                 currentInput.push_back(static_cast<char>(unicode));
             }
             inputText.setString(currentInput);
-            sf::FloatRect ib = inputText.getLocalBounds();
-            inputText.setOrigin(ib.left + ib.width / 2.f,
-                                ib.top  + ib.height / 2.f);
+            center_origin_text(inputText);
             inputText.setPosition(
                 promptText.getPosition().x,
                 promptText.getPosition().y + 40.f
@@ -955,18 +940,14 @@ void GameState::handle(const sf::Event& event)
                     player1_name = currentInput;
                     currentInput.clear();
                     inputText.setString("");
-                    sf::FloatRect ib = inputText.getLocalBounds();
-                    inputText.setOrigin(ib.left + ib.width / 2.f,
-                                        ib.top  + ib.height / 2.f);
+                    center_origin_text(inputText);
                     inputText.setPosition(
                         promptText.getPosition().x,
                         promptText.getPosition().y + 40.f
                     );
                     currentPlayerForName = 2;
                     promptText.setString("Enter name for player 2:");
-                    sf::FloatRect bounds = promptText.getLocalBounds();
-                    promptText.setOrigin(
-                        bounds.left + bounds.width / 2.f,bounds.top  + bounds.height / 2.f);
+                    center_origin_text(promptText);
                 }
                 else
                 {
@@ -1264,9 +1245,7 @@ void GameState::set_game_over(const string& winnerName)
     std::string msg = "Player " + winner_name + "wins!\nPress ENTER to continue";
     gameOverText.setString(msg);
 
-    sf::FloatRect gb = gameOverText.getLocalBounds();
-    gameOverText.setOrigin(gb.left + gb.width / 2.f,
-    gb.top + gb. height / 2.f);
+    center_origin_text(gameOverText);
     gameOverText.setPosition(windowSize.x / 2.f, windowSize.y / 2.f);
 }
 

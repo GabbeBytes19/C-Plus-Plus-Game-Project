@@ -42,6 +42,8 @@ public:
     void open_instructions();
     static std::string normalize_name(const std::string& s);
     virtual void check_win_cond();
+    virtual void center_origin_text(sf::Text& text);
+    virtual void setup_text(sf::Text& text, const sf::Font& font, const std::string& str, unsigned int charSize, sf::Color color);
 
 
 private:
