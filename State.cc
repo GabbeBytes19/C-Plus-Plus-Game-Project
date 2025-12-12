@@ -1132,8 +1132,11 @@ void GameState::check_proj_collision(GameObjects* act_proj, GameObjects* obj2)
                 float taken_damage {proj -> area_damage()};
                // other_player->takeDamage(taken_damage);
                 other_player->takeDamage(200);
+                proj_collision = true;
+                proj -> spawn_projectile();
                 remove_dead_player();
                 rearrange_order();
+                next_turn();
                 for(GameObjects* p: players)
                 {
                     if(auto player = dynamic_cast<Player*>(p))
