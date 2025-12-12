@@ -366,8 +366,8 @@ Bomb::Bomb(float deg, float pow,int players)
 	{
 		spawn_projectile();
 		bomb2.setPosition(player_pos.x,player_pos.y-50); //
-		sight.setScale(0.1,0.1);//
-		sight.setRotation(0.f);//
+		//sight.setScale(0.1,0.1);//
+		//sight.setRotation(0.f);//
 
 	}
 	Projectiles::handle(event);
@@ -532,7 +532,6 @@ void Missile::render(sf::RenderWindow& window)
 	window.draw(missile);
 	Projectiles::render(window);
 
-
 }
 
 void Missile::handle(const sf::Event& e)
@@ -576,10 +575,14 @@ void Missile::update(sf::Time dt)
 		//Projectiles::update(dt); 
 		if( state != 2)
 		{
+			std::cout << state << "kolla här nu är vi i statge != 2 i update i missile" << std::endl;
 			Projectiles::update(dt); 
 			return;
 		}
+		std::cout << state << "kolla här state == 3 ? eller 1 eller 0 eller -1" << std::endl;
+		std::cout << direction.x << " Kolla hur snabba domn är wtf" << direction.y << std::endl;
 		turned();
+		std::cout << direction.x << " Kolla hur snabba domn är wtf" << direction.y << std::endl;
 		float speeds = power * 300;
 		missile.move(direction * speeds * dt.asSeconds() );
 		
@@ -635,7 +638,8 @@ void Missile::update(sf::Time dt)
 		}
 		*/
 		
-		
+
+
 	if(state == 0)
 	{
 		show_ammo();
@@ -687,7 +691,7 @@ void Missile::spawn_projectile()
 { 
 	sf::Vector2u size = missile_texture.getSize();
 	missile.setOrigin(size.x / 2, size.y / 2);
-	missile.setPosition(player_pos.x,player_pos.y-60);
+	missile.setPosition(player_pos.x,player_pos.y-80);
 
 	if( fired == false)
 	{
