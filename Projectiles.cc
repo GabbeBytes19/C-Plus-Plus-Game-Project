@@ -371,8 +371,8 @@ void Bomb::bounce()
 	{
 		sf::Vector2f positions = bomb2.getPosition();
 		bomb2.setPosition(positions.x,positions.y - 100); 
-		v_y = 20;
-		v_x = 15;
+		v_y = 10;
+		v_x = 25;
 		
 	}
 
@@ -381,7 +381,7 @@ void Bomb::bounce()
 		sf::Vector2f positions = bomb2.getPosition();
 		bomb2.setPosition(positions.x,positions.y - 70); 
 		v_y = 5;
-		v_x = 10;
+		v_x = 15;
 
 	}
 	else if( floor_hit == 3)
@@ -530,7 +530,7 @@ void Missile::update(sf::Time dt)
 			return;
 		}
 		turned();
-		float speeds = power * 200;
+		float speeds = power * 300;
 		missile.move(direction * speeds * dt.asSeconds() );
 		
 		float angle = std::atan2(direction.y, direction.x) * 180.f / 3.14159f;
@@ -604,7 +604,7 @@ void Missile::turned()
 	if( turn == true)
 	{	
 		std::cout << "kolla turn blev true och vi står i missile" << std::endl;
-		float dive = 1.0f;
+		float dive = 2.5f;
 		if(player == 1)
 		{
 			direction.x = dive;
