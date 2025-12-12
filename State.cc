@@ -1035,6 +1035,34 @@ void GameState::next_turn()
     }
 }
 
+void GameState::rearrange_order()
+{
+    std::string previous_player{};
+
+    for(size_t i = 0; i < players.size(); i++)
+    {
+        if(auto player = dynamic_cast<Player*>(players[i]))
+        {
+            if(previous_player == player->return_player_name())
+            {
+                if(previous_player == player1_name)
+                {
+                    std::cout << "Byter ordning 1" << std::endl;
+                    std::swap(players[1], players[2]);
+                }
+                else
+                {
+                    std::cout << "Byter ordning 2" << std::endl;
+                    std::swap(players[0], players[2]);
+                }
+                break;
+            }
+
+            previous_player = player->return_player_name();
+        } 
+    }
+}
+
 string GameState::find_id()
 {
     return my_id;
@@ -1100,6 +1128,15 @@ void GameState::check_proj_collision(GameObjects* act_proj, GameObjects* obj2)
                // other_player->takeDamage(taken_damage);
                 other_player->takeDamage(200);
                 remove_dead_player();
+                rearrange_order();
+                for(GameObjects* p: players)
+                {
+                    if(auto player = dynamic_cast<Player*>(p))
+                    {
+                        std::cout << player->return_player_name() << std::endl;
+                    }
+                }
+
                 std::cout << "heeej"<<std::endl;
                 proj_collision = true;
             }
