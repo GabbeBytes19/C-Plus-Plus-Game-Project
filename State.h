@@ -14,6 +14,7 @@
 #include "gameobjects.h"
 #include "player.h"
 #include "settings.h"
+#include "terrain.h"
 
 class Setiings;
 
@@ -149,6 +150,10 @@ public:
 
 private:
     void wallCollision(GameObjects* const& wall, GameObjects* const& player) const;
+    void collid_proj_player(GameObjects* const& act_proj, Player* const& other_player);
+    void collid_pass_walls(GameObjects* const& act_proj, PassiveWall* const& walls);
+    void collid_act_walls(GameObjects* const& act_proj, ActiveWall* const& walls);
+    void collid_floor(GameObjects* const& act_proj, Floor* const& floor);
 
     std::vector<GameObjects*> object {};
     std::vector<GameObjects*> players {};

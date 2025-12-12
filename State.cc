@@ -1126,77 +1126,97 @@ void GameState::check_proj_collision(GameObjects* act_proj, GameObjects* obj2)
     {
         if (auto other_player = dynamic_cast<Player*>(obj2))
         {
-            if (act_proj -> collides(other_player))
-            {
-                auto* proj = static_cast<Projectiles*>(act_proj);
-                float taken_damage {proj -> area_damage()};
-               // other_player->takeDamage(taken_damage);
-                other_player->takeDamage(200);
-                proj_collision = true;
-                proj -> spawn_projectile();
-                remove_dead_player();
-                rearrange_order();
-                next_turn();
-                for(GameObjects* p: players)
-                {
-                    if(auto player = dynamic_cast<Player*>(p))
-                    {
-                        std::cout << player->return_player_name() << std::endl;
-                    }
-                }
-
-                std::cout << "heeej"<<std::endl;
-                proj_collision = true;
-            }
+            collid_proj_player(act_proj,other_player);
         }
         else if (auto walls = dynamic_cast<PassiveWall*>(obj2))
         {
-            if (act_proj -> collides(walls))
-            {
-                if ((act_proj -> return_state()) == 2)
-                {
-
-                    std::cout << "vägg träffad"<<std::endl;
-                }
-            }
+            collid_pass_walls(act_proj,walls);
         }
-        else if (auto floor = dynamic_cast<Floor*>(obj2))
+        else if(auto floor = dynamic_cast<Floor*>(obj2))
         {
-            if (act_proj -> collides(floor))
+            collid_floor(act_proj,floor);
+        }
+        else if (auto walls = dynamic_cast<ActiveWall*>(obj2))
+        {
+            collid_act_walls(act_proj,walls);
+        }  
+    }
+}
+
+void GameState::collid_proj_player(GameObjects* const& act_proj , Player* const& other_player)
+{
+    if (act_proj -> collides(other_player))
+    {
+        auto* proj = static_cast<Projectiles*>(act_proj);
+        float taken_damage {proj -> area_damage()};
+        // other_player->takeDamage(taken_damage);
+        other_player->takeDamage(200);
+        proj_collision = true;
+        proj -> spawn_projectile();
+        remove_dead_player();
+        rearrange_order();
+        next_turn();
+        std::cout << "heeej"<<std::endl;
+        //proj_collision = true;
+    }
+}
+
+void GameState::collid_act_walls(GameObjects* const& act_proj,ActiveWall* const& walls)
+{
+    if (act_proj -> collides(walls))
+    {
+        if (auto curr_proj = dynamic_cast<Projectiles*>(act_proj))
+        {
+            std::cout << "vi kollerdearar fortfarande"<<std::endl;
+            proj_collision = true;
+            curr_proj -> spawn_projectile();
+            next_turn();
+        }
+    }
+}
+
+void GameState::collid_pass_walls(GameObjects* const& act_proj, PassiveWall* const& walls)
+{
+    if (act_proj -> collides(walls))
+    {
+        if ((act_proj -> return_state()) == 2)
+        {
+            std::cout << "vägg träffad"<<std::endl;
+        }
+    }
+}
+
+void GameState::collid_floor(GameObjects* const& act_proj, Floor* const& floor)
+{
+    if (act_proj -> collides(floor))
+    {
+        if ((act_proj -> return_state()) == 2)
+        {
+            if (auto proj = dynamic_cast<Bomb*>(act_proj))
             {
-                if ((act_proj -> return_state()) == 2)
+                proj -> bounce();
+                if ((proj -> has_bounced)) //ska vara explode
                 {
-                    if (auto proj = dynamic_cast<Bomb*>(act_proj))
-                    {
-                        proj -> bounce();
-
-                        if ((proj -> has_bounced)) //ska vara explode
-                        {
-                            proj_collision = true;
-                            proj -> spawn_projectile();
-                            next_turn();
-                            
-                        }
-                        std::cout << "golv träffad"<<std::endl;
-                    }
-                    else
-                    {
-                        //std::cout << "golv träffad av ickebomb"<<std::endl;
-                        if (auto curr_proj = dynamic_cast<Projectiles*>(act_proj))
-                        {
-                            std::cout << "vi kollerdearar fortfarande"<<std::endl;
-                            proj_collision = true;
-                            curr_proj -> spawn_projectile();
-                            next_turn();
-
-                        }
-                    }
+                    proj_collision = true;
+                    proj -> spawn_projectile();
+                    next_turn(); 
                 }
-
+                std::cout << "golv träffad"<<std::endl;
+            }
+            else
+            {
+                if (auto curr_proj = dynamic_cast<Projectiles*>(act_proj))
+                {
+                    std::cout << "vi kollerdearar fortfarande"<<std::endl;
+                    proj_collision = true;
+                    curr_proj -> spawn_projectile();
+                    next_turn();
+                }
             }
         }
     }
 }
+ 
 
 void GameState::remove_dead_player()
 {
