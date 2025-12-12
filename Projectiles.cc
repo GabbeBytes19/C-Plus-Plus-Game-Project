@@ -303,16 +303,37 @@ Bomb::Bomb(float deg, float pow,int players)
     {
 		std::cout << "Fel:" << std::endl;
     }
-	//Behövs inte set position här också ?
+ if(!explodes_texture.loadFromFile("images/explodes.png"))
+
+	{
+		std::cout << "Fel:" << std::endl;
+	}
+	
+
     bomb2.setTexture(bomb2_texture);
     bomb2.setScale(0.05,0.05);
+
+	sf::Vector2u size = explodes_texture.getSize();
+	explodes.setOrigin(size.x / 2.f, size.y / 2.f);
+
+    explodes.setTexture(explodes_texture);
+    explodes.setScale(10,10);
+
 	//bomb2.setOrigin(size.x/2, size.y/2);
 }
 
  void Bomb::render(sf::RenderWindow& window)
  {
 	window.draw(bomb2);
+	if(exploding)
+	{
+		window.draw(explodes);
+	}
+
+	
 	Projectiles::render(window);
+
+
  }
 
  void Bomb::handle(sf::Event const& event)
@@ -338,6 +359,8 @@ void Bomb::show_ammo()
 
 void Bomb::update(sf::Time dt)
 {
+	
+	
 	Projectiles::update(dt); 
 
 	if( player == 1)
@@ -355,6 +378,17 @@ void Bomb::update(sf::Time dt)
 	if(state == 0)
 	{
 		show_ammo();
+	}
+
+
+	if(exploding)
+	{	
+		explosionTime -= dt.asSeconds();
+		if( explosionTime <= 0.f)
+		{
+			exploding = false;
+		}
+		return;
 	}
 	
 }
@@ -384,20 +418,27 @@ void Bomb::bounce()
 		v_x = 15;
 
 	}
-	else if( floor_hit == 3)
-	{
+	else if( floor_hit ==  3)
+	{	
+		sf::Vector2f last_pos{ bomb2.getPosition()};
+		bomb2.setPosition(-1000,-1000);
+		explodes.setPosition(last_pos);
+    	exploding = true;
 		explode();
 		floor_hit = 0;
 	}
+
 
 	std::cout << floor_hit <<  "kolla vi öka floor_hit med ett" << std::endl;
 }
 
 void Bomb::explode()
-{
+{	
 
-	bomb2.setPosition(-1000,-1000); //TIllfällig lösning, kanske vill ha ett stor eld moln ? 
-	//Här kan Ludiv lägga in ett står eldmoln !
+	bomb2.setPosition(-1000,-1000);
+	exploding = true;
+    explosionTime = 0.5f;	 
+
 }
 
 void Bomb::give_bounce(sf::Time dt)
