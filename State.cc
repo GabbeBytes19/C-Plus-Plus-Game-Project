@@ -1141,7 +1141,6 @@ void GameState::collid_proj_player(GameObjects* const& act_proj , Player* const&
         proj_collision = true;
         proj -> spawn_projectile();
         remove_dead_player();
-        rearrange_order();
         next_turn();
         std::cout << "heeej"<<std::endl;
         //proj_collision = true;
