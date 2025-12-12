@@ -366,9 +366,7 @@ Bomb::Bomb(float deg, float pow,int players)
 	{
 		spawn_projectile();
 		bomb2.setPosition(player_pos.x,player_pos.y-50); //
-		//sight.setScale(0.1,0.1);//
-		//sight.setRotation(0.f);//
-
+	
 	}
 	Projectiles::handle(event);
 }
@@ -885,7 +883,7 @@ Default_Weapon::Default_Weapon(float deg, float pow, int players)
 		std::cout << "Fel:" << std::endl;
 		}
 		kofot.setTexture(kofot_texture);
-    	kofot.setScale(0.05,0.05);
+    	kofot.setScale(0.1,0.1);
 	}
 	else
 	{
@@ -901,7 +899,7 @@ Default_Weapon::Default_Weapon(float deg, float pow, int players)
 	if( player == 1)
 	{
 		
-		kofot.setPosition(player_pos.x,player_pos.y-100);
+		kofot.setPosition(player_pos.x,player_pos.y-600);
 
 	}
 	if ( player == 2)
@@ -959,7 +957,7 @@ void Default_Weapon::update(sf::Time dt)
 
 	if ( fired == true )
 	{
-		kofot.rotate(0.01);
+		kofot.rotate(0.05);
 	}
 
 	if( player == 1)
@@ -990,8 +988,17 @@ void Default_Weapon::set_turn(int set_state)
 
 void Default_Weapon::spawn_projectile()
 
-{
-	kofot.setPosition(player_pos.x,player_pos.y-50);
+{	
+	if( player == 1)
+	{
+		kofot.setPosition(player_pos.x + 20,player_pos.y -50);
+	}
+	if (player == 2)
+	{
+		
+		kofot.setPosition(player_pos.x + 20,player_pos.y-90);
+	}
+
 	Projectiles::spawn_projectile();
 }
 
