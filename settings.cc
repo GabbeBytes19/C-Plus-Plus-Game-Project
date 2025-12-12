@@ -14,34 +14,43 @@ void Settings::set_volume_sfml(sf::RenderWindow& window)
     if (!font.loadFromFile("images/font.ttf")) // byt till din font
         return;
 
+    //Sparar nuvarande volym så man kan ångra med esc
     int originalVolume = volume;
+    //ser till att volym ligger mellan 0 och 100
     volume = std::clamp(volume, 0, 100);
     soundManager.setVolume(static_cast<float>(volume));
 
+    //Variabel som håller koll på om vi reglerar ljduet
     bool dragging = false;
 
-    sf::Text title("Ange volym", font, 28);
-    sf::Text info("Dra reglaget / Vanster-Hoger. Enter=OK  Esc=Avbryt", font, 16);
+    //Ritar text
+    sf::Text title("Set volume", font, 28);
+    sf::Text info("Drag the slider / Left/right. Enter=OK  Esc=Cancel", font, 16);
     sf::Text valueText("", font, 20);
 
-    sf::RectangleShape track;
-    sf::CircleShape knob(10.f);
+    sf::RectangleShape track; //track = själva baren/linjen
+    sf::CircleShape knob(10.f); //knob = cirkeln man drar i
     knob.setOrigin(10.f, 10.f);
 
+    //Hjälpfunktion
+    //Körs i början, om fönstrets strl ändras och efter volumändring (så knob hamnar rätt)
     auto applyLayout = [&]()
     {
+        //Läser fönstrets strl
         const auto ws = window.getSize();
         const float W = static_cast<float>(ws.x);
         const float H = static_cast<float>(ws.y);
 
+        //Justerar size på slider-spåret
         const float trackW = std::max(260.f, W * 0.70f);
         const float trackH = 6.f;
         const float trackX = (W - trackW) * 0.5f;
         const float trackY = H * 0.60f;
 
-        track.setSize(sf::Vector2f(trackW, trackH));          // <- Vector2f, inte { }
+        track.setSize(sf::Vector2f(trackW, trackH));
         track.setPosition(trackX, trackY);
 
+        //Placerar texter map windowSize
         title.setPosition(trackX, H * 0.18f);
         info.setPosition(trackX, H * 0.30f);
         valueText.setPosition(trackX, H * 0.72f);
@@ -50,22 +59,9 @@ void Settings::set_volume_sfml(sf::RenderWindow& window)
         knob.setPosition(trackX + t * trackW, trackY + trackH * 0.5f);
     };
 
-    auto xToVolume = [&](float mouseX) -> int
-    {
-        const auto ws = window.getSize();
-        const float W = static_cast<float>(ws.x);
-
-        const float trackW = std::max(260.f, W * 0.70f);
-        const float trackX = (W - trackW) * 0.5f;
-
-        float t = (mouseX - trackX) / trackW;
-        t = std::clamp(t, 0.f, 1.f);
-        return static_cast<int>(t * 100.f + 0.5f);
-    };
-
+    //kör layout en gång innan justering
     applyLayout();
 
-    // OBS: blockerande loop (enkel “popup” inne i samma window)
     while (window.isOpen())
     {
         sf::Event e{};
@@ -101,26 +97,6 @@ void Settings::set_volume_sfml(sf::RenderWindow& window)
                     soundManager.setVolume(static_cast<float>(volume));
                     applyLayout();
                 }
-            }
-
-            if (e.type == sf::Event::MouseButtonPressed &&
-                e.mouseButton.button == sf::Mouse::Left)
-            {
-                dragging = true;
-                volume = xToVolume(static_cast<float>(e.mouseButton.x));
-                soundManager.setVolume(static_cast<float>(volume));
-                applyLayout();
-            }
-
-            if (e.type == sf::Event::MouseButtonReleased &&
-                e.mouseButton.button == sf::Mouse::Left)
-                dragging = false;
-
-            if (e.type == sf::Event::MouseMoved && dragging)
-            {
-                volume = xToVolume(static_cast<float>(e.mouseMove.x));
-                soundManager.setVolume(static_cast<float>(volume));
-                applyLayout();
             }
         }
 

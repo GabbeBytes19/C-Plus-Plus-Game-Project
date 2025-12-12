@@ -813,7 +813,8 @@ void GameState::setup_players()
     player2label.setOrigin(b.left + b.width, b.top); // origin = övre högra hörnet
     player2label.setPosition(static_cast<float>(windowSize.x) - 10.f, 10.f);
 
-    game_started = true; //spelet börjar efter namn
+    game_started = true;
+     //spelet börjar efter namn
 };
 
 
