@@ -38,6 +38,7 @@ void State::init_game()
     sm.playTrack("game_music", true);
     State* play_state = new GameState(windowSize, settings) ; 
     state_stack.push(play_state);
+    ////lägg till ändrin av bool för om matchen är vunnen.
 }
 
 void State::pause_game()
@@ -412,6 +413,7 @@ void State::check_win_cond()
 
                 /////////
                 game -> set_game_over(name);
+
             }
        }
     }
@@ -1121,17 +1123,21 @@ void GameState::check_proj_collision(GameObjects* act_proj, GameObjects* obj2)
                 {
                     if (auto proj = dynamic_cast<Bomb*>(act_proj))
                     {
-                        if(!proj -> has_bounced)
-                        {
-                        //proj -> set_position(proj->get_position().x, floor -> get_position().y);
                         proj -> bounce();
-                        std::cout << "golv träffad"<<std::endl;
+
+                        if ((proj -> has_bounced)) //ska vara explode
+                        {
+                            proj_collision = true;
+                            proj -> spawn_projectile();
+                            next_turn();
+                            
                         }
+                        std::cout << "golv träffad"<<std::endl;
                     }
                     else
                     {
                         //std::cout << "golv träffad av ickebomb"<<std::endl;
-                        if (auto curr_proj = dynamic_cast<Default_Weapon*>(act_proj))
+                        if (auto curr_proj = dynamic_cast<Projectiles*>(act_proj))
                         {
                             std::cout << "vi kollerdearar fortfarande"<<std::endl;
                             proj_collision = true;
@@ -1141,13 +1147,7 @@ void GameState::check_proj_collision(GameObjects* act_proj, GameObjects* obj2)
                         }
                     }
                 }
-            }
-            else
-            {
-                if(auto proj = dynamic_cast<Bomb*> (act_proj) )
-                {
-                    proj -> has_bounced = false;
-                }
+
             }
         }
     }

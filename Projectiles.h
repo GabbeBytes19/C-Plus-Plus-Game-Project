@@ -101,7 +101,6 @@ private:
     int floor_hit{0};
 
 
-
 };
 
 class Missile : public Projectiles
