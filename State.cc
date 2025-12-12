@@ -331,7 +331,7 @@ void State::open_instructions()
         "", "If you hit your opponent, their health decreases and it's Player2's turn after you have pressed SPACE again. Player2 does the same thing",
         "", "You win when your opponent has zero health for both their players", "", 
         "If you press Escape you Pause the game, and if you want to quit you press escape, then go to main menu and then click on Quit in the menu options", "", 
-        "To exit Game Intructions: press Escape"
+        "To exit Game Intructions: press Escape", "To --cheat-kill-- player2 press buttom k"
     };
     vector <sf::Text> textLines;
     textLines.reserve(lines.size());
@@ -1168,5 +1168,32 @@ void GameState::cheat_kill_all_players()
         }
     }
 remove_dead_player(); 
-
 }
+
+/*void GameState::load_data_from_files_map(const std::string& filename)
+{
+    std::ifstream file(filename);
+    if( !file.is_open())
+    {
+        std::cerr << "Kunde inte öppna fil: " << filename << "\n"; 
+        return; 
+    }
+
+    std::vector<std::string> lines; 
+    std:: string line; 
+
+    while (std::getline(file, line))
+    {
+        lines.push_back(line);
+    }
+
+    if(lines.empty())
+    {
+        std::cout << "Filen är tom: " << filename << "\n";
+        return;
+    }
+
+    //Randominserad siffergenerator
+}
+    */
+

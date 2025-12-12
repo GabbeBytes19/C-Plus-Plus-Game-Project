@@ -7,6 +7,7 @@
 #include <fstream>
 #include <algorithm>
 #include <cctype>
+#include <random>
 #include <SFML/System.hpp>
 #include <SFML/Window/Event.hpp>
 #include <SFML/Graphics.hpp>
@@ -138,6 +139,7 @@ public:
     Player* return_last_play() const;
     bool return_active_game() const;
     void cheat_kill_all_players();
+    void load_data_from_files_map(const std::string& filename);
 
 private:
     std::vector<GameObjects*> object {};
