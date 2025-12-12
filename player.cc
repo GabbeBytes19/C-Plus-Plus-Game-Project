@@ -319,6 +319,11 @@ std::string Player::return_player_name() const
     return name;
 }
 
+int Player::return_player_id() const
+{
+    return player_id;
+}
+
 
 sf::FloatRect Player::bounds() const
 {

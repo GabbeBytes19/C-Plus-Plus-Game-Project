@@ -797,7 +797,7 @@ void GameState::setup_players()
     );
     object.push_back(ceiling);
 
-    players[player_index]->set_turn(0); // player 1 startar
+    players[0]->set_turn(0); // player 1 startar
 
     player1label.setFont(nameFont);
     player1label.setString(player1_name);
@@ -1019,59 +1019,34 @@ void GameState::collision()
 
 void GameState::next_turn()
 {
-    int curr_state{players[player_index] -> return_state()}; //hämtar player state 
+    int curr_state{players[0] -> return_state()}; //hämtar player state 
     std::cout << curr_state << std::endl;
     if (proj_collision)
     {
-        //rearrange_order(player_index);
-        //std::cout << "kmr vi till state == 3?"<<std::endl;
-        players[player_index] -> set_turn(-1);      
-         //players[player_index] -> set_proj_state(-1)
-        player_index = (player_index + 1) % players.size();
-        players[player_index] -> set_turn(0); 
-        curr_state = players[player_index] -> return_state();
-        //std::cout << curr_state << std::endl;
+        players[0] -> set_turn(-1); //Reset:ar nuvarande karaktär
+
+        std::rotate(players.begin(), players.begin() + 1, players.end()); //Lägger nuvarande karaktär sist
+
+        current_player = 3-current_player; //Byter vilken spelare som ska spela
+
+        for(size_t i{0}; i < players.size(); i++)
+        {
+            if(auto player = dynamic_cast<Player*>(players[i]))
+            {
+                if(player->return_player_id() == current_player) //Hittar första karaktär med rätt id
+                {
+                    player -> set_turn(0); //Startar den karaktärens tur
+                    std::rotate(players.begin(), players.begin() + i, players.begin() + i + 1); //Lägger den först i listan
+                    curr_state = 0;
+                    break; 
+                }
+            }
+        }
     }
     else
     {
-        //std::cout << "kmr vi till else saken innan update??"<<std::endl;
-        //std::cout << curr_state << "innan update else "<<  std::endl;
-        players[player_index] -> set_turn(curr_state + 1);
-        curr_state = players[player_index] -> return_state();
-        //std::cout << curr_state << "efter update else "<<  std::endl;
-    }
-}
-
-void GameState::rearrange_order(size_t const& curr_index)
-{
-    if(players.size() == 3)
-    { 
-        if(curr_index != players.size()-1)
-        {
-            auto player1 = dynamic_cast<Player*>(players[curr_index]);
-            auto player2 = dynamic_cast<Player*>(players[curr_index+1]);
-
-            if(player1->return_player_name() == player2->return_player_name())
-            {
-                if(curr_index == 0)
-                {
-                    std::swap(players[1], players[2]);
-                }
-                else if(curr_index == 1)
-                {
-                    std::swap(players[0],players[2]);
-                }
-            }
-        }
-        else
-        {
-            auto player1 = dynamic_cast<Player*>(players[0]);
-            auto player2 = dynamic_cast<Player*>(players[curr_index]);
-            if(player1->return_player_name() == player2->return_player_name())
-            {
-                std::swap(players[0], players[2]);
-            }
-        }
+        players[0] -> set_turn(curr_state + 1);
+        curr_state = players[0]->return_state();
     }
 }
 
@@ -1147,7 +1122,6 @@ void GameState::check_proj_collision(GameObjects* act_proj, GameObjects* obj2)
                 proj_collision = true;
                 proj -> spawn_projectile();
                 remove_dead_player();
-                //rearrange_order();
                 next_turn();
 
                 std::cout << "heeej"<<std::endl;
