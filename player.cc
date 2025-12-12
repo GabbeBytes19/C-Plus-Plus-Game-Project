@@ -7,7 +7,7 @@ using namespace std;
 Player::Player(float pos_x,float pos_y,int id, string& input_name)
     :GameObjects{}, velocityX{100.f}, velocityY{0.f}, activeProjectile{}, projectiles{}, 
     health{100}, texture{}, player_id{id}, active_turn{-1}, stamina{1000000.f}, onGround{false},
-    health_texture{}, health_sprite{},proj_index{}, name{input_name}
+    health_texture{}, health_sprite{},proj_index{}, name{input_name}, allowed{false}
 {
     if(player_id == 1)
     {
@@ -181,9 +181,13 @@ void Player::takeDamage(int amount)
 
 }
 
+void Player::play_allowed()
+{
+    allowed = true;
+}
+
 void Player::handle(const sf::Event& event)
 {
-    //if (active_turn == 1 or active_turn == 2 ) //ändrat
     if (event.type == sf::Event::KeyPressed)
     {
         if (event.key.code == sf::Keyboard::Q)
@@ -194,31 +198,10 @@ void Player::handle(const sf::Event& event)
     
     if (active_turn != -1)
     {
-        /*
-        for (GameObjects* proj : projectiles) //tar in alla spel objekt, och uppdaterar
-        if(active_turn == 0)
-        {
-            proj->set_turn(-1);
-        }
-        else
-        {
-            proj->handle(event); 
-        }
-        
-        if(active_turn == 1)
-        {
-            projectiles[proj_index] -> set_turn(0);
-        }
-        //jag antar att vi vill flytta bort ^^ så att vi nollställer
-        //när vi har träffat- 
-        else
-        {
-            projectiles[proj_index] -> handle(event);
-        }
-            */
         projectiles[proj_index] -> handle(event);
 
     }
+    
     
     return;
 }

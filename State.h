@@ -145,7 +145,7 @@ public:
     //void load_data_from_files_map(const std::string& filename);
     void set_game_over(const std::string& winnerName);
     bool is_game_over() const;
-    void rearrange_order();
+    void rearrange_order(size_t const& curr_index);
 
 private:
     void wallCollision(GameObjects* const& wall, GameObjects* const& player) const;
@@ -173,4 +173,5 @@ private:
     bool game_over = false;
     std::string winner_name;
     sf::Text gameOverText;
+    int current_player{};
 };

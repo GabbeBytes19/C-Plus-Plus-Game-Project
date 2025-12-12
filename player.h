@@ -31,6 +31,7 @@ public:
     int return_health() const;
     std::string return_player_name() const;
     void set_proj_state(int input_state) const;
+    void play_allowed();
     
 
 private:
@@ -49,6 +50,7 @@ private:
     sf::Sprite health_sprite{};
     int proj_index{};
     std::string name{};
+    bool allowed{};
 };
 
 #endif

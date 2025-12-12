@@ -689,7 +689,7 @@ int MenuState::get_selected_index()
 /////////////////////////////
 GameState::GameState(const sf::Vector2u& windowSize, Settings& settings)
     :State(windowSize, settings), object{} , my_id{"Game"}, proj_collision{false}, backgroundTexture{}, 
-    backgroundSprite{}
+    backgroundSprite{}, current_player{1}
 {
     if(!nameFont.loadFromFile("images/font.ttf"))
     {
@@ -1022,6 +1022,7 @@ void GameState::next_turn()
     std::cout << curr_state << std::endl;
     if (proj_collision)
     {
+        //rearrange_order(player_index);
         //std::cout << "kmr vi till state == 3?"<<std::endl;
         players[player_index] -> set_turn(-1);      
          //players[player_index] -> set_proj_state(-1)
@@ -1040,31 +1041,36 @@ void GameState::next_turn()
     }
 }
 
-void GameState::rearrange_order()
+void GameState::rearrange_order(size_t const& curr_index)
 {
-    std::string previous_player{};
-
-    for(size_t i = 0; i < players.size(); i++)
-    {
-        if(auto player = dynamic_cast<Player*>(players[i]))
+    if(players.size() == 3)
+    { 
+        if(curr_index != players.size()-1)
         {
-            if(previous_player == player->return_player_name())
+            auto player1 = dynamic_cast<Player*>(players[curr_index]);
+            auto player2 = dynamic_cast<Player*>(players[curr_index+1]);
+
+            if(player1->return_player_name() == player2->return_player_name())
             {
-                if(previous_player == player1_name)
+                if(curr_index == 0)
                 {
-                    std::cout << "Byter ordning 1" << std::endl;
                     std::swap(players[1], players[2]);
                 }
-                else
+                else if(curr_index == 1)
                 {
-                    std::cout << "Byter ordning 2" << std::endl;
-                    std::swap(players[0], players[2]);
+                    std::swap(players[0],players[2]);
                 }
-                break;
             }
-
-            previous_player = player->return_player_name();
-        } 
+        }
+        else
+        {
+            auto player1 = dynamic_cast<Player*>(players[0]);
+            auto player2 = dynamic_cast<Player*>(players[curr_index]);
+            if(player1->return_player_name() == player2->return_player_name())
+            {
+                std::swap(players[0], players[2]);
+            }
+        }
     }
 }
 
@@ -1081,6 +1087,11 @@ void GameState::check_map_collision(GameObjects* player, GameObjects* obj2)
         {
             float terrainTop = terrain->get_position().y;
             player -> set_position(sf::Vector2f {player->get_position().x, terrainTop});
+            if(auto p = dynamic_cast<Player*>(player))
+            {
+                p->play_allowed();
+            }
+           
         }
     }
 
@@ -1133,14 +1144,7 @@ void GameState::check_proj_collision(GameObjects* act_proj, GameObjects* obj2)
                // other_player->takeDamage(taken_damage);
                 other_player->takeDamage(200);
                 remove_dead_player();
-                rearrange_order();
-                for(GameObjects* p: players)
-                {
-                    if(auto player = dynamic_cast<Player*>(p))
-                    {
-                        std::cout << player->return_player_name() << std::endl;
-                    }
-                }
+                //rearrange_order();
 
                 std::cout << "heeej"<<std::endl;
                 proj_collision = true;
