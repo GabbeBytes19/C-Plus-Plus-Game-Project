@@ -49,6 +49,7 @@ public:
 
 private:
     int temporar_variabel {}; 
+    bool match_won {};
 
 protected:
     sf::Vector2u windowSize;

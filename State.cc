@@ -16,7 +16,7 @@
 using namespace std;
 ////////////////////////////
 State::State(const sf::Vector2u & windowSize, Settings& settings)
-    :windowSize{windowSize}, settings{settings}, highscore_list{}
+    :match_won{}, windowSize{windowSize},settings{settings}, highscore_list{}
     //state_stack{}
 {
     load_data_from_files("highscores.txt");
@@ -38,6 +38,9 @@ void State::init_game()
     sm.playTrack("game_music", true);
     State* play_state = new GameState(windowSize, settings) ; 
     state_stack.push(play_state);
+    match_won = false;
+
+    //Ändra win-bool här
 }
 
 void State::pause_game()
@@ -394,26 +397,30 @@ void State::open_instructions()
 }
 
 void State::check_win_cond()
-{   
-    if (auto game = dynamic_cast<GameState*>(state_stack.top()))
+{
+    if(!match_won)
     {
-       if( (game -> return_active_game()) ) //kollar ifall vi har initierat spelet
-       {
-            if (game -> check_last_player()) 
+        if (auto game = dynamic_cast<GameState*>(state_stack.top()))
+        {
+            if( (game -> return_active_game()) ) //kollar ifall vi har initierat spelet
             {
-                Player* winner {game -> return_last_play()};
-                std::string name {winner -> return_player_name()};
-                std::cout << "spelare" << name << std::endl;
-                update_data(name);
+                    if (game -> check_last_player()) 
+                    {
+                        Player* winner {game -> return_last_play()};
+                        std::string name {winner -> return_player_name()};
+                        std::cout << "spelare" << name << std::endl;
+                        update_data(name);
 
-                /////
-                //Här kan du implemenera isak
-                //update_data(name);
+                        /////
+                        //Här kan du implemenera isak
+                        //update_data(name);
 
-                /////////
-                game -> set_game_over(name);
+                        /////////
+                        game -> set_game_over(name);
+                        match_won = true; 
+                    }
             }
-       }
+        }
     }
 }
 
