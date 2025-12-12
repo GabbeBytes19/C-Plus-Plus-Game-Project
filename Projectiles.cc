@@ -94,25 +94,37 @@ void Projectiles::setup()
 
 void Projectiles::handle(const sf::Event& event)
 {
-if ( event.type == sf::Event::KeyPressed )
-	    	{
-
-			if ( event.key.code == sf::Keyboard::Space)
-			{
-		  	 	state += 1;
-			}
-			if( event.key.code == sf::Keyboard::Enter)
-			{
-
-				turn = true;
-				std::cout << "nu sätter vi turn = true i projectiles" << std::endl;
-			}
+	if ( event.type == sf::Event::KeyPressed )
+	{
+		if ( event.key.code == sf::Keyboard::Space)
+		{
+			state += 1;
 		}
+		if( event.key.code == sf::Keyboard::Enter)
+		{
+
+			turn = true;
+			std::cout << "nu sätter vi turn = true i projectiles" << std::endl;
+		}
+	}
 }
 
 void Projectiles::update(sf::Time dt)
 {
 	shoot(dt);
+}
+
+void Projectiles::render(sf::RenderWindow& window)
+{
+	if(state < 2)
+	{
+		window.draw(sight);
+	}
+
+	if(state == 0)
+	{
+		window.draw(ammoText);
+	}
 }
 
 void Projectiles::projectile_calculate(sf::Time &dt )
@@ -152,29 +164,29 @@ if ( state == 0 )
 			
 	    if ( degree < 280 )
 	    {
-		oscillate = false;     
+			oscillate = false;     
 	    }
 
 	    if ( oscillate  == false )
 	    {
-		degree += speed;
+			degree += speed;
 	    }
 
 	    if ( degree > 360)
 	    {
-		oscillate = true;
+			oscillate = true;
 	    }
 
 	    if ( oscillate  == true)
 	    {
 
-		degree -= speed;
+			degree -= speed;
 	    }
 
 	
 		if ( player == 1)
 		{
-        sight.setRotation(degree);
+        	sight.setRotation(degree);
 		}
 		
 		if ( player == 2)
@@ -191,22 +203,22 @@ if ( state == 0 )
 	{
 	    if ( power < 0.5 )
 	    {
-		width = false;
+			width = false;
 	
 	    }
 	    if ( width == false)
 	    {
-		power += 0.0005;
+			power += 0.001;
 	    }
 
-	    if ( power > 2)
+	    if ( power > 1.5)
 	    {
-		width = true;
+			width = true;
 	
 	    }
 	    if ( width == true)
 	    {
-		power -= 0.0005;
+			power -= 0.001;
 
 	    }
 	
@@ -231,16 +243,18 @@ if ( state == 0 )
 
 	if (state == 2)
 	{	
+		sight.setScale(1,1);
+
 		if ( fired == false)
 		{
-		float pi = 3.14159265358979323846;
-	 	float real_angle = 360 - degree;
-	 	float radius_angle = real_angle * pi/ 180.f;
-	 	v_y = std::sin(radius_angle) * power*50;
-	 	v_x = std::cos(radius_angle) * power*50;
-		
-		ammunition -= 1;
-		fired = true;
+			float pi = 3.14159265358979323846;
+			float real_angle = 360 - degree;
+			float radius_angle = real_angle * pi/ 180.f;
+			v_y = std::sin(radius_angle) * power*50;
+			v_x = std::cos(radius_angle) * power*50;
+			
+			ammunition -= 1;
+			fired = true;
 		}
 		projectile_calculate(dt);
 	}
@@ -287,6 +301,14 @@ void Projectiles::set_turn(int /*state*/)
 void Projectiles::fetch_player_pos(sf::Vector2f fetch_pos)
 {
 	player_pos = fetch_pos;
+}
+
+void Projectiles::spawn_projectile()
+{
+
+	sprite.setPosition(player_pos.x-20,player_pos.y-20);
+	sight.setPosition(player_pos);
+
 }
 
 ////////////////////////////////ALLA DESSA LIGER I EGNA CC-FILER/////////////////////
@@ -934,16 +956,6 @@ void Default_Weapon::set_turn(int set_state)
 	state = set_state;
 }
 
-
-void Projectiles::spawn_projectile()
-
-{
-
-	sprite.setPosition(player_pos.x-20,player_pos.y-20);
-	sight.setPosition(player_pos);
-
-}
-
 void Default_Weapon::spawn_projectile()
 
 {
@@ -952,16 +964,7 @@ void Default_Weapon::spawn_projectile()
 }
 
 
-///////////////////////////////////////////////////////////////////////////////////////////////
-void Projectiles::render(sf::RenderWindow& window)
-{
-	window.draw(sight);
-
-	if(state == 0)
-	{
-		window.draw(ammoText);
-	}
-}
+/////////////////////////////////////////////////////////////////////////////////////////////
 
 
 
