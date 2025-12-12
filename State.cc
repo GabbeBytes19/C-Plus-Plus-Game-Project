@@ -110,7 +110,7 @@ void State::render(sf::RenderWindow& window)
     return;
 }
 
-void State::handle(const sf::Event& event)
+void State::handle(sf::RenderWindow& window, const sf::Event& event)
 {
     if (state_stack.empty())
     {
@@ -155,7 +155,7 @@ void State::handle(const sf::Event& event)
                 }
                 else if (idx == 2)
                 {
-                    settings.set_volume();
+                    settings.set_volume_sfml(window);
                 }
                 else if (idx == 3)
                 {
@@ -192,7 +192,7 @@ void State::handle(const sf::Event& event)
                         }
                         else if (idx == 3)
                         {
-                            settings.set_volume();
+                            settings.set_volume_sfml(window);
                         }
                         else if (idx == 4)
                         {
@@ -206,7 +206,7 @@ void State::handle(const sf::Event& event)
 
     if (!state_stack.empty())
     {
-        state_stack.top()->handle(event);
+        state_stack.top()->handle(window, event);
     }
 }
    
@@ -496,7 +496,7 @@ void PauseState::render(sf::RenderWindow& window)
     return;
 }
 
-void PauseState::handle(const sf::Event& event)
+void PauseState::handle(sf::RenderWindow& /*window*/, const sf::Event& event)
 {
     if (event.type == sf::Event::KeyPressed)
     {
@@ -607,7 +607,7 @@ void MenuState::render(sf::RenderWindow& window)
     }
 }
 
-void MenuState::handle(const sf::Event& event)
+void MenuState::handle(sf::RenderWindow& /*window*/, const sf::Event& event)
 {
     if (event.type == sf::Event::KeyPressed)
     {
@@ -902,7 +902,7 @@ void GameState::render(sf::RenderWindow& window)
 
 }
 
-void GameState::handle(const sf::Event& event)
+void GameState::handle(sf::RenderWindow& /*window*/, const sf::Event& event)
 {
     if(!game_started)
     {
