@@ -96,15 +96,18 @@ void Projectiles::handle(const sf::Event& event)
 {
 	if ( event.type == sf::Event::KeyPressed )
 	{
-		if ( event.key.code == sf::Keyboard::Space)
+		if(ammunition > 0)
 		{
-			state += 1;
-		}
-		if( event.key.code == sf::Keyboard::Enter)
-		{
+			if ( event.key.code == sf::Keyboard::Space)
+			{
+				state += 1;
+			}
+			if( event.key.code == sf::Keyboard::Enter)
+			{
 
-			turn = true;
-			std::cout << "nu sätter vi turn = true i projectiles" << std::endl;
+				turn = true;
+				std::cout << "nu sätter vi turn = true i projectiles" << std::endl;
+			}
 		}
 	}
 }
@@ -112,7 +115,9 @@ void Projectiles::handle(const sf::Event& event)
 void Projectiles::update(sf::Time dt)
 {
 	//std::cout << state << std::endl;
+	
 	shoot(dt);
+	
 }
 
 void Projectiles::render(sf::RenderWindow& window)
@@ -152,14 +157,16 @@ void Projectiles::projectile_calculate(sf::Time &dt )
 		v_y -= gravity * dt.asSeconds();
 	}
 	
-
+	
 	sprite.move(x_movement,y_movement);
 }
 
 
 void Projectiles::shoot(sf::Time &dt)
+
 {
 
+	//std::cout << ammunition << "KOLLA HÄR PRINTAR VI AMMOT" << std::endl;
 if ( state == 0 )
 	{
 			
@@ -239,26 +246,35 @@ if ( state == 0 )
 		 
 	    
 	}
-
-
-
+	
+	
+	
 	if (state == 2)
 	{	
-		sight.setScale(1,1);
+		
 
-		if ( fired == false)
-		{
-			float pi = 3.14159265358979323846;
-			float real_angle = 360 - degree;
-			float radius_angle = real_angle * pi/ 180.f;
-			v_y = std::sin(radius_angle) * power*50;
-			v_x = std::cos(radius_angle) * power*50;
-			
-			ammunition -= 1;
-			fired = true;
-		}
-		projectile_calculate(dt);
+			sight.setScale(1,1);
+
+			if ( fired == false)
+			{
+				float pi = 3.14159265358979323846;
+				float real_angle = 360 - degree;
+				float radius_angle = real_angle * pi/ 180.f;
+				v_y = std::sin(radius_angle) * power*50;
+				v_x = std::cos(radius_angle) * power*50;
+				
+				ammunition -= 1;
+				std::cout <<   ammunition <<"nu prinvar vi ammunution här nere vid shhot" << std::endl;
+				fired = true;
+			}
+		
 	}
+	
+
+
+	projectile_calculate(dt);
+	
+
 }
 void Projectiles::new_shot()
 {	
@@ -319,7 +335,7 @@ void Projectiles::spawn_projectile()
 
 
 Bomb::Bomb(float deg, float pow,int players)
-    :Projectiles(deg,pow,5,50,30,players)
+    :Projectiles(deg,pow,1,50,30,players)
 {
 
  if (!bomb2_texture.loadFromFile("images/bomb2.png"))

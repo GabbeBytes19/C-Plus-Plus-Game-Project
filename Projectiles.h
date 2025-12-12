@@ -55,6 +55,8 @@ protected:
     
     bool collided;
 
+    bool zero_ammo{false};
+
 
     sf::Sprite sight;
 
