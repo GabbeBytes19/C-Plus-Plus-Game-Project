@@ -319,12 +319,12 @@ Bomb::Bomb(float deg, float pow,int players)
  void Bomb::handle(sf::Event const& event)
  {
 	Projectiles::new_shot();
-	if (state == -1)
+	if (state == -1 or state == 0)
 	{
 		spawn_projectile();
-		//bomb2.setPosition(player_pos.x,player_pos.y-50); 
-		//sight.setScale(0.1,0.1);
-		//sight.setRotation(0.f);
+		bomb2.setPosition(player_pos.x,player_pos.y-50); //
+		sight.setScale(0.1,0.1);//
+		sight.setRotation(0.f);//
 
 	}
 	Projectiles::handle(event);
@@ -361,43 +361,38 @@ void Bomb::update(sf::Time dt)
 }
 
 void Bomb::bounce()
-{	
-	if(has_bounced == true)
-	{
-		return;
-	}
-	has_bounced = true;
+{
+	std::cout << has_bounced << std::endl;
+	std::cout << floor_hit << std::endl;
+
+	has_bounced = false;
 	floor_hit += 1;
 	if (floor_hit == 1)
 	{
 		sf::Vector2f positions = bomb2.getPosition();
 		bomb2.setPosition(positions.x,positions.y - 100); 
 		v_y = 20;
-		v_x = 15;
-		
+		v_x = 15;	
 	}
-
 	else if(floor_hit == 2)
 	{
 		sf::Vector2f positions = bomb2.getPosition();
 		bomb2.setPosition(positions.x,positions.y - 70); 
 		v_y = 5;
 		v_x = 10;
-
 	}
 	else if( floor_hit == 3)
 	{
 		explode();
-		floor_hit = 0;
 	}
 
-	std::cout << floor_hit <<  "kolla vi öka floor_hit med ett" << std::endl;
 }
 
 void Bomb::explode()
 {
-
-	bomb2.setPosition(-1000,-1000); //TIllfällig lösning, kanske vill ha ett stor eld moln ? 
+	floor_hit = 0;
+	has_bounced = true;
+	 // lade till 
 	//Här kan Ludiv lägga in ett står eldmoln !
 }
 
