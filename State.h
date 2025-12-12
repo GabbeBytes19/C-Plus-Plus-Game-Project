@@ -142,6 +142,7 @@ public:
     void cheat_kill_all_players();
     void set_game_over(const std::string& winnerName);
     bool is_game_over() const;
+    void rearrange_order();
 
 private:
     void wallCollision(GameObjects* const& wall, GameObjects* const& player) const;
