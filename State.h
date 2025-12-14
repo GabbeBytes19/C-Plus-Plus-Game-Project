@@ -6,12 +6,15 @@
 #include <sstream>
 #include <fstream>
 #include <algorithm>
+#include <cctype>
+#include <random>
 #include <SFML/System.hpp>
 #include <SFML/Window/Event.hpp>
 #include <SFML/Graphics.hpp>
 #include "gameobjects.h"
 #include "player.h"
 #include "settings.h"
+#include "terrain.h"
 
 class Setiings;
 
@@ -26,7 +29,7 @@ public:
     void clear();
     virtual void update(sf::Time dt);
     virtual void render(sf::RenderWindow& window);
-    virtual void handle(const sf::Event& event); //ref? const?
+    virtual void handle(sf::RenderWindow& window, const sf::Event& event); //ref? const?
     void init_game();
     void pause_game();
     void go_menu();
@@ -39,11 +42,15 @@ public:
     void update_data(const std::string& player_name);
     void save_data(const std::string& filename);
     void open_instructions();
+    static std::string normalize_name(const std::string& s);
     virtual void check_win_cond();
+    virtual void center_origin_text(sf::Text& text);
+    virtual void setup_text(sf::Text& text, const sf::Font& font, const std::string& str, unsigned int charSize, sf::Color color);
 
 
 private:
     int temporar_variabel {}; 
+    bool match_won {};
 
 protected:
     sf::Vector2u windowSize;
@@ -71,7 +78,7 @@ public:
     PauseState(const sf::Vector2u& windowSize, Settings& settings);
     void update(sf::Time dt) override; 
     void render(sf::RenderWindow& window) override;
-    void handle(const sf::Event& event) override;  //ref? const?
+    void handle(sf::RenderWindow& /*window*/, const sf::Event& event) override;  //ref? const?
 
     void changeState() override; //&stack ska tas in 
     void popState() override; //&Stack ska tas in
@@ -92,7 +99,7 @@ public:
     MenuState(const sf::Vector2u& windowSize, Settings& settings);
     void update(sf::Time dt) override;
     void render(sf::RenderWindow& window) override;
-    void handle(const sf::Event& event) override;
+    void handle(sf::RenderWindow& /*window*/, const sf::Event& event) override;
 
     void changeState() override; //&stack ska tas in 
     void popState() override; //&Stack ska tas in
@@ -118,7 +125,7 @@ public:
     ~GameState() override;
     void update(sf::Time dt) override; //sf::Time
     void render(sf::RenderWindow& window) override;
-    void handle(const sf::Event& event) override; 
+    void handle(sf::RenderWindow& /*window*/, const sf::Event& event) override; 
 
     void changeState() override; //&stack ska tas in 
     void popState() override; //&Stack ska tas in
@@ -135,8 +142,17 @@ public:
     bool check_last_player() const; 
     Player* return_last_play() const;
     bool return_active_game() const;
-
+    void cheat_kill_all_players();
+    //void load_data_from_files_map(const std::string& filename);
+    void set_game_over(const std::string& winnerName);
+    bool is_game_over() const;
 private:
+    void wallCollision(GameObjects* const& wall, GameObjects* const& player) const;
+    void collid_proj_player(GameObjects* const& act_proj, Player* const& other_player);
+    void collid_pass_walls(GameObjects* const& act_proj, PassiveWall* const& walls);
+    void collid_act_walls(GameObjects* const& act_proj, ActiveWall* const& walls);
+    void collid_floor(GameObjects* const& act_proj, Floor* const& floor);
+
     std::vector<GameObjects*> object {};
     std::vector<GameObjects*> players {};
     void next_turn();
@@ -157,4 +173,8 @@ private:
 
     sf::Texture backgroundTexture{};
     sf::Sprite backgroundSprite{};
+    bool game_over = false;
+    std::string winner_name;
+    sf::Text gameOverText;
+    int current_player{};
 };

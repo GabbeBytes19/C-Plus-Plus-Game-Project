@@ -94,31 +94,38 @@ void Projectiles::setup()
 
 void Projectiles::handle(const sf::Event& event)
 {
-if ( event.type == sf::Event::KeyPressed )
-	    	{
-
-			if ( event.key.code == sf::Keyboard::Space)
-			{
-		  	 	state += 1;
-			}
-			if( event.key.code == sf::Keyboard::Enter)
-			{
-
-				turn = true;
-				std::cout << "nu sätter vi turn = true i projectiles" << std::endl;
-			}
-			if( event.key.code == sf::Keyboard::R)
-			{
-
-				drop = true;
-				std::cout << "nu sätter vi drop = true i projectiles" << std::endl;
-			}			
+	if ( event.type == sf::Event::KeyPressed )
+	{
+		if ( event.key.code == sf::Keyboard::Space)
+		{
+			state += 1;
 		}
+		if( event.key.code == sf::Keyboard::Enter)
+		{
+
+			turn = true;
+			std::cout << "nu sätter vi turn = true i projectiles" << std::endl;
+		}
+	}
 }
 
 void Projectiles::update(sf::Time dt)
 {
+	//std::cout << state << std::endl;
 	shoot(dt);
+}
+
+void Projectiles::render(sf::RenderWindow& window)
+{
+	if(state < 2)
+	{
+		window.draw(sight);
+	}
+
+	if(state == 0)
+	{
+		window.draw(ammoText);
+	}
 }
 
 void Projectiles::projectile_calculate(sf::Time &dt )
@@ -158,29 +165,29 @@ if ( state == 0 )
 			
 	    if ( degree < 280 )
 	    {
-		oscillate = false;     
+			oscillate = false;     
 	    }
 
 	    if ( oscillate  == false )
 	    {
-		degree += speed;
+			degree += speed;
 	    }
 
 	    if ( degree > 360)
 	    {
-		oscillate = true;
+			oscillate = true;
 	    }
 
 	    if ( oscillate  == true)
 	    {
 
-		degree -= speed;
+			degree -= speed;
 	    }
 
 	
 		if ( player == 1)
 		{
-        sight.setRotation(degree);
+        	sight.setRotation(degree);
 		}
 		
 		if ( player == 2)
@@ -197,22 +204,22 @@ if ( state == 0 )
 	{
 	    if ( power < 0.5 )
 	    {
-		width = false;
+			width = false;
 	
 	    }
 	    if ( width == false)
 	    {
-		power += 0.001;
+			power += 0.001;
 	    }
 
-	    if ( power > 2)
+	    if ( power > 1.5)
 	    {
-		width = true;
+			width = true;
 	
 	    }
 	    if ( width == true)
 	    {
-		power -= 0.001;
+			power -= 0.001;
 
 	    }
 	
@@ -237,16 +244,18 @@ if ( state == 0 )
 
 	if (state == 2)
 	{	
+		sight.setScale(1,1);
+
 		if ( fired == false)
 		{
-		float pi = 3.14159265358979323846;
-	 	float real_angle = 360 - degree;
-	 	float radius_angle = real_angle * pi/ 180.f;
-	 	v_y = std::sin(radius_angle) * power*50;
-	 	v_x = std::cos(radius_angle) * power*50;
-		
-		ammunition -= 1;
-		fired = true;
+			float pi = 3.14159265358979323846;
+			float real_angle = 360 - degree;
+			float radius_angle = real_angle * pi/ 180.f;
+			v_y = std::sin(radius_angle) * power*50;
+			v_x = std::cos(radius_angle) * power*50;
+			
+			ammunition -= 1;
+			fired = true;
 		}
 		projectile_calculate(dt);
 	}
@@ -295,6 +304,14 @@ void Projectiles::fetch_player_pos(sf::Vector2f fetch_pos)
 	player_pos = fetch_pos;
 }
 
+void Projectiles::spawn_projectile()
+{
+
+	sprite.setPosition(player_pos.x-20,player_pos.y-20);
+	sight.setPosition(player_pos);
+
+}
+
 ////////////////////////////////ALLA DESSA LIGER I EGNA CC-FILER/////////////////////
 ////////////////////////////////ALLA DESSA LIGER I EGNA CC-FILER/////////////////////
 
@@ -309,28 +326,47 @@ Bomb::Bomb(float deg, float pow,int players)
     {
 		std::cout << "Fel:" << std::endl;
     }
-	//Behövs inte set position här också ?
+ if(!explodes_texture.loadFromFile("images/explodes.png"))
+
+	{
+		std::cout << "Fel:" << std::endl;
+	}
+	
+
     bomb2.setTexture(bomb2_texture);
     bomb2.setScale(0.05,0.05);
+
+	sf::Vector2u size = explodes_texture.getSize();
+	explodes.setOrigin(size.x / 2.f, size.y / 2.f);
+
+    explodes.setTexture(explodes_texture);
+    explodes.setScale(10,10);
+
 	//bomb2.setOrigin(size.x/2, size.y/2);
 }
 
  void Bomb::render(sf::RenderWindow& window)
  {
 	window.draw(bomb2);
+	if(exploding)
+	{
+		window.draw(explodes);
+	}
+
+	
 	Projectiles::render(window);
+
+
  }
 
  void Bomb::handle(sf::Event const& event)
  {
 	Projectiles::new_shot();
-	if (state == -1)
+	if (state == -1 or state == 0)
 	{
 		spawn_projectile();
-		//bomb2.setPosition(player_pos.x,player_pos.y-50); 
-		//sight.setScale(0.1,0.1);
-		//sight.setRotation(0.f);
-
+		bomb2.setPosition(player_pos.x,player_pos.y-50); //
+	
 	}
 	Projectiles::handle(event);
 }
@@ -344,6 +380,8 @@ void Bomb::show_ammo()
 
 void Bomb::update(sf::Time dt)
 {
+	
+	
 	Projectiles::update(dt); 
 
 	if( player == 1)
@@ -366,43 +404,47 @@ void Bomb::update(sf::Time dt)
 }
 
 void Bomb::bounce()
-{	
-	if(has_bounced == true)
-	{
-		return;
-	}
-	has_bounced = true;
+{
+	std::cout << has_bounced << std::endl;
+	std::cout << floor_hit << std::endl;
+
+	has_bounced = false;
 	floor_hit += 1;
 	if (floor_hit == 1)
 	{
 		sf::Vector2f positions = bomb2.getPosition();
 		bomb2.setPosition(positions.x,positions.y - 100); 
-		v_y = 20;
-		v_x = 15;
+		v_y = 10;
+		v_x = 25;
 		
+		v_y = 20;
+		v_x = 15;	
 	}
-
 	else if(floor_hit == 2)
 	{
 		sf::Vector2f positions = bomb2.getPosition();
 		bomb2.setPosition(positions.x,positions.y - 70); 
 		v_y = 5;
+		v_x = 15;
+
 		v_x = 10;
-
 	}
-	else if( floor_hit == 3)
-	{
+	else if( floor_hit ==  3)
+	{	
+		sf::Vector2f last_pos{ bomb2.getPosition()};
+		bomb2.setPosition(-1000,-1000);
+		explodes.setPosition(last_pos);
+    	exploding = true;
 		explode();
-		floor_hit = 0;
 	}
 
-	std::cout << floor_hit <<  "kolla vi öka floor_hit med ett" << std::endl;
 }
 
 void Bomb::explode()
 {
-
-	bomb2.setPosition(-1000,-1000); //TIllfällig lösning, kanske vill ha ett stor eld moln ? 
+	floor_hit = 0;
+	has_bounced = true;
+	 // lade till 
 	//Här kan Ludiv lägga in ett står eldmoln !
 }
 
@@ -488,7 +530,6 @@ void Missile::render(sf::RenderWindow& window)
 	window.draw(missile);
 	Projectiles::render(window);
 
-
 }
 
 void Missile::handle(const sf::Event& e)
@@ -532,11 +573,15 @@ void Missile::update(sf::Time dt)
 		//Projectiles::update(dt); 
 		if( state != 2)
 		{
+			std::cout << state << "kolla här nu är vi i statge != 2 i update i missile" << std::endl;
 			Projectiles::update(dt); 
 			return;
 		}
+		std::cout << state << "kolla här state == 3 ? eller 1 eller 0 eller -1" << std::endl;
+		std::cout << direction.x << " Kolla hur snabba domn är wtf" << direction.y << std::endl;
 		turned();
-		float speeds = power * 200;
+		std::cout << direction.x << " Kolla hur snabba domn är wtf" << direction.y << std::endl;
+		float speeds = power * 300;
 		missile.move(direction * speeds * dt.asSeconds() );
 		
 		float angle = std::atan2(direction.y, direction.x) * 180.f / 3.14159f;
@@ -591,7 +636,8 @@ void Missile::update(sf::Time dt)
 		}
 		*/
 		
-		
+
+
 	if(state == 0)
 	{
 		show_ammo();
@@ -610,7 +656,7 @@ void Missile::turned()
 	if( turn == true)
 	{	
 		std::cout << "kolla turn blev true och vi står i missile" << std::endl;
-		float dive = 1.0f;
+		float dive = 2.5f;
 		if(player == 1)
 		{
 			direction.x = dive;
@@ -643,7 +689,7 @@ void Missile::spawn_projectile()
 { 
 	sf::Vector2u size = missile_texture.getSize();
 	missile.setOrigin(size.x / 2, size.y / 2);
-	missile.setPosition(player_pos.x,player_pos.y-60);
+	missile.setPosition(player_pos.x,player_pos.y-80);
 
 	if( fired == false)
 	{
@@ -877,7 +923,7 @@ Default_Weapon::Default_Weapon(float deg, float pow, int players)
 		std::cout << "Fel:" << std::endl;
 		}
 		kofot.setTexture(kofot_texture);
-    	kofot.setScale(0.05,0.05);
+    	kofot.setScale(0.1,0.1);
 	}
 	else
 	{
@@ -893,7 +939,7 @@ Default_Weapon::Default_Weapon(float deg, float pow, int players)
 	if( player == 1)
 	{
 		
-		kofot.setPosition(player_pos.x,player_pos.y-100);
+		kofot.setPosition(player_pos.x,player_pos.y-600);
 
 	}
 	if ( player == 2)
@@ -951,7 +997,7 @@ void Default_Weapon::update(sf::Time dt)
 
 	if ( fired == true )
 	{
-		kofot.rotate(0.01);
+		kofot.rotate(0.05);
 	}
 
 	if( player == 1)
@@ -980,34 +1026,24 @@ void Default_Weapon::set_turn(int set_state)
 	state = set_state;
 }
 
-
-void Projectiles::spawn_projectile()
-
-{
-
-	sprite.setPosition(player_pos.x-20,player_pos.y-20);
-	sight.setPosition(player_pos);
-
-}
-
 void Default_Weapon::spawn_projectile()
 
-{
-	kofot.setPosition(player_pos.x,player_pos.y-50);
+{	
+	if( player == 1)
+	{
+		kofot.setPosition(player_pos.x + 20,player_pos.y -50);
+	}
+	if (player == 2)
+	{
+		
+		kofot.setPosition(player_pos.x + 20,player_pos.y-90);
+	}
+
 	Projectiles::spawn_projectile();
 }
 
 
-///////////////////////////////////////////////////////////////////////////////////////////////
-void Projectiles::render(sf::RenderWindow& window)
-{
-	window.draw(sight);
-
-	if(state == 0)
-	{
-		window.draw(ammoText);
-	}
-}
+/////////////////////////////////////////////////////////////////////////////////////////////
 
 
 

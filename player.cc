@@ -7,7 +7,7 @@ using namespace std;
 Player::Player(float pos_x,float pos_y,int id, string& input_name)
     :GameObjects{}, velocityX{100.f}, velocityY{0.f}, activeProjectile{}, projectiles{}, 
     health{100}, texture{}, player_id{id}, active_turn{-1}, stamina{1000000.f}, onGround{false},
-    health_texture{}, health_sprite{},proj_index{}, name{input_name}
+    health_texture{}, health_sprite{},proj_index{}, name{input_name}, allowed{false}
 {
     if(player_id == 1)
     {
@@ -92,7 +92,7 @@ sf::Vector2f Player::get_position() const
 void Player::set_position(const sf::Vector2f& new_pos)
 {
     sf::Vector2f new_x {get_position()};
-    sprite.setPosition(new_x.x , new_pos.y);
+    sprite.setPosition(new_pos.x , new_pos.y);
     velocityY = 0.f;
     onGround = true;
 }
@@ -181,9 +181,13 @@ void Player::takeDamage(int amount)
 
 }
 
+void Player::play_allowed()
+{
+    allowed = true;
+}
+
 void Player::handle(const sf::Event& event)
 {
-    //if (active_turn == 1 or active_turn == 2 ) //ändrat
     if (event.type == sf::Event::KeyPressed)
     {
         if (event.key.code == sf::Keyboard::Q)
@@ -194,26 +198,10 @@ void Player::handle(const sf::Event& event)
     
     if (active_turn != -1)
     {
-        /*
-        for (GameObjects* proj : projectiles) //tar in alla spel objekt, och uppdaterar
-        if(active_turn == 0)
-        {
-            proj->set_turn(-1);
-        }
-        else
-        {
-            proj->handle(event); 
-        }
-        */
-        if(active_turn == 0)
-        {
-            projectiles[proj_index] -> set_turn(-1);
-        }
-        else
-        {
-            projectiles[proj_index] -> handle(event);
-        }
+        projectiles[proj_index] -> handle(event);
+
     }
+    
     
     return;
 }
@@ -307,8 +295,13 @@ void Player::set_turn(int state) //ändrat från bool
     {
         velocityY = 0.f;
     }
+    if (active_turn == -1)
+    {
+        std::cout << "jag vill veta om vi ändrar turn till -1" << std::endl;
+        projectiles[proj_index] -> set_turn(active_turn);
+    }
     stamina = 1000110.f;
-    return ;
+
 }
 
 int Player::return_state()
@@ -324,6 +317,11 @@ int Player::return_health() const
 std::string Player::return_player_name() const
 {
     return name;
+}
+
+int Player::return_player_id() const
+{
+    return player_id;
 }
 
 
@@ -343,6 +341,11 @@ void Player::next_proj()
         proj->fetch_player_pos(get_position());
         proj->spawn_projectile();
     }
+}
+
+void Player::set_proj_state(int input_state) const
+{
+    projectiles[proj_index] -> set_turn(input_state);
 }
 
 GameObjects* const& Player::return_active_proj() const

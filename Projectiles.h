@@ -99,9 +99,13 @@ public:
 private:
     sf::Sprite bomb2;
     sf::Texture bomb2_texture;
+
+    sf::Sprite explodes;
+    sf::Texture explodes_texture;
+
     int floor_hit{0};
-
-
+    bool exploding;
+    float explosionTime{0.f};
 
 };
 
