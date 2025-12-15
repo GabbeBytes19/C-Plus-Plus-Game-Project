@@ -14,6 +14,7 @@
 #include "gameobjects.h"
 #include "player.h"
 #include "settings.h"
+#include "terrain.h"
 
 class Setiings;
 
@@ -111,6 +112,8 @@ private:
     sf::Texture texture{};
     std::string my_id{};
     sf::Font font{};
+    sf::Font titlefont{};
+    sf::Text titletext;
     std::vector<sf::Text> options{};
     std::vector<sf::Text> highscoresTexts;
     int selected_index = 0;
@@ -145,10 +148,13 @@ public:
     //void load_data_from_files_map(const std::string& filename);
     void set_game_over(const std::string& winnerName);
     bool is_game_over() const;
-    void rearrange_order();
-
+    void play_allowed();
 private:
     void wallCollision(GameObjects* const& wall, GameObjects* const& player) const;
+    void collid_proj_player(GameObjects* const& act_proj, Player* const& other_player);
+    void collid_pass_walls(GameObjects* const& act_proj, PassiveWall* const& walls);
+    void collid_act_walls(GameObjects* const& act_proj, ActiveWall* const& walls);
+    void collid_floor(GameObjects* const& act_proj, Floor* const& floor);
 
     std::vector<GameObjects*> object {};
     std::vector<GameObjects*> players {};
@@ -173,4 +179,6 @@ private:
     bool game_over = false;
     std::string winner_name;
     sf::Text gameOverText;
+    int current_player{};
+    bool allowed{};
 };

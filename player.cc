@@ -183,7 +183,6 @@ void Player::takeDamage(int amount)
 
 void Player::handle(const sf::Event& event)
 {
-    //if (active_turn == 1 or active_turn == 2 ) //ändrat
     if (event.type == sf::Event::KeyPressed)
     {
         if (event.key.code == sf::Keyboard::Q)
@@ -194,31 +193,10 @@ void Player::handle(const sf::Event& event)
     
     if (active_turn != -1)
     {
-        /*
-        for (GameObjects* proj : projectiles) //tar in alla spel objekt, och uppdaterar
-        if(active_turn == 0)
-        {
-            proj->set_turn(-1);
-        }
-        else
-        {
-            proj->handle(event); 
-        }
-        
-        if(active_turn == 1)
-        {
-            projectiles[proj_index] -> set_turn(0);
-        }
-        //jag antar att vi vill flytta bort ^^ så att vi nollställer
-        //när vi har träffat- 
-        else
-        {
-            projectiles[proj_index] -> handle(event);
-        }
-            */
         projectiles[proj_index] -> handle(event);
 
     }
+    
     
     return;
 }
@@ -334,6 +312,11 @@ int Player::return_health() const
 std::string Player::return_player_name() const
 {
     return name;
+}
+
+int Player::return_player_id() const
+{
+    return player_id;
 }
 
 
