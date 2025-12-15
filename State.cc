@@ -558,12 +558,7 @@ MenuState::MenuState(const sf::Vector2u& windowSize, Settings& settings)
     for(size_t i = 0; i < labels.size(); ++i)
     {
         sf::Text text;
-        text.setFont(font);
-        text.setString(labels[i]);
-        text.setCharacterSize(32);
-        text.setFillColor(sf::Color::Black);
-
-
+        setup_text(text, font, labels[i], 32, sf::Color::Black);
         center_origin_text(text);
         text.setPosition(
             center_x, start_y + static_cast<float>(i)*y_step);
@@ -594,7 +589,6 @@ void MenuState::update(sf::Time /*dt*/)
 
 void MenuState::render(sf::RenderWindow& window)
 {
-    window.draw(titletext);
     if(showhighscore_active)
     {
         for(auto& t : highscoresTexts)
@@ -605,6 +599,7 @@ void MenuState::render(sf::RenderWindow& window)
     }
     else
     {
+        window.draw(titletext);
 
         for (std::size_t i = 0; i < options.size(); ++i)
         {
@@ -654,10 +649,7 @@ void MenuState::showhighscore()
 {
     highscoresTexts.clear();
     sf::Text title;
-    title.setFont(font);
-    title.setString("Highscore");
-    title.setCharacterSize(36);
-    title.setFillColor(sf::Color::Black);
+    setup_text(title, font, "Highscore", 36, sf::Color::Black);
     center_origin_text(title);
     title.setPosition(static_cast<float>(windowSize.x) / 2.f, 80.f);
     highscoresTexts.push_back(title);
@@ -672,14 +664,9 @@ void MenuState::showhighscore()
         const auto& s = highscore_list[i];
 
         sf::Text line;
-        line.setFont(font);
-        line.setString(std::to_string(i + 1) + ". " + s.player_name + " - " + std::to_string(s.win_score));
-        line.setCharacterSize(28);
-        line.setFillColor(sf::Color::Black);
-
+        setup_text(line, font, std::to_string(i + 1) + ". " + s.player_name + " - " + std::to_string(s.win_score), 28, sf::Color::Black);
         center_origin_text(line);
         line.setPosition(center_x, y_start + static_cast<float>(i) * y_step);
-
         highscoresTexts.push_back(line);
     }
     showhighscore_active = true;
@@ -704,26 +691,15 @@ GameState::GameState(const sf::Vector2u& windowSize, Settings& settings)
         throw std::runtime_error("Kunde inte ladda font i GameState");
     }
     //Namn-prompt
-    promptText.setFont(nameFont);
-    promptText.setCharacterSize(32);
-    promptText.setFillColor(sf::Color::Blue);
-    promptText.setString("Enter name for player 1:");
+    setup_text(promptText, nameFont, "Enter name for player 1:", 32, sf::Color::Blue);
     center_origin_text(promptText);
     promptText.setPosition(windowSize.x / 2.f, windowSize.y / 2.f - 50.f);
 
-    inputText.setFont(nameFont);
-    inputText.setCharacterSize(28);
-    inputText.setFillColor(sf::Color::Blue);
-    inputText.setString("");
-    center_origin_text(inputText);
+    setup_text(inputText, nameFont, "", 28, sf::Color::Blue);
     inputText.setPosition(promptText.getPosition().x, promptText.getPosition().y + 40.f);
 
     //GameOver-prompt
-    gameOverText.setFont(nameFont);
-    gameOverText.setCharacterSize(48);
-    gameOverText.setFillColor(sf::Color::Yellow);
-    gameOverText.setString("");
-
+    setup_text(gameOverText, nameFont, "", 48, sf::Color::Yellow);
     center_origin_text(gameOverText);
     gameOverText.setPosition(windowSize.x / 2.f, windowSize.y / 2.f);
 
