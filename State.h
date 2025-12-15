@@ -146,6 +146,7 @@ public:
     //void load_data_from_files_map(const std::string& filename);
     void set_game_over(const std::string& winnerName);
     bool is_game_over() const;
+    void play_allowed();
 private:
     void wallCollision(GameObjects* const& wall, GameObjects* const& player) const;
     void collid_proj_player(GameObjects* const& act_proj, Player* const& other_player);
@@ -177,4 +178,5 @@ private:
     std::string winner_name;
     sf::Text gameOverText;
     int current_player{};
+    bool allowed{};
 };

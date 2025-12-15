@@ -689,7 +689,7 @@ int MenuState::get_selected_index()
 /////////////////////////////
 GameState::GameState(const sf::Vector2u& windowSize, Settings& settings)
     :State(windowSize, settings), object{} , my_id{"Game"}, proj_collision{false}, backgroundTexture{}, 
-    backgroundSprite{}, current_player{1}
+    backgroundSprite{}, current_player{1}, allowed{false}
 {
     if(!nameFont.loadFromFile("images/font.ttf"))
     {
@@ -975,12 +975,16 @@ void GameState::handle(sf::RenderWindow& /*window*/, const sf::Event& event)
             {
                 //goPause = true;
             }
-            if (event.key.code == sf::Keyboard::Space)
+            if(allowed)
             {
-                proj_collision = false;
-                next_turn();
-                //Vi byter tur genom space
-            }        
+                if (event.key.code == sf::Keyboard::Space)
+                {
+                    proj_collision = false;
+                    next_turn();
+                    //Vi byter tur genom space
+                }  
+            }
+                   
             if (event.key.code == sf::Keyboard::K)
             {
                 cheat_kill_all_players();
@@ -988,10 +992,14 @@ void GameState::handle(sf::RenderWindow& /*window*/, const sf::Event& event)
         }
 
     //object[player_index] -> handle(event);
-        for (GameObjects* obj : object) //tar in alla spel objekt, och skickar med input
+        if(allowed)
         {
-            obj->handle(event); 
+            for (GameObjects* obj : object) //tar in alla spel objekt, och skickar med input
+            {
+                obj->handle(event); 
+            } 
         }
+        
             
         return;
     }
@@ -1015,6 +1023,11 @@ void GameState::generate_map()
 void GameState::collision()
 {
     return;
+}
+
+void GameState::play_allowed()
+{
+    allowed = true;
 }
 
 void GameState::next_turn()
@@ -1063,10 +1076,7 @@ void GameState::check_map_collision(GameObjects* player, GameObjects* obj2)
         {
             float terrainTop = terrain->get_position().y;
             player -> set_position(sf::Vector2f {player->get_position().x, terrainTop});
-            if(auto p = dynamic_cast<Player*>(player))
-            {
-                p->play_allowed();
-            }
+            play_allowed();
            
         }
     }
