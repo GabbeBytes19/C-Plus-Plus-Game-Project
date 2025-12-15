@@ -7,7 +7,7 @@ using namespace std;
 Player::Player(float pos_x,float pos_y,int id, string& input_name)
     :GameObjects{}, velocityX{100.f}, velocityY{0.f}, activeProjectile{}, projectiles{}, 
     health{100}, texture{}, player_id{id}, active_turn{-1}, stamina{1000000.f}, onGround{false},
-    health_texture{}, health_sprite{},proj_index{}, name{input_name}, allowed{false}
+    health_texture{}, health_sprite{},proj_index{}, name{input_name}
 {
     if(player_id == 1)
     {
@@ -179,11 +179,6 @@ void Player::takeDamage(int amount)
     std::cout << health << std::endl;
     updateHealthTexture();
 
-}
-
-void Player::play_allowed()
-{
-    allowed = true;
 }
 
 void Player::handle(const sf::Event& event)
