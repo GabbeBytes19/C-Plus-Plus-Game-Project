@@ -541,11 +541,11 @@ MenuState::MenuState(const sf::Vector2u& windowSize, Settings& settings)
     {
         throw runtime_error("Kunde inte ladda font");
     }
-    if(!titlefont.loadFromFile("images/titlefont.ttf"))
+    if(!titlefont.loadFromFile("images/font2.ttf"))
     {
         throw runtime_error("Kunde inte ladda titelfont");
     }
-    setup_text(titletext, titlefont, "THE FIGHT OF CORSON", 72, sf::Color::Black);
+    setup_text(titletext, titlefont, "THE FIGHT OF CORSON", 72, sf::Color(255, 165, 0));
     center_origin_text(titletext);
     titletext.setPosition(static_cast<float>(windowSize.x) / 2.f, static_cast<float>(windowSize.y)*0.15f);
     vector<string> labels{ "New game", "Highscore", "Instructions", "Settings", "Quit"};
