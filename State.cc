@@ -1182,7 +1182,13 @@ void GameState::collid_pass_walls(GameObjects* const& act_proj, PassiveWall* con
     {
         if ((act_proj -> return_state()) == 2)
         {
-            std::cout << "vägg träffad"<<std::endl;
+            if (auto curr_proj = dynamic_cast<Projectiles*>(act_proj))
+            {
+                proj_collision = true;
+                curr_proj -> spawn_projectile();
+                next_turn();
+                std::cout << "vägg träffad"<<std::endl;
+            }
         }
     }
 }
