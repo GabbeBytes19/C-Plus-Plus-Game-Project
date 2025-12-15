@@ -98,13 +98,17 @@ void Projectiles::handle(const sf::Event& event)
 	{
 		if ( event.key.code == sf::Keyboard::Space)
 		{
-			if(!fired)
+			/*
+			Lade till 
+			*/
+			if (!fired)
 			{
+
 				state += 1;
 			}
-			
+			//state += 1;
 		}
-		
+		/////////////
 		/*
 		if( event.key.code == sf::Keyboard::Enter)
 		{
@@ -112,14 +116,8 @@ void Projectiles::handle(const sf::Event& event)
 			turn = true;
 			std::cout << "nu sätter vi turn = true i projectiles" << std::endl;
 		}
-		if( event.key.code == sf::Keyboard::R)
-		{
-
-			drop = true;
-			pressed_R = true;
-			std::cout << "nu sätter vi drop = true i projectiles" << std::endl;
-		}*/
-
+			*/
+		////////////
 	}
 }
 
@@ -542,6 +540,7 @@ void Missile::show_ammo()
 void Missile::render(sf::RenderWindow& window)
 {
 	window.draw(missile);
+	window.draw(ammoText);
 	Projectiles::render(window);
 
 }
@@ -550,14 +549,26 @@ void Missile::handle(const sf::Event& e)
 {
 	Projectiles::new_shot();
 	std::cout << state << std::endl;
-	if (state == -1 or state == 0)
+	if( e.key.code == sf::Keyboard::Space)
 	{
-		spawn_projectile();
-		//sight.setScale(0.1,0.1);
-		//sight.setRotation(0.f);
+		if (state == 2)
+		{
+			turn = true;
+			std::cout << "nu sätter vi turn = true i missile med Space vid state = 2 ??" << std::endl;
+		}
+		else 
+		{
+			if (state == -1 or state == 0)
+			{
+			spawn_projectile();
+			//sight.setScale(0.1,0.1);
+			//sight.setRotation(0.f);
 
-	 }
-	Projectiles::handle(e);
+			}
+			Projectiles::handle(e);
+		}
+	}
+
 }
 
 void Missile::shoot_missile()
@@ -587,14 +598,18 @@ void Missile::update(sf::Time dt)
 		//Projectiles::update(dt); 
 		if( state != 2)
 		{
+			if(state == 0)
+			{
+				show_ammo();
+			}
 			std::cout << state << "kolla här nu är vi i statge != 2 i update i missile" << std::endl;
 			Projectiles::update(dt); 
 			return;
 		}
 		std::cout << state << "kolla här state == 3 ? eller 1 eller 0 eller -1" << std::endl;
-		std::cout << direction.x << " Kolla hur snabba domn är wtf" << direction.y << std::endl;
+		//std::cout << direction.x << " Kolla hur snabba domn är wtf" << direction.y << std::endl;
 		turned();
-		std::cout << direction.x << " Kolla hur snabba domn är wtf" << direction.y << std::endl;
+		//std::cout << direction.x << " Kolla hur snabba domn är wtf" << direction.y << std::endl;
 		float speeds = power * 300;
 		missile.move(direction * speeds * dt.asSeconds() );
 		
@@ -649,13 +664,6 @@ void Missile::update(sf::Time dt)
 			}
 		}
 		*/
-		
-
-
-	if(state == 0)
-	{
-		show_ammo();
-	}
 
 }
 

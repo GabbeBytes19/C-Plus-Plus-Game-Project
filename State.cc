@@ -144,7 +144,7 @@ void State::handle(sf::RenderWindow& window, const sf::Event& event)
         }
         else if (id == "Pause")
         {
-            if (event.key.code == sf::Keyboard::Space)
+            if (event.key.code == sf::Keyboard::Enter)
             {
                 int idx = active_state->get_selected_index();
 
@@ -168,7 +168,7 @@ void State::handle(sf::RenderWindow& window, const sf::Event& event)
         }
         else if (id == "Menu")
         {
-            if (event.key.code == sf::Keyboard::Space)
+            if (event.key.code == sf::Keyboard::Enter)
             {
                 if (auto* menu = dynamic_cast<MenuState*>(active_state))
                 {
@@ -541,6 +541,13 @@ MenuState::MenuState(const sf::Vector2u& windowSize, Settings& settings)
     {
         throw runtime_error("Kunde inte ladda font");
     }
+    if(!titlefont.loadFromFile("images/titlefont.ttf"))
+    {
+        throw runtime_error("Kunde inte ladda titelfont");
+    }
+    setup_text(titletext, titlefont, "THE FIGHT OF CORSON", 72, sf::Color::Black);
+    center_origin_text(titletext);
+    titletext.setPosition(static_cast<float>(windowSize.x) / 2.f, static_cast<float>(windowSize.y)*0.15f);
     vector<string> labels{ "New game", "Highscore", "Instructions", "Settings", "Quit"};
     options.clear();
     float y_step = 60.f;
@@ -551,12 +558,7 @@ MenuState::MenuState(const sf::Vector2u& windowSize, Settings& settings)
     for(size_t i = 0; i < labels.size(); ++i)
     {
         sf::Text text;
-        text.setFont(font);
-        text.setString(labels[i]);
-        text.setCharacterSize(32);
-        text.setFillColor(sf::Color::Black);
-
-
+        setup_text(text, font, labels[i], 32, sf::Color::Black);
         center_origin_text(text);
         text.setPosition(
             center_x, start_y + static_cast<float>(i)*y_step);
@@ -597,6 +599,7 @@ void MenuState::render(sf::RenderWindow& window)
     }
     else
     {
+        window.draw(titletext);
 
         for (std::size_t i = 0; i < options.size(); ++i)
         {
@@ -646,10 +649,7 @@ void MenuState::showhighscore()
 {
     highscoresTexts.clear();
     sf::Text title;
-    title.setFont(font);
-    title.setString("Highscore");
-    title.setCharacterSize(36);
-    title.setFillColor(sf::Color::Black);
+    setup_text(title, font, "Highscore", 36, sf::Color::Black);
     center_origin_text(title);
     title.setPosition(static_cast<float>(windowSize.x) / 2.f, 80.f);
     highscoresTexts.push_back(title);
@@ -664,14 +664,9 @@ void MenuState::showhighscore()
         const auto& s = highscore_list[i];
 
         sf::Text line;
-        line.setFont(font);
-        line.setString(std::to_string(i + 1) + ". " + s.player_name + " - " + std::to_string(s.win_score));
-        line.setCharacterSize(28);
-        line.setFillColor(sf::Color::Black);
-
+        setup_text(line, font, std::to_string(i + 1) + ". " + s.player_name + " - " + std::to_string(s.win_score), 28, sf::Color::Black);
         center_origin_text(line);
         line.setPosition(center_x, y_start + static_cast<float>(i) * y_step);
-
         highscoresTexts.push_back(line);
     }
     showhighscore_active = true;
@@ -689,33 +684,22 @@ int MenuState::get_selected_index()
 /////////////////////////////
 GameState::GameState(const sf::Vector2u& windowSize, Settings& settings)
     :State(windowSize, settings), object{} , my_id{"Game"}, proj_collision{false}, backgroundTexture{}, 
-    backgroundSprite{}, current_player{1}
+    backgroundSprite{}, current_player{1}, allowed{false}
 {
     if(!nameFont.loadFromFile("images/font.ttf"))
     {
         throw std::runtime_error("Kunde inte ladda font i GameState");
     }
     //Namn-prompt
-    promptText.setFont(nameFont);
-    promptText.setCharacterSize(32);
-    promptText.setFillColor(sf::Color::Blue);
-    promptText.setString("Enter name for player 1:");
+    setup_text(promptText, nameFont, "Enter name for player 1:", 32, sf::Color::Blue);
     center_origin_text(promptText);
     promptText.setPosition(windowSize.x / 2.f, windowSize.y / 2.f - 50.f);
 
-    inputText.setFont(nameFont);
-    inputText.setCharacterSize(28);
-    inputText.setFillColor(sf::Color::Blue);
-    inputText.setString("");
-    center_origin_text(inputText);
+    setup_text(inputText, nameFont, "", 28, sf::Color::Blue);
     inputText.setPosition(promptText.getPosition().x, promptText.getPosition().y + 40.f);
 
     //GameOver-prompt
-    gameOverText.setFont(nameFont);
-    gameOverText.setCharacterSize(48);
-    gameOverText.setFillColor(sf::Color::Yellow);
-    gameOverText.setString("");
-
+    setup_text(gameOverText, nameFont, "", 48, sf::Color::Yellow);
     center_origin_text(gameOverText);
     gameOverText.setPosition(windowSize.x / 2.f, windowSize.y / 2.f);
 
@@ -975,12 +959,16 @@ void GameState::handle(sf::RenderWindow& /*window*/, const sf::Event& event)
             {
                 //goPause = true;
             }
-            if (event.key.code == sf::Keyboard::Space)
+            if(allowed)
             {
-                proj_collision = false;
-                next_turn();
-                //Vi byter tur genom space
-            }        
+                if (event.key.code == sf::Keyboard::Space)
+                {
+                    proj_collision = false;
+                    next_turn();
+                    //Vi byter tur genom space
+                }  
+            }
+                   
             if (event.key.code == sf::Keyboard::K)
             {
                 cheat_kill_all_players();
@@ -988,10 +976,14 @@ void GameState::handle(sf::RenderWindow& /*window*/, const sf::Event& event)
         }
 
     //object[player_index] -> handle(event);
-        for (GameObjects* obj : object) //tar in alla spel objekt, och skickar med input
+        if(allowed)
         {
-            obj->handle(event); 
+            for (GameObjects* obj : object) //tar in alla spel objekt, och skickar med input
+            {
+                obj->handle(event); 
+            } 
         }
+        
             
         return;
     }
@@ -1015,6 +1007,11 @@ void GameState::generate_map()
 void GameState::collision()
 {
     return;
+}
+
+void GameState::play_allowed()
+{
+    allowed = true;
 }
 
 void GameState::next_turn()
@@ -1063,10 +1060,7 @@ void GameState::check_map_collision(GameObjects* player, GameObjects* obj2)
         {
             float terrainTop = terrain->get_position().y;
             player -> set_position(sf::Vector2f {player->get_position().x, terrainTop});
-            if(auto p = dynamic_cast<Player*>(player))
-            {
-                p->play_allowed();
-            }
+            play_allowed();
            
         }
     }
@@ -1167,7 +1161,13 @@ void GameState::collid_pass_walls(GameObjects* const& act_proj, PassiveWall* con
     {
         if ((act_proj -> return_state()) == 2)
         {
-            std::cout << "vägg träffad"<<std::endl;
+            if (auto curr_proj = dynamic_cast<Projectiles*>(act_proj))
+            {
+                proj_collision = true;
+                curr_proj -> spawn_projectile();
+                next_turn();
+                std::cout << "vägg träffad"<<std::endl;
+            }
         }
     }
 }
@@ -1321,7 +1321,7 @@ void GameState::set_game_over(const string& winnerName)
     game_over = true;
     winner_name = winnerName;
 
-    std::string msg = "Player " + winner_name + "wins!\nPress ENTER to continue";
+    std::string msg = "Player " + winner_name + " wins!\nPress ENTER to continue";
     gameOverText.setString(msg);
 
     center_origin_text(gameOverText);
