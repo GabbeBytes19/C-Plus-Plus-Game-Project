@@ -541,6 +541,13 @@ MenuState::MenuState(const sf::Vector2u& windowSize, Settings& settings)
     {
         throw runtime_error("Kunde inte ladda font");
     }
+    if(!titlefont.loadFromFile("images/titlefont.ttf"))
+    {
+        throw runtime_error("Kunde inte ladda titelfont");
+    }
+    setup_text(titletext, titlefont, "THE FIGHT OF CORSON", 72, sf::Color::Black);
+    center_origin_text(titletext);
+    titletext.setPosition(static_cast<float>(windowSize.x) / 2.f, static_cast<float>(windowSize.y)*0.15f);
     vector<string> labels{ "New game", "Highscore", "Instructions", "Settings", "Quit"};
     options.clear();
     float y_step = 60.f;
@@ -587,6 +594,7 @@ void MenuState::update(sf::Time /*dt*/)
 
 void MenuState::render(sf::RenderWindow& window)
 {
+    window.draw(titletext);
     if(showhighscore_active)
     {
         for(auto& t : highscoresTexts)

@@ -112,6 +112,8 @@ private:
     sf::Texture texture{};
     std::string my_id{};
     sf::Font font{};
+    sf::Font titlefont{};
+    sf::Text titletext;
     std::vector<sf::Text> options{};
     std::vector<sf::Text> highscoresTexts;
     int selected_index = 0;
