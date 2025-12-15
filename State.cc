@@ -144,7 +144,7 @@ void State::handle(sf::RenderWindow& window, const sf::Event& event)
         }
         else if (id == "Pause")
         {
-            if (event.key.code == sf::Keyboard::Space)
+            if (event.key.code == sf::Keyboard::Enter)
             {
                 int idx = active_state->get_selected_index();
 
@@ -168,7 +168,7 @@ void State::handle(sf::RenderWindow& window, const sf::Event& event)
         }
         else if (id == "Menu")
         {
-            if (event.key.code == sf::Keyboard::Space)
+            if (event.key.code == sf::Keyboard::Enter)
             {
                 if (auto* menu = dynamic_cast<MenuState*>(active_state))
                 {
@@ -1345,7 +1345,7 @@ void GameState::set_game_over(const string& winnerName)
     game_over = true;
     winner_name = winnerName;
 
-    std::string msg = "Player " + winner_name + "wins!\nPress ENTER to continue";
+    std::string msg = "Player " + winner_name + " wins!\nPress ENTER to continue";
     gameOverText.setString(msg);
 
     center_origin_text(gameOverText);
