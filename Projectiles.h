@@ -2,6 +2,7 @@
 #include <SFML/System.hpp>
 #include <SFML/Graphics.hpp>
 #include "gameobjects.h"
+#include <vector>
 
 class Projectiles : public GameObjects
 {
@@ -154,6 +155,9 @@ public:
     void show_ammo() override;
     sf::FloatRect bounds() const override;
 
+    void drop_missiles();
+
+
    
 private:
     sf::Sprite drone;
@@ -163,6 +167,15 @@ private:
     sf::Texture drone_texture;
     sf::Texture missile_texture;
     sf::Vector2f drone_pos;
+    
+    sf::Vector2f missile_left_velocity;
+    sf::Vector2f missile_center_velocity;
+    sf::Vector2f missile_right_velocity;
+
+    bool prep_missiles;
+    bool pressed_R;
+
+
 
 };
 
