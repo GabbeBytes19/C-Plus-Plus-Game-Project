@@ -783,16 +783,10 @@ void GameState::setup_players()
 
     players[0]->set_turn(0); // player 1 startar
 
-    player1label.setFont(nameFont);
-    player1label.setString(player1_name);
-    player1label.setCharacterSize(24);
-    player1label.setFillColor(sf::Color::Black);
+    setup_text(player1label, nameFont, player1_name, 24, sf::Color::Black);
     player1label.setPosition(10.f, 10.f);
 
-    player2label.setFont(nameFont);
-    player2label.setString(player2_name);
-    player2label.setCharacterSize(24);
-    player2label.setFillColor(sf::Color::Black);
+    setup_text(player2label, nameFont, player2_name, 24, sf::Color::Black);
     sf::FloatRect b = player2label.getLocalBounds();
     player2label.setOrigin(b.left + b.width, b.top); // origin = övre högra hörnet
     player2label.setPosition(static_cast<float>(windowSize.x) - 10.f, 10.f);
