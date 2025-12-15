@@ -759,23 +759,45 @@ void GameState::setup_players()
     float finalScale = std::max(scaleX, scaleY);
     backgroundSprite.setScale(finalScale, finalScale);
 
-    //Floor
-    sf::Vector2f floorSize{xSize, 40.f};
-    sf::Vector2f floorPos{0.f, ySize - floorSize.y}; // (0, 560)
-    GameObjects* floor = new Floor(floorSize, floorPos);
-    object.push_back(floor);
+    //Floor 
+    load_pattern_file("level.txt");
+    generate_floors();
 
     //Vägg i mitten (ActiveWall)
-    sf::Vector2f wallSize{40.f, 200.f};
-    sf::Vector2f wallPos{
-        (xSize - wallSize.x) / 2.f,                  // centrerad i x
-        ySize - floorSize.y - wallSize.y           // står på golvet
-    };
+    int t = get_type_of_map();
+    float floorHeight = 0.f; 
+
+    if(t == 0)
+    {
+        floorHeight = 40.f;
+    }
+
+    if(t == 1)
+    {
+        floorHeight = 120.f;
+    }
+
+    if(t == 2) 
+    {
+        floorHeight = 50.f;
+    } 
+
+    if(t == 3) 
+    {
+        floorHeight = 40.f;
+    }
+
+    
+    sf::Vector2f wallSize(40.f, 200.f);
+    sf::Vector2f wallPos(
+        (xSize - wallSize.x) / 2.f,
+        ySize - floorHeight - wallSize.y
+    );
+
     GameObjects* midWall = new ActiveWall(wallSize, wallPos);
     object.push_back(midWall);
 
-    //PassiveWall
-
+    //PassiveWalls
     // Vänster vägg
     GameObjects* leftWall = new PassiveWall(
         sf::Vector2f{1.f, ySize},
@@ -1279,34 +1301,6 @@ void GameState::cheat_kill_all_players()
 remove_dead_player(); 
 }
 
-/*void GameState::load_data_from_files_map(const std::string& filename)
-{
-    std::ifstream file(filename);
-    if( !file.is_open())
-    {
-        std::cerr << "Kunde inte öppna fil: " << filename << "\n"; 
-        return; 
-    }
-
-    std::vector<std::string> lines; 
-    std:: string line; 
-
-    while (std::getline(file, line))
-    {
-        lines.push_back(line);
-    }
-
-    if(lines.empty())
-    {
-        std::cout << "Filen är tom: " << filename << "\n";
-        return;
-    }
-
-    //Randominserad siffergenerator
-}
-    */
-
-
 void GameState::set_game_over(const string& winnerName)
 {
     game_over = true;
@@ -1323,3 +1317,98 @@ bool GameState::is_game_over() const
 {
     return game_over;
 }
+
+void GameState::load_pattern_file(const std::string& filename)
+{
+        std::ifstream file(filename);
+    if (!file.is_open())
+    {
+        throw std::runtime_error("Kunde inte öppna banfil: " + filename);
+    }
+
+    patternLines.clear();
+    std::string line;
+    while (std::getline(file, line))
+    {
+        // skippa tomma rader och kommentarer
+        if (line.empty() || line[0] == '#')
+            continue;
+
+        patternLines.push_back(line);
+    }
+
+    if (patternLines.size() % 4 != 0)
+    {
+        throw std::runtime_error("Antal rader i banfilen är inte delbart med 4!");
+    }
+}
+
+bool GameState::parse_pattern_line(const std::string& line,
+                                   char& typeChar,
+                                   sf::Vector2f& size,
+                                   sf::Vector2f& pos)
+{
+    std::stringstream ss(line);
+
+    char colon1, colon2;
+    char paren1, paren2;
+    char comma1, comma2;
+
+    // Förväntat format: A: (w,h): (x,y)
+
+    if (!(ss >> typeChar)) return false;              // A
+    if (!(ss >> colon1) || colon1 != ':') return false;
+
+    if (!(ss >> paren1) || paren1 != '(') return false;
+    if (!(ss >> size.x)) return false;
+    if (!(ss >> comma1) || comma1 != ',') return false;
+    if (!(ss >> size.y)) return false;
+    if (!(ss >> paren2) || paren2 != ')') return false;
+
+    if (!(ss >> colon2) || colon2 != ':') return false;
+
+    if (!(ss >> paren1) || paren1 != '(') return false;
+    if (!(ss >> pos.x)) return false;
+    if (!(ss >> comma2) || comma2 != ',') return false;
+    if (!(ss >> pos.y)) return false;
+    if (!(ss >> paren2) || paren2 != ')') return false;
+
+    return true;
+}
+
+void GameState::generate_floors()
+{
+    if (patternLines.empty()) return;
+    if (patternLines.size() % 4 != 0) return;
+
+    static std::mt19937 rng{ std::random_device{}() };
+    std::uniform_int_distribution<int> dist(0, 3); // 0 = A, 1 = B, 2 = C, 3 = D
+    int offset = dist(rng); 
+    type_of_map = offset;
+
+    std::size_t segments = patternLines.size() / 4;
+
+    for (std::size_t seg = 0; seg < segments; ++seg)
+    {
+        std::size_t lineIndex = seg * 4 + offset;
+
+        char typeChar;
+        sf::Vector2f size;
+        sf::Vector2f pos;
+
+        if (!parse_pattern_line(patternLines[lineIndex], typeChar, size, pos))
+        {
+            continue;
+        }
+
+        GameObjects* floor = new Floor(size, pos);
+        object.push_back(floor);
+    }
+}
+
+int GameState::get_type_of_map() const 
+{
+    return type_of_map;
+}
+
+

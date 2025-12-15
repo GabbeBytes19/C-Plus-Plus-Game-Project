@@ -146,12 +146,20 @@ public:
     void set_game_over(const std::string& winnerName);
     bool is_game_over() const;
     void rearrange_order();
+    void load_pattern_file(const std::string& filename);
+    bool parse_pattern_line(const std::string& line, 
+                            char& typeChar, 
+                            sf::Vector2f& size, 
+                            sf::Vector2f& pos);
+    void generate_floors();
+    int get_type_of_map() const;
 
 private:
     void wallCollision(GameObjects* const& wall, GameObjects* const& player) const;
 
     std::vector<GameObjects*> object {};
     std::vector<GameObjects*> players {};
+    std::vector<std::string> patternLines; 
     void next_turn();
     std::size_t player_index = 0;
     std::string my_id{};
@@ -173,4 +181,6 @@ private:
     bool game_over = false;
     std::string winner_name;
     sf::Text gameOverText;
+    int type_of_map {};
 };
+
