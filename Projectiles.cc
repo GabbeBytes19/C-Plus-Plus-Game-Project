@@ -93,23 +93,34 @@ void Projectiles::setup()
 
 
 void Projectiles::handle(const sf::Event& event)
-{
-	if ( event.type == sf::Event::KeyPressed )
-	{
-		if(ammunition > 0)
-		{
-			if ( event.key.code == sf::Keyboard::Space)
-			{
-				state += 1;
-			}
-			if( event.key.code == sf::Keyboard::Enter)
-			{
+{	
+	std::cout << ammunition << "Ammo i Projectiles::handle" << std::endl;
 
-				turn = true;
-				std::cout << "nu sätter vi turn = true i projectiles" << std::endl;
+		if ( event.type == sf::Event::KeyPressed )
+	
+
+		{	std::cout << ammunition << "nu har vi tryckt på något och kolla vad ammo är" << std::endl;
+			if( ammunition > 0)
+			{
+				if ( event.key.code == sf::Keyboard::Space)
+				{
+					state += 1;
+				}
+				if( event.key.code == sf::Keyboard::Enter)
+				{
+
+					turn = true;
+					std::cout << "nu sätter vi turn = true i projectiles" << std::endl;
+				}
 			}
+			if(ammunition == 0)
+			{
+				state = 0;
+			}
+			
+			
 		}
-	}
+	
 }
 
 void Projectiles::update(sf::Time dt)
@@ -122,7 +133,7 @@ void Projectiles::update(sf::Time dt)
 
 void Projectiles::render(sf::RenderWindow& window)
 {
-	if(state < 2)
+	if(state < 2 and ammunition > 0)
 	{
 		window.draw(sight);
 	}
@@ -247,7 +258,7 @@ if ( state == 0 )
 	    
 	}
 	
-	
+
 	
 	if (state == 2)
 	{	
@@ -268,17 +279,17 @@ if ( state == 0 )
 				fired = true;
 			}
 		
+		projectile_calculate(dt);
+		
 	}
 	
 
 
-	projectile_calculate(dt);
 	
 
 }
 void Projectiles::new_shot()
 {	
-	
 
 	if( state  == -1)
 	{
@@ -288,18 +299,19 @@ void Projectiles::new_shot()
 		x_movement = 0;
 		y_movement = 0;
 	
+		
+			if (player == 1)
+			{	
+				sight.setPosition(player_pos.x,player_pos.y);
 
-		if (player == 1)
-		{	
-			sight.setPosition(player_pos.x,player_pos.y);
+			} 
+			if ( player == 2)
+			{
 
-		} 
-		if ( player == 2)
-		{
+				sight.setPosition(player_pos.x,player_pos.y);
 
-			sight.setPosition(player_pos.x,player_pos.y);
-
-		}
+			}
+		
 
 	}
 
@@ -322,9 +334,11 @@ void Projectiles::fetch_player_pos(sf::Vector2f fetch_pos)
 
 void Projectiles::spawn_projectile()
 {
-
+	if(ammunition > 0)
+	{
 	sprite.setPosition(player_pos.x-20,player_pos.y-20);
 	sight.setPosition(player_pos);
+	}
 
 }
 
@@ -335,7 +349,7 @@ void Projectiles::spawn_projectile()
 
 
 Bomb::Bomb(float deg, float pow,int players)
-    :Projectiles(deg,pow,1,50,30,players)
+    :Projectiles(deg,pow,0,50,30,players)
 {
 
  if (!bomb2_texture.loadFromFile("images/bomb2.png"))
@@ -359,6 +373,7 @@ Bomb::Bomb(float deg, float pow,int players)
     explodes.setScale(10,10);
 
 	//bomb2.setOrigin(size.x/2, size.y/2);
+	std::cout << ammunition << "Ammo i Bomb::Bomb" << std::endl;
 }
 
  void Bomb::render(sf::RenderWindow& window)
@@ -397,7 +412,7 @@ void Bomb::show_ammo()
 void Bomb::update(sf::Time dt)
 {
 	
-	
+	std::cout << ammunition << "Ammo i Bomb::update" << std::endl;
 	Projectiles::update(dt); 
 
 	if( player == 1)
