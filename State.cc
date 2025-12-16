@@ -65,10 +65,7 @@ void State::update(sf::Time dt)
                 settings.getSoundManager().playTrack("game_music", true);
                 gameMusicPlaying = true;
             }
-
         }
-    //if (id == "Game" && active -> return_active_game())
-
     }
     else
     {
@@ -299,7 +296,6 @@ void State::update_data(const std::string& player_name)
             break;
         }
     }
-
     if (!found)
     {
         Score new_score;
@@ -307,7 +303,6 @@ void State::update_data(const std::string& player_name)
         new_score.win_score   = 1;
         highscore_list.push_back(new_score);
     }
-
     sort_data();
     save_data("highscores.txt");
 }
@@ -320,7 +315,6 @@ void State::save_data(const std::string& filename)
         std::cerr << "Kunde inte skriva till highscore-filen: " << filename << "\n";
         return;
     }
-
     for (const auto& s : highscore_list)
     {
         file <<s.player_name<<" "<<s.win_score<<"\n";
@@ -380,32 +374,6 @@ void State::open_instructions()
         text.setPosition(center_x, start_y + static_cast<float>(i)*y_step);
         ilines.push_back(text);
     }
-   /* while (instructionsWindow.isOpen())
-    {
-        sf::Event event;
-        while(instructionsWindow.pollEvent(event))
-        {
-            if(event.type == sf::Event::Closed)
-            {
-                instructionsWindow.close();
-            }
-            if(event.type == sf::Event::KeyPressed)
-            {
-                if(event.key.code == sf::Keyboard::Escape)
-                {
-                    instructionsWindow.close();
-                }
-            }
-        }
-        instructionsWindow.clear();
-        instructionsWindow.draw(sprite);
-        for(const auto& t:textLines)
-        {
-            instructionsWindow.draw(t);
-        }
-        instructionsWindow.display();
-    }
-        */
     instructions_active = true;
 }
 void State::handle_instructions(const sf::Event& event)
@@ -447,7 +415,7 @@ void State::check_win_cond()
                     {
                         Player* winner {game -> return_last_play()};
                         std::string name {winner -> return_player_name()};
-                        std::cout << "spelare" << name << std::endl;
+                        //std::cout << "spelare" << name << std::endl;
                         update_data(name);
                         game -> set_game_over(name);
                         match_won = true; 
@@ -811,24 +779,6 @@ void GameState::setup_players()
     object.push_back(player_3);
     object.push_back(player_4);
 
-    //Bakgrund
-    /*
-    if (!backgroundTexture.loadFromFile("images/background.png"))
-    {
-        throw runtime_error("Kunde inte ladda bakgrund");
-    }
-
-    backgroundSprite.setTexture(backgroundTexture);
-    sf::Vector2u backSize = backgroundTexture.getSize();
-    backgroundSprite.setOrigin(backSize.x / 2.f, backSize.y / 2.f);
-    backgroundSprite.setPosition(xSize / 2, ySize / 2);
-
-    float scaleX = xSize / backSize.x;
-    float scaleY = ySize / backSize.y;
-
-    float finalScale = std::max(scaleX, scaleY);
-    backgroundSprite.setScale(finalScale, finalScale);
-*/
     //Floor 
     load_pattern_file("level.txt");
     generate_floors();
@@ -901,7 +851,6 @@ void GameState::setup_players()
     game_started = true;
      //spelet börjar efter namn
 };
-
 
 GameState::~GameState()
 {
