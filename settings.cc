@@ -3,10 +3,8 @@
 #include <algorithm>
 
 Settings::Settings(SoundManager& sm)
-    :volume(static_cast<int>(sm.getVolume())), soundManager(sm)
-{
-   // soundManager.setVolume(static_cast<float>(volume));
-}
+    :volume(50), soundManager(sm)
+{}
 void Settings::applyLayout(sf::RenderWindow& window, 
                             sf::RectangleShape& track,
                             sf::CircleShape& knob, sf::Text& title, 
