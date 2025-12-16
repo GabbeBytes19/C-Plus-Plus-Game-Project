@@ -27,6 +27,7 @@ State::~State()
 {
     while(!state_stack.empty())
     {
+        delete state_stack.top();
         state_stack.pop();
     }
 };
@@ -150,6 +151,7 @@ void State::handle(sf::RenderWindow& window, const sf::Event& event)
 
                 if (idx == 0)
                 {
+                    delete state_stack.top();
                     state_stack.pop();
                 }
                 else if (idx == 1)
