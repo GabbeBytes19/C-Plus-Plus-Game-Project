@@ -40,6 +40,9 @@ public:
     void update_data(const std::string& player_name);
     void save_data(const std::string& filename);
     void open_instructions();
+    void handle_instructions(const sf::Event& event);
+    void render_instructions(sf::RenderWindow& window);
+    bool instructions_is_open() const;
     static std::string normalize_name(const std::string& s);
     virtual void check_win_cond();
     virtual void center_origin_text(sf::Text& text);
@@ -65,6 +68,10 @@ protected:
     bool quit_requested = false;
     sf::Font font{};
     bool gameMusicPlaying = false;
+    bool instructions_active = false;
+    sf::Texture itexture;
+    sf::Sprite isprite;
+    std::vector<sf::Text> ilines;
 };
 
 class PauseState :public State
