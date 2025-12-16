@@ -26,8 +26,11 @@ void Settings::applyLayout(sf::RenderWindow& window,
 
         //Placerar texter map windowSize
         title.setPosition(trackX, H * 0.18f);
+        title.setFillColor(sf::Color::Black);
         info.setPosition(trackX, H * 0.30f);
+        info.setFillColor(sf::Color::Black);
         valueText.setPosition(trackX, H * 0.72f);
+        valueText.setFillColor(sf::Color::Black);
 
         float t = std::clamp(volume, 0, 100) / 100.f;
         knob.setPosition(trackX + t * trackW, trackY + trackH * 0.5f);
@@ -54,8 +57,8 @@ void Settings::set_volume_sfml(sf::RenderWindow& window)
     sf::CircleShape knob(10.f); //knob = cirkeln man drar i
     knob.setOrigin(10.f, 10.f);
 
-    track.setFillColor(sf::Color(200, 200, 200));
-    knob.setFillColor(sf::Color::White);
+    track.setFillColor(sf::Color(173, 216, 230));
+    knob.setFillColor(sf::Color::Blue);
 
     //kör layout en gång innan justering
     applyLayout(window, track, knob, title, info, valueText);
@@ -100,7 +103,7 @@ void Settings::set_volume_sfml(sf::RenderWindow& window)
 
         valueText.setString("Volym: " + std::to_string(volume) + " %");
 
-        window.clear(sf::Color(30, 30, 30));
+        window.clear(sf::Color::White);
         window.draw(title);
         window.draw(info);
         window.draw(track);

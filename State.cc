@@ -64,7 +64,6 @@ void State::update(sf::Time dt)
         {
             if(!gameMusicPlaying)
             {
-                std::cout << "Startar musik";
                 settings.getSoundManager().playTrack("game_music", true);
                 gameMusicPlaying = true;
             }
@@ -77,7 +76,6 @@ void State::update(sf::Time dt)
     {
         if(gameMusicPlaying)
         {
-            std::cout << "Stoppar musik";
             settings.getSoundManager().stop();
             gameMusicPlaying = false;
         }
@@ -308,10 +306,20 @@ void State::open_instructions()
 {
     sf::RenderWindow instructionsWindow(sf::VideoMode(
         windowSize.x, windowSize.y), "Instructions");
+    if(!texture.loadFromFile("images/background.png"))
+    {
+        throw runtime_error("Kunde inte ladda bakgrund");
+    }
+    sprite.setTexture(texture);
     if(!font.loadFromFile("images/font.ttf"))
     {
         throw runtime_error("Kunde inte ladda font");
     }
+    sf::Vector2u texSize = texture.getSize();
+    float scaleX = static_cast<float>(windowSize.x) / static_cast<float>(texSize.x);
+    float scaleY = static_cast<float>(windowSize.y) / static_cast<float>(texSize.y);
+    sprite.setScale(scaleX, scaleY);
+    sprite.setPosition(0.f, 0.f);
     vector<string> lines{
         "INSTRUCTIONS", "", "Player1 uses button A and D to move forward and backwards and Player2 uses the arrowbuttons", 
         "", "When it's your turn you start by changing position, thereafter you press SPACE to enter the shootingstate",
@@ -341,7 +349,7 @@ void State::open_instructions()
         {
             text.setCharacterSize(baseSize);
         }
-        text.setFillColor(sf::Color::White);
+        text.setFillColor(sf::Color::Black);
         center_origin_text(text);
         text.setPosition(center_x, start_y + static_cast<float>(i)*y_step);
         textLines.push_back(text);
@@ -363,7 +371,8 @@ void State::open_instructions()
                 }
             }
         }
-        instructionsWindow.clear(sf::Color(30, 30, 30));
+        instructionsWindow.clear();
+        instructionsWindow.draw(sprite);
         for(const auto& t:textLines)
         {
             instructionsWindow.draw(t);
@@ -419,10 +428,29 @@ void State::setup_text(sf::Text& text, const sf::Font& font, const std::string& 
 PauseState::PauseState(const sf::Vector2u& windowSize, Settings& settings)
     :State(windowSize, settings), texture{}, my_id{"Pause"}
 {
+    if(!texture.loadFromFile("images/background.png"))
+    {
+        throw runtime_error("Kunde inte ladda bakgrund");
+    }
+    sprite.setTexture(texture);
     if(!font.loadFromFile("images/font.ttf"))
     {
         throw runtime_error("Kunde inte ladda font");
     }
+    if(!titlefont.loadFromFile("images/titlefont.ttf"))
+    {
+        throw runtime_error("Kunde inte ladda titelfont");
+    }
+    sf::Vector2u texSize = texture.getSize();
+    float scaleX = static_cast<float>(windowSize.x) / static_cast<float>(texSize.x);
+    float scaleY = static_cast<float>(windowSize.y) / static_cast<float>(texSize.y);
+    sprite.setScale(scaleX, scaleY);
+    sprite.setPosition(0.f, 0.f);
+    setup_text(titletext, titlefont, "PAUSE", 72, sf::Color(255, 165, 0));
+    titletext.setOutlineColor(sf::Color::Black);
+    titletext.setOutlineThickness(3.f);
+    center_origin_text(titletext);
+    titletext.setPosition(static_cast<float>(windowSize.x) / 2.f, static_cast<float>(windowSize.y)*0.15f);
     vector<string> labels{ "Resume", "Instructions", "Settings", "Go to Menu"};
     options.clear();
     float y_step = 60.f;
@@ -449,6 +477,8 @@ void PauseState::update(sf::Time /*dt*/)
 
 void PauseState::render(sf::RenderWindow& window)
 {
+    window.draw(sprite);
+    window.draw(titletext);
     for (std::size_t i = 0; i < options.size(); ++i)
     {
         if(static_cast<int>(i) == selected_index)
@@ -496,19 +526,31 @@ int PauseState::get_selected_index()
 
 //////////////////////////////
 MenuState::MenuState(const sf::Vector2u& windowSize, Settings& settings)
-    :State(windowSize, settings), texture{}, my_id{"Menu"}
+    :State(windowSize, settings), my_id{"Menu"}
 {
+    if(!mtexture.loadFromFile("images/menu.png"))
+    {
+        throw runtime_error("Kunde inte ladda menybakgrund");
+    }
+    msprite.setTexture(mtexture);
     if(!font.loadFromFile("images/font.ttf"))
     {
         throw runtime_error("Kunde inte ladda font");
     }
-    if(!titlefont.loadFromFile("images/font2.ttf"))
+    if(!titlefont.loadFromFile("images/titlefont.ttf"))
     {
         throw runtime_error("Kunde inte ladda titelfont");
     }
-    setup_text(titletext, titlefont, "THE FIGHT OF CORSON", 72, sf::Color(255, 165, 0));
-    center_origin_text(titletext);
-    titletext.setPosition(static_cast<float>(windowSize.x) / 2.f, static_cast<float>(windowSize.y)*0.15f);
+    sf::Vector2u texSize = mtexture.getSize();
+    float scaleX = static_cast<float>(windowSize.x) / static_cast<float>(texSize.x);
+    float scaleY = static_cast<float>(windowSize.y) / static_cast<float>(texSize.y);
+    msprite.setScale(scaleX, scaleY);
+    msprite.setPosition(0.f, 0.f);
+    setup_text(menutitle, titlefont, "THE FIGHT OF CORSON", 72, sf::Color(255, 165, 0));
+    menutitle.setOutlineColor(sf::Color::Black);
+    menutitle.setOutlineThickness(3.f);
+    center_origin_text(menutitle);
+    menutitle.setPosition(static_cast<float>(windowSize.x) / 2.f, static_cast<float>(windowSize.y)*0.15f);
     vector<string> labels{ "New game", "Highscore", "Instructions", "Settings", "Quit"};
     options.clear();
     float y_step = 60.f;
@@ -537,6 +579,8 @@ void MenuState::render(sf::RenderWindow& window)
 {
     if(showhighscore_active)
     {
+        window.draw(hsprite);
+        window.draw(hstitle);
         for(auto& t : highscoresTexts)
         {
             t.setFillColor(sf::Color::Black);
@@ -545,7 +589,8 @@ void MenuState::render(sf::RenderWindow& window)
     }
     else
     {
-        window.draw(titletext);
+        window.draw(msprite);
+        window.draw(menutitle);
 
         for (std::size_t i = 0; i < options.size(); ++i)
         {
@@ -595,16 +640,45 @@ void MenuState::showhighscore()
 {
     highscoresTexts.clear();
     sf::Text title;
-    setup_text(title, font, "Highscore", 36, sf::Color::Black);
+    if(!htexture.loadFromFile("images/background.png"))
+    {
+        throw runtime_error("Kunde inte ladda bakgrund");
+    }
+    hsprite.setTexture(htexture);
+    sf::Vector2u texSize = htexture.getSize();
+    float scaleX = static_cast<float>(windowSize.x) / static_cast<float>(texSize.x);
+    float scaleY = static_cast<float>(windowSize.y) / static_cast<float>(texSize.y);
+    hsprite.setScale(scaleX, scaleY);
+    hsprite.setPosition(0.f, 0.f);
+
+    setup_text(hstitle, titlefont, "Highscore", 72, sf::Color(255, 165, 0));
+    hstitle.setOutlineColor(sf::Color::Black);
+    hstitle.setOutlineThickness(3.f);
+    center_origin_text(hstitle);
+    hstitle.setPosition(static_cast<float>(windowSize.x) / 2.f, static_cast<float>(windowSize.y)*0.15f);
+    setup_text(title, font, "", 36, sf::Color::Black);
     center_origin_text(title);
     title.setPosition(static_cast<float>(windowSize.x) / 2.f, 80.f);
     highscoresTexts.push_back(title);
     std::size_t max_rows = std::min<std::size_t>(highscore_list.size(), 10);
 
-    float y_start = 140.f;
+    //float y_start = 140.f;
     float y_step  = 40.f;
+    float title_gap = 80.f;
     float center_x = static_cast<float>(windowSize.x) / 2.f;
+    float center_y = static_cast<float>(windowSize.y) / 2.f;
 
+    float list_height = 0.f;
+    if(max_rows > 0)
+    {
+        list_height = static_cast<float>(max_rows -1) * y_step;
+    }
+    float y_start = center_y - list_height / 2.f;
+    float min_start = static_cast<float>(windowSize.y) * 0.15f + title_gap;
+    if(y_start < min_start)
+    {
+        y_start = min_start;
+    }
     for (std::size_t i = 0; i < max_rows; ++i)
     {
         const auto& s = highscore_list[i];
@@ -632,6 +706,23 @@ GameState::GameState(const sf::Vector2u& windowSize, Settings& settings)
     :State(windowSize, settings), object{} , my_id{"Game"}, proj_collision{false}, backgroundTexture{}, 
     backgroundSprite{}, current_player{1}, allowed{false}
 {
+    float xSize = windowSize.x;
+    float ySize = windowSize.y;
+    if (!backgroundTexture.loadFromFile("images/background.png"))
+    {
+        throw runtime_error("Kunde inte ladda bakgrund");
+    }
+
+    backgroundSprite.setTexture(backgroundTexture);
+    sf::Vector2u backSize = backgroundTexture.getSize();
+    backgroundSprite.setOrigin(backSize.x / 2.f, backSize.y / 2.f);
+    backgroundSprite.setPosition(xSize / 2, ySize / 2);
+
+    float scaleX = xSize / backSize.x;
+    float scaleY = ySize / backSize.y;
+
+    float finalScale = std::max(scaleX, scaleY);
+    backgroundSprite.setScale(finalScale, finalScale);
     if(!nameFont.loadFromFile("images/font.ttf"))
     {
         throw std::runtime_error("Kunde inte ladda font i GameState");
@@ -672,9 +763,8 @@ void GameState::setup_players()
     object.push_back(player_3);
     object.push_back(player_4);
 
-    std::cout << "windowSize = " << windowSize.x << "x" << windowSize.y << "\n";
-
     //Bakgrund
+    /*
     if (!backgroundTexture.loadFromFile("images/background.png"))
     {
         throw runtime_error("Kunde inte ladda bakgrund");
@@ -690,7 +780,7 @@ void GameState::setup_players()
 
     float finalScale = std::max(scaleX, scaleY);
     backgroundSprite.setScale(finalScale, finalScale);
-
+*/
     //Floor 
     load_pattern_file("level.txt");
     generate_floors();
@@ -815,6 +905,7 @@ void GameState::render(sf::RenderWindow& window)
 {
     if(!game_started)
     {
+        window.draw(backgroundSprite);
         window.draw(promptText);
         window.draw(inputText);
         return;
@@ -956,7 +1047,6 @@ void GameState::play_allowed()
 void GameState::next_turn()
 {
     int curr_state{players[0] -> return_state()}; //hämtar player state 
-    std::cout << curr_state << std::endl;
     if (proj_collision)
     {
         players[0] -> set_turn(-1); //Reset:ar nuvarande karaktär
@@ -1041,7 +1131,6 @@ void GameState::wallCollision(GameObjects* const& wall, GameObjects* const& play
 
 void GameState::check_proj_collision(GameObjects* act_proj, GameObjects* obj2)
 {
-    //std::cout << proj_collision << std::endl;
     if (!proj_collision)
     {
         if (auto other_player = dynamic_cast<Player*>(obj2))
@@ -1074,8 +1163,6 @@ void GameState::collid_proj_player(GameObjects* const& act_proj , Player* const&
         proj -> spawn_projectile();
         remove_dead_player();
         next_turn();
-        std::cout << "heeej"<<std::endl;
-        //proj_collision = true;
     }
 }
 
@@ -1085,7 +1172,6 @@ void GameState::collid_act_walls(GameObjects* const& act_proj,ActiveWall* const&
     {
         if (auto curr_proj = dynamic_cast<Projectiles*>(act_proj))
         {
-            std::cout << "vi kollerdearar fortfarande"<<std::endl;
             proj_collision = true;
             curr_proj -> spawn_projectile();
             next_turn();
@@ -1104,7 +1190,6 @@ void GameState::collid_pass_walls(GameObjects* const& act_proj, PassiveWall* con
                 proj_collision = true;
                 curr_proj -> spawn_projectile();
                 next_turn();
-                std::cout << "vägg träffad"<<std::endl;
             }
         }
     }
@@ -1153,7 +1238,6 @@ void GameState::remove_dead_player()
                 auto it = std::find(object.begin(), object.end(), victim);
                 if (it != object.end())
                 {
-                    std::cout << "hitta samma"<<std::endl;
                     object.erase(it);
                 }
                 delete play;

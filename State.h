@@ -49,6 +49,8 @@ private:
     bool match_won {};
 
 protected:
+    sf::Sprite sprite{};
+    sf::Texture texture{};
     sf::Vector2u windowSize;
     Settings& settings;
     std::stack<State*> state_stack {};
@@ -78,10 +80,13 @@ public:
 
 private:
     sf::Texture texture{};
+    sf::Sprite sprite{};
     std::string my_id{};
     sf::Font font{};
+    sf::Font titlefont{};
     std::vector<sf::Text> options{};
     int selected_index = 0;
+    sf::Text titletext{};
 };
 
 class MenuState :public State
@@ -98,15 +103,18 @@ public:
     bool showhighscore_active = false;
 
 private:
-    sf::Texture texture{};
+    sf::Texture mtexture{};
+    sf::Sprite msprite{};
+    sf::Texture htexture{};
+    sf::Sprite hsprite{};
     std::string my_id{};
     sf::Font font{};
     sf::Font titlefont{};
-    sf::Text titletext;
     std::vector<sf::Text> options{};
     std::vector<sf::Text> highscoresTexts;
     int selected_index = 0;
-
+    sf::Text menutitle{};
+    sf::Text hstitle{};
 };
 
 class GameState :public State

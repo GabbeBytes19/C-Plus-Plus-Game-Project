@@ -1,0 +1,21 @@
+//////////////////////////////Default_Weapon-Klassen/////////////////////
+ammo 10000000
+dmg 10
+radius 15
+player2 2
+kofotscale1 0.1
+kofotscale2 0.9
+player1 1
+kofotsetpos1 -600
+kofotsetpos2 -100
+ammoorigin 2
+ammorot 90
+state-1 -1
+state0 0
+kofotrot 0.f
+firedt true
+kofotr 0.05
+kofotboost 5
+kofotposx 20
+kofotpos1y -50
+kofotpos2y -90
