@@ -797,8 +797,7 @@ void GameState::update(sf::Time dt)
             {
                 check_map_collision(player,obj2);
                 GameObjects* act_proj{player -> return_active_proj()};
-                check_proj_collision(act_proj,obj2);
-                
+                check_proj_collision(act_proj,obj2);             
             }
         }
        
@@ -1044,7 +1043,11 @@ void GameState::check_proj_collision(GameObjects* act_proj, GameObjects* obj2)
     //std::cout << proj_collision << std::endl;
     if (!proj_collision)
     {
-        if (auto other_player = dynamic_cast<Player*>(obj2))
+        if (auto split = dynamic_cast<Split*>(act_proj))
+        {
+            split_proj_collision(split,obj2);
+        }
+        else if (auto other_player = dynamic_cast<Player*>(obj2))
         {
             collid_proj_player(act_proj,other_player);
         }
@@ -1126,6 +1129,10 @@ void GameState::collid_floor(GameObjects* const& act_proj, Floor* const& floor)
                     next_turn(); 
                 }
             }
+            else if (auto proj = dynamic_cast<Split*>(act_proj))
+            {
+                
+            }
             else
             {
                 if (auto curr_proj = dynamic_cast<Projectiles*>(act_proj))
@@ -1135,6 +1142,19 @@ void GameState::collid_floor(GameObjects* const& act_proj, Floor* const& floor)
                     next_turn();
                 }
             }
+        }
+    }
+}
+
+void GameState::split_proj_collision(Split* const& split, GameObjects* const& obj2)
+{
+
+    std::vector<sf::FloatRect> missile_pos{split -> return_split_pos()};
+    for (sf::FloatRect bounds: missile_pos)
+    {
+        if (bounds.intersects(obj2->bounds()))
+        {
+            std::cout<<"vi kolliderar med en lite bit" << std::endl;
         }
     }
 }

@@ -150,6 +150,8 @@ public:
     void set_turn(int state) override;    
     void spawn_projectile() override;
     void gogogo();
+    std::vector<sf::FloatRect> return_split_pos();
+    //bool collides(GameObjects* const other) const override;
 
     void show_ammo() override;
     sf::FloatRect bounds() const override;

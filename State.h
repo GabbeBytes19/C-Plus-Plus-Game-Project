@@ -15,6 +15,7 @@
 #include "player.h"
 #include "settings.h"
 #include "terrain.h"
+#include "Projectiles.h"
 
 class Setiings;
 
@@ -152,6 +153,8 @@ private:
                             ActiveWall* const& walls);
     void collid_floor(GameObjects* const& act_proj, 
                             Floor* const& floor);
+    void split_proj_collision(Split* const& split,
+                            GameObjects* const& obj2);
 
     std::vector<GameObjects*> object {};
     std::vector<GameObjects*> players {};

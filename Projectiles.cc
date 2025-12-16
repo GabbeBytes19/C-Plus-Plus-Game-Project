@@ -901,7 +901,24 @@ void Split::set_turn(int set_state)
 sf::FloatRect Split::bounds() const
 {
 	return drone.getGlobalBounds();
+
 }
+
+std::vector<sf::FloatRect> Split::return_split_pos()
+{
+	std::vector<sf::FloatRect> missil_position{};
+	missil_position.push_back(missile_left.getGlobalBounds());
+	missil_position.push_back(missile_center.getGlobalBounds());
+	missil_position.push_back(missile_right.getGlobalBounds());
+	return missil_position;
+}
+
+/*
+bool Split::collides(GameObjects* const other) const
+{
+    return bounds().intersects(other->bounds());
+}
+	*/
 
 
 
