@@ -11,8 +11,6 @@
 #include <iostream>
 #include "Projectiles.h"
 
-
-
 using namespace std;
 ////////////////////////////
 State::State(const sf::Vector2u & windowSize, Settings& settings)
@@ -395,12 +393,6 @@ void State::check_win_cond()
                         std::string name {winner -> return_player_name()};
                         std::cout << "spelare" << name << std::endl;
                         update_data(name);
-
-                        /////
-                        //Här kan du implemenera isak
-                        //update_data(name);
-
-                        /////////
                         game -> set_game_over(name);
                         match_won = true; 
                     }
