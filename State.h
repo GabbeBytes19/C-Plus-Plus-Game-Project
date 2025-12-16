@@ -46,7 +46,6 @@ public:
     virtual void setup_text(sf::Text& text, const sf::Font& font, const std::string& str, unsigned int charSize, sf::Color color);
 
 private:
-    int temporar_variabel {}; 
     bool match_won {};
 
 protected:
@@ -61,11 +60,6 @@ protected:
         };
 
     std::vector<Score> highscore_list {};
-    sf::Texture texture{};
-    sf::Sprite sprite{};
-    sf::Vector2f velocity{100.f,0.f};
-    sf::Vector2u position{0,0};
-    bool goPause = false;
     bool quit_requested = false;
     sf::Font font{};
     bool gameMusicPlaying = false;

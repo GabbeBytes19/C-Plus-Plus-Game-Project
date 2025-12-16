@@ -10,17 +10,6 @@ Terrain::Terrain(const sf::Vector2f& size, const sf::Vector2f& position)
 
     shape.setOutlineThickness(1.f);
     shape.setOutlineColor(sf::Color::Black); 
-
-}
-
-void Terrain::handle(const sf::Event& /*event*/) 
-{
-
-}
-
-void Terrain::update(sf::Time /*dt*/) 
-{
-
 }
 
 void Terrain::render(sf::RenderWindow& window) 
