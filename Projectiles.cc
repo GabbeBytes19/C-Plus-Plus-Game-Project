@@ -822,20 +822,8 @@ void Split::show_ammo()
 
 void Split::drop_missiles()
 {
-    //if (has_dropped)
-      //  return;
-
 	if(prep_missiles == true)
 	{
-		sf::Vector2f pos = drone.getPosition();
-
-		/*
-		missile_left_velocity   = {-150.f, 300.f};
-		missile_center_velocity = {   0.f, 300.f};
-		missile_right_velocity  = { 150.f, 300.f};
-
-		*/
-
 		missile_left_velocity.x = std::cos(120);
 		missile_left_velocity.y = std::sin(120);
 
@@ -849,8 +837,26 @@ void Split::drop_missiles()
 		missile_left_velocity.x = std::abs(missile_left_velocity.x);
 		missile_left_velocity.y = std::abs(missile_left_velocity.y);
 
+		missile_center_velocity.x = std::abs(missile_center_velocity.x);
+		missile_center_velocity.y = std::abs(missile_center_velocity.y);
 
-		missile_left.move(missile_left_velocity.x *5, missile_left_velocity.y * 5);
+		missile_right_velocity.x = std::abs(missile_right_velocity.x);
+		missile_right_velocity.y = std::abs(missile_right_velocity.y);
+		if (player == 1)
+		{
+			missile_left.move(missile_left_velocity.x *5, missile_left_velocity.y * 5);
+			missile_center.move(missile_center_velocity.x *5, missile_center_velocity.y *5);
+			missile_right.move(missile_right_velocity.x *5, missile_right_velocity.y *5);
+		}
+		else if (player == 2)
+		{
+			missile_left.move(cos(90)*missile_left_velocity.x *5, sin(90)*missile_left_velocity.y * 5);
+			missile_center.move(cos(90)*missile_center_velocity.x *5, sin(90)*missile_center_velocity.y *5);
+			missile_right.move(cos(90)*missile_right_velocity.x *5, sin(90)*missile_right_velocity.y *5);
+		}
+
+
+		
 	}
 }
 
@@ -862,6 +868,11 @@ void Split::update(sf::Time dt)
 	drop_missiles();
 
     // Drönaren flyger tills missiler släpps
+
+	if(state == 0)
+	{
+		show_ammo();
+	}
 	
     if (!pressed_R)
     {
@@ -899,11 +910,17 @@ void Split::gogogo()
 	{
 		std::cout << "kolla drop är true i SPlit" << std::endl;
 		missile_left.setPosition( drone_poses.x +55,drone_poses.y + 70);
-		missile_left.setRotation(150);
+		missile_left.setRotation(130);
 		missile_center.setPosition( drone_poses.x +55,drone_poses.y + 70);
-		missile_center.setRotation(180);
+		missile_center.setRotation(130);
 		missile_right.setPosition( drone_poses.x +55,drone_poses.y + 70) ;
-		missile_right.setRotation(210);
+		missile_right.setRotation(130);
+		if (player == 2)
+		{
+			missile_left.setRotation(220);
+			missile_center.setRotation(220);
+			missile_right.setRotation(220);
+		}
 		drone.setPosition( drone_poses);
 		prep_missiles = true;
 		drop = false;
