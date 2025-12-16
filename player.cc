@@ -1,15 +1,60 @@
 #include "player.h"
 #include <iostream>
+#include <fstream>
+#include <sstream>
 #include "Projectiles.h"
 
 using namespace std;
 
 Player::Player(float pos_x,float pos_y,int id, string& input_name)
-    :GameObjects{}, velocityX{100.f}, velocityY{0.f}, activeProjectile{}, projectiles{}, 
-    health{100}, texture{}, player_id{id}, active_turn{-1}, stamina{150.f}, onGround{false},
-    health_texture{}, health_sprite{},proj_index{}, name{input_name}
+    :GameObjects{}, velocityX{}, velocityY{0.f}, activeProjectile{}, projectiles{}, 
+    health{}, texture{}, player_id{id}, active_turn{-1}, stamina{}, onGround{false},
+    health_texture{}, health_sprite{},proj_index{}, name{input_name}, original_stam{}
 {
-    if(player_id == 1)
+    ifstream file{"player.txt"};
+    string rad{};
+    string name{};
+    string value{};
+
+    if (!file) 
+    {
+        throw logic_error("Kunde inte öppna filen för players värde");
+    }
+
+    while(getline(file, rad))
+    {
+        stringstream ss{rad};
+        ss >> name >> value;
+        if (name == "velocityX") velocityX = std::stof(value);
+        else if (name == "health") health = std::stoi(value);
+        else if (name == "stamina") stamina = std::stof(value);
+    }
+
+    original_stam = stamina;
+    
+    load_sprites();
+
+    position.x = pos_x;
+    position.y = pos_y;
+
+    sprite.setPosition(position.x, position.y);
+
+    load_projectiles();
+
+    load_health();
+}
+
+Player::~Player()
+{
+    for (auto* proj : projectiles)
+        delete proj;
+
+    projectiles.clear();
+}
+
+void Player::load_sprites()
+{
+        if(player_id == 1)
     {
         if (!texture.loadFromFile("images/player_sprite.png"))
         {
@@ -40,14 +85,10 @@ Player::Player(float pos_x,float pos_y,int id, string& input_name)
     {
         sprite.setScale(-2.f,2.f); 
     }
-    
-    
-    position.x = pos_x;
-    position.y = pos_y;
+}
 
-    sprite.setPosition(position.x, position.y);
-
-
+void Player::load_projectiles() 
+{
     GameObjects* test_bomb{new Bomb(360.f, 0.1f,player_id)};
     GameObjects* test_kofot{new Default_Weapon(360.f, 0.1f,player_id)};
     GameObjects* test_missil{new Missile(360.f, 0.1f,player_id)};
@@ -57,7 +98,10 @@ Player::Player(float pos_x,float pos_y,int id, string& input_name)
     projectiles.push_back(test_kofot);
     projectiles.push_back(test_missil);
     projectiles.push_back(test_split);
-    
+}
+
+void Player::load_health() 
+{
     if (!health_texture.loadFromFile("images/heart_sprite01.png"))
     {
         throw runtime_error("Kunde inte ladda textur (health)");
@@ -72,14 +116,6 @@ Player::Player(float pos_x,float pos_y,int id, string& input_name)
     {
         throw runtime_error("Kunde inte ladda textur (health)");
     }
-}
-
-Player::~Player()
-{
-    for (auto* proj : projectiles)
-        delete proj;
-
-    projectiles.clear();
 }
 
 sf::Vector2f Player::get_position() const
@@ -156,25 +192,9 @@ void Player::updateHealthTexture()
     health_sprite.setTexture(health_texture);
 }
 
-void Player::swap_projectile()
-{
-    return;
-}
-
-void Player::shoot() const
-{
-    return;
-}
-
-void Player::move(sf::Vector2f /*direction*/)
-{
-    return;
-}
-
 void Player::takeDamage(int amount)
 {
     health -= amount;
-    std::cout << health << std::endl;
     updateHealthTexture();
 
 }
@@ -203,7 +223,7 @@ void Player::update(sf::Time dt)
 {
     const float gravity = 981.f;
     float speed {dt.asSeconds() * velocityX};
-
+    
     if (active_turn != -1) //ändrat
     {
         if(stamina > 0)
@@ -251,9 +271,7 @@ void Player::update(sf::Time dt)
             }
         } 
 
-        ///////Nedåt mot Projektil///
         auto* proj = static_cast<Projectiles*>(projectiles[proj_index]);
-        //kanske bättre lösnignar för detta
         sf::Vector2f curr_pos = get_position();
         proj -> fetch_player_pos(curr_pos);
         projectiles[proj_index] ->update(dt);
@@ -301,10 +319,10 @@ void Player::set_turn(int state) //ändrat från bool
     }
     if (active_turn == -1)
     {
-        std::cout << "jag vill veta om vi ändrar turn till -1" << std::endl;
         projectiles[proj_index] -> set_turn(active_turn);
     }
 
+    stamina = original_stam;
 }
 
 int Player::return_state()
