@@ -200,5 +200,6 @@ private:
 
     sf::Sprite kofot;
     sf::Texture kofot_texture;
-
+    float speed_multiplier{};
+    float rotation_speed{};
 };

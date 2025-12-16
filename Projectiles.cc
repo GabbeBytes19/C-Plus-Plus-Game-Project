@@ -404,7 +404,7 @@ void Bomb::spawn_projectile()
 //////////////////////////////Missile-Klassen/////////////////////
 
 Missile::Missile(float deg, float pow,int players)
-    :Projectiles(deg,pow,ammunition,damage,players)
+    :Projectiles(deg,pow,0,0,players)
 {	
 
 	if (!missile_texture.loadFromFile("images/missile.png"))
@@ -797,7 +797,7 @@ void Split::spawn_projectile()
 //////////////////////////////Default_Weapon-Klassen/////////////////////
 
 Default_Weapon::Default_Weapon(float deg, float pow, int players)
-    :Projectiles(deg,pow,10000000,10,players)
+    :Projectiles(deg,pow,0,0,players)
 {
 	if(player == 2)
 	{
@@ -819,6 +819,26 @@ Default_Weapon::Default_Weapon(float deg, float pow, int players)
     	kofot.setScale(0.9,0.9);
 	}
 	
+		std::ifstream file{"Defualt_Weapon.txt"};
+		std::string rad{};
+		std::string name{};
+		std::string value{};
+
+    if (!file) 
+    {
+        throw std::logic_error("Kunde inte öppna filen för Default_Weapon värde");
+    }
+
+    while(getline(file, rad))
+    {
+        std::stringstream ss{rad};
+        ss >> name >> value;
+		if (name == "ammunition") ammunition= std::stoi(value);
+		else if (name == "damage") damage = std::stoi(value);
+		else if (name == "speed_multiplier") speed_multiplier = std::stoi(value);
+		else if(name == "rotation_speed") rotation_speed = std::stof(value);
+
+	}
 	if( player == 1)
 	{
 		
@@ -834,7 +854,9 @@ Default_Weapon::Default_Weapon(float deg, float pow, int players)
 	sf::FloatRect bounds = ammoText.getLocalBounds();
 	ammoText.setOrigin(bounds.width / 2, bounds.height / 2);
 	ammoText.setRotation(90);
+
 }
+
 
 void Default_Weapon::show_ammo()
 {
@@ -864,16 +886,16 @@ void Default_Weapon::update(sf::Time dt)
 
 	if ( fired == true )
 	{
-		kofot.rotate(0.05);
+		kofot.rotate(rotation_speed);
 	}
 
 	if( player == 1)
 	{
-		kofot.move(x_movement*5,y_movement*5);
+		kofot.move(x_movement*speed_multiplier,y_movement*speed_multiplier);
 	}
 	if ( player == 2)
 	{
-		kofot.move(-x_movement*5,-y_movement*5);		
+		kofot.move(-x_movement*speed_multiplier,-y_movement*speed_multiplier);		
 	}
 
 	if(state == 0)
