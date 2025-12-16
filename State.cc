@@ -800,7 +800,6 @@ void GameState::setup_players()
     {
         floorHeight = 40.f;
     }
-
     
     sf::Vector2f wallSize(40.f, 200.f);
     sf::Vector2f wallPos(
@@ -853,7 +852,6 @@ GameState::~GameState()
     settings.getSoundManager().stop();
     for (auto* obj : object)
         delete obj;
-
     object.clear();
 }
 
@@ -879,18 +877,14 @@ void GameState::update(sf::Time dt)
             {
                 check_map_collision(player,obj2);
                 GameObjects* act_proj{player -> return_active_proj()};
-                check_proj_collision(act_proj,obj2);
-                
+                check_proj_collision(act_proj,obj2);             
             }
         }
-       
     }
     for (GameObjects* obj : object) //tar in alla spel objekt, och uppdaterar
     {
         obj->update(dt); 
     }
-    
-    return;
 }
 
 void GameState::render(sf::RenderWindow& window)
@@ -917,7 +911,6 @@ void GameState::render(sf::RenderWindow& window)
         window.draw(overlay);
         window.draw(gameOverText);
     }
-
 }
 
 void GameState::handle(sf::RenderWindow& /*window*/, const sf::Event& event)
@@ -987,17 +980,13 @@ void GameState::handle(sf::RenderWindow& /*window*/, const sf::Event& event)
                 {
                     proj_collision = false;
                     next_turn();
-                    //Vi byter tur genom space
                 }  
-            }
-                   
+            }     
             if (event.key.code == sf::Keyboard::K)
             {
                 cheat_kill_all_players();
             }
         }
-
-    //object[player_index] -> handle(event);
         if(allowed)
         {
             for (GameObjects* obj : object) //tar in alla spel objekt, och skickar med input
@@ -1005,30 +994,7 @@ void GameState::handle(sf::RenderWindow& /*window*/, const sf::Event& event)
                 obj->handle(event); 
             } 
         }
-        
-            
-        return;
     }
-}
-
-void GameState::gameover()
-{
-    return;
-}
-
-void GameState::save_score()
-{
-    return;
-}
-
-void GameState::generate_map()
-{
-    return;
-}
-
-void GameState::collision()
-{
-    return;
 }
 
 void GameState::play_allowed()
@@ -1082,10 +1048,8 @@ void GameState::check_map_collision(GameObjects* player, GameObjects* obj2)
             float terrainTop = terrain->get_position().y;
             player -> set_position(sf::Vector2f {player->get_position().x, terrainTop});
             play_allowed();
-           
         }
     }
-
     if(auto wall = dynamic_cast<ActiveWall*>(obj2))
     {
         if ( player -> collides(wall) )
@@ -1100,7 +1064,6 @@ void GameState::check_map_collision(GameObjects* player, GameObjects* obj2)
             wallCollision(wall, player);
         }
     }
-
 }
 
 void GameState::wallCollision(GameObjects* const& wall, GameObjects* const& player) const
@@ -1125,7 +1088,11 @@ void GameState::check_proj_collision(GameObjects* act_proj, GameObjects* obj2)
 {
     if (!proj_collision)
     {
-        if (auto other_player = dynamic_cast<Player*>(obj2))
+        if (auto split = dynamic_cast<Split*>(act_proj))
+        {
+            split_proj_collision(split,obj2);
+        }
+        else if (auto other_player = dynamic_cast<Player*>(obj2))
         {
             collid_proj_player(act_proj,other_player);
         }
@@ -1213,6 +1180,33 @@ void GameState::collid_floor(GameObjects* const& act_proj, Floor* const& floor)
                 }
             }
         }
+    }
+}
+
+void GameState::split_proj_collision(Split* const& split, GameObjects* const& obj2)
+{
+    if ((split -> return_state()) == 2)
+    {
+        std::vector<sf::FloatRect> missile_pos{split -> return_split_pos()};
+        for (size_t i{}; i < missile_pos.size(); i++)
+        {
+            if (missile_pos[i].intersects(obj2->bounds()))
+            {
+                if (auto other_player = dynamic_cast<Player*>(obj2))
+                {
+                    float taken_damage {split -> area_damage()}; 
+                    other_player->takeDamage(taken_damage); //
+                }
+                split->remove_splits(i);
+            }
+        }
+    }
+    if (split -> return_collision_amount() == 3 or (split->collides(obj2)))
+    {
+        proj_collision = true;
+        split -> spawn_projectile();
+        remove_dead_player();
+        next_turn();
     }
 }
 
