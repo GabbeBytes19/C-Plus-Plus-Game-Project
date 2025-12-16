@@ -1248,26 +1248,60 @@ void GameState::load_pattern_file(const std::string& filename)
 {
     std::ifstream file(filename);
     if (!file.is_open())
-    {
         throw std::runtime_error("Kunde inte öppna banfil: " + filename);
-    }
 
     patternLines.clear();
+
+    // default = random om man inte hittar raden
+    type_of_map = -1000;
+
     std::string line;
     while (std::getline(file, line))
     {
+        // trimma enkel CR (om Windows-radslut råkar smyga in)
+        if (!line.empty() && line.back() == '\r')
+            line.pop_back();
+
         // skippa tomma rader och kommentarer
         if (line.empty() || line[0] == '#')
             continue;
 
+        // specialrad: How_to_generate_map: X
+        // Ex: "How_to_generate_map: -1000"
+        if (line.rfind("How_to_generate_map:", 0) == 0)
+        {
+            std::stringstream ss(line);
+            std::string key;
+            char colon;
+            int value;
+
+            ss >> key >> colon >> value; // key="How_to_generate_map:" (beroende på mellanslag)
+            // robustare:
+            // vi kan istället plocka efter ':' manuellt
+            auto pos = line.find(':');
+            if (pos != std::string::npos)
+            {
+                try {
+                    value = std::stoi(line.substr(pos + 1));
+                    type_of_map = value; // -1000 eller 0..3
+                } catch (...) {
+                    throw std::runtime_error("Fel format på How_to_generate_map-raden: " + line);
+                }
+            }
+            continue; // ska inte in i patternLines
+        }
+
+        // annars är det en vanlig A/B/C/D rad
         patternLines.push_back(line);
     }
 
+    if (patternLines.empty())
+        throw std::runtime_error("Ingen ban-data hittades i filen: " + filename);
+
     if (patternLines.size() % 4 != 0)
-    {
-        throw std::runtime_error("Antal rader i banfilen är inte delbart med 4!");
-    }
+        throw std::runtime_error("Antal rader i banfilen (A/B/C/D) är inte delbart med 4!");
 }
+
 
 bool GameState::parse_pattern_line(const std::string& line,
                                    char& typeChar,
@@ -1308,9 +1342,24 @@ void GameState::generate_floors()
     if (patternLines.size() % 4 != 0) return;
 
     static std::mt19937 rng{ std::random_device{}() };
-    std::uniform_int_distribution<int> dist(0, 3); // 0 = A, 1 = B, 2 = C, 3 = D
-    int offset = dist(rng); 
-    type_of_map = offset;
+    std::uniform_int_distribution<int> dist(0, 3);
+
+    int offset = 0;
+
+    if (type_of_map == -1000)
+    {
+        // random map
+        offset = dist(rng);
+        type_of_map = offset; // spara vilken som faktiskt valdes
+    }
+    else
+    {
+        // manuell map: 0..3
+        if (type_of_map < 0 || type_of_map > 3)
+            throw std::runtime_error("How_to_generate_map måste vara -1000 eller 0..3");
+
+        offset = type_of_map;
+    }
 
     std::size_t segments = patternLines.size() / 4;
 
@@ -1323,15 +1372,12 @@ void GameState::generate_floors()
         sf::Vector2f pos;
 
         if (!parse_pattern_line(patternLines[lineIndex], typeChar, size, pos))
-        {
             continue;
-        }
 
-        GameObjects* floor = new Floor(size, pos);
-        object.push_back(floor);
+        object.push_back(new Floor(size, pos));
     }
-
 }
+
 
 int GameState::get_type_of_map() const 
 {
