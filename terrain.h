@@ -10,8 +10,6 @@ class Terrain : public GameObjects
 public:
     Terrain(const sf::Vector2f& size, const sf::Vector2f& position);
 
-    void handle(const sf::Event& event) override;
-    void update(sf::Time dt) override;
     void render(sf::RenderWindow& window) override;
     sf::FloatRect bounds() const override; 
     sf::Vector2f get_position() const override;
