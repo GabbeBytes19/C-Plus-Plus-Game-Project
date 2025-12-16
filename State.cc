@@ -726,6 +726,8 @@ void GameState::setup_players()
     object.push_back(player_3);
     object.push_back(player_4);
 
+    std::cout << "windowSize = " << windowSize.x << "x" << windowSize.y << "\n";
+
     //Bakgrund
     if (!backgroundTexture.loadFromFile("images/background.png"))
     {
@@ -1323,7 +1325,7 @@ bool GameState::is_game_over() const
 
 void GameState::load_pattern_file(const std::string& filename)
 {
-        std::ifstream file(filename);
+    std::ifstream file(filename);
     if (!file.is_open())
     {
         throw std::runtime_error("Kunde inte öppna banfil: " + filename);
@@ -1407,6 +1409,7 @@ void GameState::generate_floors()
         GameObjects* floor = new Floor(size, pos);
         object.push_back(floor);
     }
+
 }
 
 int GameState::get_type_of_map() const 
