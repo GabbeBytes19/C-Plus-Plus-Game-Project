@@ -5,9 +5,7 @@ Terrain::Terrain(const sf::Vector2f& size, const sf::Vector2f& position)
 {
     shape.setSize(size);
     shape.setPosition(position);
-
     shape.setFillColor(sf::Color(100, 200, 100)); 
-
     shape.setOutlineThickness(1.f);
     shape.setOutlineColor(sf::Color::Black); 
 }

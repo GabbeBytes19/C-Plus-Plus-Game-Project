@@ -155,6 +155,9 @@ public:
     void set_turn(int state) override;    
     void spawn_projectile() override;
     void gogogo();
+    std::vector<sf::FloatRect> return_split_pos();
+    void remove_splits(int index);
+    int return_collision_amount();
 
     void show_ammo() override;
     sf::FloatRect bounds() const override;
@@ -172,12 +175,14 @@ private:
     sf::Texture missile_texture;
     sf::Vector2f drone_pos;
     
+    std::vector<sf::FloatRect> missil_bounds{};
     sf::Vector2f missile_left_velocity;
     sf::Vector2f missile_center_velocity;
     sf::Vector2f missile_right_velocity;
 
     bool prep_missiles;
     bool pressed_R;
+    int collision_amount{0};
 
 
 
