@@ -2,6 +2,7 @@
 #include <SFML/System.hpp>
 #include <SFML/Graphics.hpp>
 #include "gameobjects.h"
+#include <vector>
 
 class Projectiles : public GameObjects
 {
@@ -52,6 +53,7 @@ protected:
     int player;
 
     bool turn;// Lösning så länge
+    bool drop;//Samma här
     
     bool collided;
 
@@ -145,10 +147,16 @@ public:
     void render(sf::RenderWindow& window) override;
     void handle(const sf::Event& e) override; 
     void update(sf::Time dt) override;
+    void set_turn(int state) override;    
     void spawn_projectile() override;
+    void gogogo();
 
     void show_ammo() override;
     sf::FloatRect bounds() const override;
+
+    void drop_missiles();
+
+
    
 private:
     sf::Sprite drone;
@@ -157,6 +165,16 @@ private:
     sf::Sprite missile_right;
     sf::Texture drone_texture;
     sf::Texture missile_texture;
+    sf::Vector2f drone_pos;
+    
+    sf::Vector2f missile_left_velocity;
+    sf::Vector2f missile_center_velocity;
+    sf::Vector2f missile_right_velocity;
+
+    bool prep_missiles;
+    bool pressed_R;
+
+
 
 };
 
