@@ -34,7 +34,7 @@ Projectiles::Projectiles(float deg, float pow, int ammo, float dmg,int players)
 	ammoText.setOutlineColor(sf::Color::Black);
 	ammoText.setFillColor(sf::Color::White);
 }
-bool Projectiles::have_collieded()
+bool Projectiles::have_collieded() const
 {
 	return collided;
 }
@@ -55,7 +55,7 @@ float Projectiles::area_damage()
     return damage;
 }
 
-bool Projectiles::empty_ammo()
+bool Projectiles::empty_ammo() const
 {
 	return ammunition == 0;
 	
@@ -856,6 +856,6 @@ void Default_Weapon::spawn_projectile()
 	Projectiles::spawn_projectile();
 }
 
-/////////////////////////////////////////////////////////////////////////////////////////////
+
 
 

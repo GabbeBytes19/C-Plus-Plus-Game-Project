@@ -12,15 +12,15 @@ public:
     Projectiles(float deg, float pow, int ammo, float dmg,int player);
 
     float area_damage();
-    bool empty_ammo();
+    bool empty_ammo() const;
     void shoot(sf::Time &dt);
     void projectile_calculate(sf::Time &dt );
     void setup();
     void new_shot();
-    int get_ammo();
+    int get_ammo() const;
     
    
-    bool have_collieded();
+    bool have_collieded() const;
     void handle(const sf::Event&) override; 
     void update(sf::Time dt) override;
     void render(sf::RenderWindow& window) override;
@@ -52,7 +52,7 @@ protected:
     int player;
 
 
-    bool drop;//Samma här
+    bool drop;
     
     bool collided;
 
