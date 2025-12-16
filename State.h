@@ -23,9 +23,7 @@ class State
 public:
     State(const sf::Vector2u& windowSize, Settings& settings);
     virtual ~State();
-    virtual void changeState(); //&stack ska tas in 
-    virtual void popState(); //&Stack ska tas in
-    virtual void pushState(); //&Stack ska tas in
+    
     void clear();
     virtual void update(sf::Time dt);
     virtual void render(sf::RenderWindow& window);
@@ -47,7 +45,6 @@ public:
     virtual void center_origin_text(sf::Text& text);
     virtual void setup_text(sf::Text& text, const sf::Font& font, const std::string& str, unsigned int charSize, sf::Color color);
 
-
 private:
     int temporar_variabel {}; 
     bool match_won {};
@@ -56,11 +53,13 @@ protected:
     sf::Vector2u windowSize;
     Settings& settings;
     std::stack<State*> state_stack {};
+
     struct Score
         {
             std::string player_name{};
             int  win_score{};
         };
+
     std::vector<Score> highscore_list {};
     sf::Texture texture{};
     sf::Sprite sprite{};
@@ -80,11 +79,9 @@ public:
     void render(sf::RenderWindow& window) override;
     void handle(sf::RenderWindow& /*window*/, const sf::Event& event) override;  //ref? const?
 
-    void changeState() override; //&stack ska tas in 
-    void popState() override; //&Stack ska tas in
-    void pushState() override; //&Stack ska tas in
     std::string find_id() override;
     int get_selected_index() override;
+
 private:
     sf::Texture texture{};
     std::string my_id{};
@@ -101,13 +98,11 @@ public:
     void render(sf::RenderWindow& window) override;
     void handle(sf::RenderWindow& /*window*/, const sf::Event& event) override;
 
-    void changeState() override; //&stack ska tas in 
-    void popState() override; //&Stack ska tas in
-    void pushState() override; //&Stack ska tas in
     std::string find_id() override;
     int get_selected_index() override;
     void showhighscore();
     bool showhighscore_active = false;
+
 private:
     sf::Texture texture{};
     std::string my_id{};
@@ -129,11 +124,7 @@ public:
     void render(sf::RenderWindow& window) override;
     void handle(sf::RenderWindow& /*window*/, const sf::Event& event) override; 
 
-    void changeState() override; //&stack ska tas in 
-    void popState() override; //&Stack ska tas in
-    void pushState() override; //&Stack ska tas in
     std::string find_id() override;
-
     void gameover();
     void save_score(); //&score
     void generate_map();
@@ -145,7 +136,6 @@ public:
     Player* return_last_play() const;
     bool return_active_game() const;
     void cheat_kill_all_players();
-    //void load_data_from_files_map(const std::string& filename);
     void set_game_over(const std::string& winnerName);
     bool is_game_over() const;
     void play_allowed();
@@ -156,12 +146,18 @@ public:
                             sf::Vector2f& pos);
     void generate_floors();
     int get_type_of_map() const;
+
 private:
-    void wallCollision(GameObjects* const& wall, GameObjects* const& player) const;
-    void collid_proj_player(GameObjects* const& act_proj, Player* const& other_player);
-    void collid_pass_walls(GameObjects* const& act_proj, PassiveWall* const& walls);
-    void collid_act_walls(GameObjects* const& act_proj, ActiveWall* const& walls);
-    void collid_floor(GameObjects* const& act_proj, Floor* const& floor);
+    void wallCollision(GameObjects* const& wall, 
+                        GameObjects* const& player) const;
+    void collid_proj_player(GameObjects* const& act_proj, 
+                            Player* const& other_player);
+    void collid_pass_walls(GameObjects* const& act_proj, 
+                            PassiveWall* const& walls);
+    void collid_act_walls(GameObjects* const& act_proj, 
+                            ActiveWall* const& walls);
+    void collid_floor(GameObjects* const& act_proj, 
+                            Floor* const& floor);
 
     std::vector<GameObjects*> object {};
     std::vector<GameObjects*> players {};
@@ -191,4 +187,3 @@ private:
     int current_player{};
     bool allowed{};
 };
-

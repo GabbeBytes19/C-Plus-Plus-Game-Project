@@ -17,7 +17,6 @@ using namespace std;
 ////////////////////////////
 State::State(const sf::Vector2u & windowSize, Settings& settings)
     :match_won{}, windowSize{windowSize},settings{settings}, highscore_list{}
-    //state_stack{}
 {
     load_data_from_files("highscores.txt");
     sort_data();
@@ -40,8 +39,6 @@ void State::init_game()
     State* play_state = new GameState(windowSize, settings) ; 
     state_stack.push(play_state);
     match_won = false;
-
-    //Ändra win-bool här
 }
 
 void State::pause_game()
@@ -54,26 +51,6 @@ void State:: go_menu()
 {
     State* menu_state = new MenuState(windowSize, settings);
     state_stack.push(menu_state);
-}
-
-void State::changeState()
-{
-    return;
-}
-
-void State::popState()
-{
-    return;
-}
-
-void State::pushState()
-{
-    return;
-}
-
-void State::clear()
-{
-    return;
 }
 
 void State::update(sf::Time dt)
@@ -269,7 +246,6 @@ void State::load_data_from_files(const std::string& filename)
     }
 }
 
-
 void State::sort_data()
 {
     std::sort(highscore_list.begin(), highscore_list.end(),
@@ -312,8 +288,6 @@ void State::update_data(const std::string& player_name)
     sort_data();
     save_data("highscores.txt");
 }
-
-
 
 void State::save_data(const std::string& filename)
 {
@@ -468,21 +442,6 @@ PauseState::PauseState(const sf::Vector2u& windowSize, Settings& settings)
     selected_index = 0;
 };
 
-void PauseState::changeState()
-{
-    return;
-}
-
-void PauseState::popState()
-{
-    return;
-}
-
-void PauseState::pushState()
-{
-    return;
-}
-
 void PauseState::update(sf::Time /*dt*/) 
 {
     return;
@@ -568,21 +527,6 @@ MenuState::MenuState(const sf::Vector2u& windowSize, Settings& settings)
     }
     selected_index = 0;
 };
-
-void MenuState::changeState()
-{
-    return;
-}
-
-void MenuState::popState()
-{
-    return;
-}
-
-void MenuState::pushState()
-{
-    return;
-}
 
 void MenuState::update(sf::Time /*dt*/)
 {
@@ -827,21 +771,6 @@ GameState::~GameState()
         delete obj;
 
     object.clear();
-}
-
-void GameState::changeState()
-{
-    return;
-}
-
-void GameState::popState()
-{
-    return;
-}
-
-void GameState::pushState()
-{
-    return;
 }
 
 void GameState::update(sf::Time dt)
@@ -1205,13 +1134,11 @@ void GameState::collid_floor(GameObjects* const& act_proj, Floor* const& floor)
                     proj -> spawn_projectile();
                     next_turn(); 
                 }
-                std::cout << "golv träffad"<<std::endl;
             }
             else
             {
                 if (auto curr_proj = dynamic_cast<Projectiles*>(act_proj))
                 {
-                    std::cout << "vi kollerdearar fortfarande"<<std::endl;
                     proj_collision = true;
                     curr_proj -> spawn_projectile();
                     next_turn();
@@ -1220,7 +1147,6 @@ void GameState::collid_floor(GameObjects* const& act_proj, Floor* const& floor)
         }
     }
 }
- 
 
 void GameState::remove_dead_player()
 {
@@ -1241,12 +1167,6 @@ void GameState::remove_dead_player()
                 }
                 delete play;
                 players.erase(players.begin() + i);
-                /*
-                Jag tar för tillfället inte hänsyn till vilken spelare som dör
-                eftersom vi turordningen just nu bara iterarar över spelarena och 
-                inte vilket Id de tillhör så dödar du rätt gubbe kan det bli din 
-                tur igen
-                */
                 continue; // vi ökar inte i här
             }
         }
@@ -1325,7 +1245,7 @@ bool GameState::is_game_over() const
 
 void GameState::load_pattern_file(const std::string& filename)
 {
-        std::ifstream file(filename);
+    std::ifstream file(filename);
     if (!file.is_open())
     {
         throw std::runtime_error("Kunde inte öppna banfil: " + filename);
