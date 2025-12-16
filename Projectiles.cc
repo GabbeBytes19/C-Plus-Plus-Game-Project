@@ -93,11 +93,11 @@ void Projectiles::setup()
 
 void Projectiles::handle(const sf::Event& event)
 {	
-	std::cout << ammunition << "Ammo i Projectiles::handle" << std::endl;
+	//std::cout << ammunition << "Ammo i Projectiles::handle" << std::endl;
 
 	if ( event.type == sf::Event::KeyPressed )
 
-		{	std::cout << ammunition << "nu har vi tryckt på något och kolla vad ammo är" << std::endl;
+		{	//std::cout << ammunition << "nu har vi tryckt på något och kolla vad ammo är" << std::endl;
 			if( ammunition > 0)
 			{
 				if ( event.key.code == sf::Keyboard::Space)
@@ -272,7 +272,7 @@ void Projectiles::shoot(sf::Time &dt)
 			v_x = std::cos(radius_angle) * power*50;
 			
 			ammunition -= 1;
-			std::cout <<   ammunition <<"nu prinvar vi ammunution här nere vid shhot" << std::endl;
+			//std::cout <<   ammunition <<"nu prinvar vi ammunution här nere vid shhot" << std::endl;
 			fired = true;
 		}
 		
@@ -370,7 +370,7 @@ Bomb::Bomb(float deg, float pow,int players)
     explodes.setScale(10,10);
 
 	//bomb2.setOrigin(size.x/2, size.y/2);
-	std::cout << ammunition << "Ammo i Bomb::Bomb" << std::endl;
+	//std::cout << ammunition << "Ammo i Bomb::Bomb" << std::endl;
 }
 
  void Bomb::render(sf::RenderWindow& window)
@@ -409,7 +409,7 @@ void Bomb::show_ammo()
 void Bomb::update(sf::Time dt)
 {
 	
-	std::cout << ammunition << "Ammo i Bomb::update" << std::endl;
+	//std::cout << ammunition << "Ammo i Bomb::update" << std::endl;
 	Projectiles::update(dt); 
 
 	if( player == 1)
@@ -433,8 +433,8 @@ void Bomb::update(sf::Time dt)
 
 void Bomb::bounce()
 {
-	std::cout << has_bounced << std::endl;
-	std::cout << floor_hit << std::endl;
+	//std::cout << has_bounced << std::endl;
+	//std::cout << floor_hit << std::endl;
 
 	has_bounced = false;
 	floor_hit += 1;
@@ -555,7 +555,7 @@ void Missile::render(sf::RenderWindow& window)
 void Missile::handle(const sf::Event& e)
 {
 	Projectiles::new_shot();
-	std::cout << state << std::endl;
+	//std::cout << state << std::endl;
 	if( e.key.code == sf::Keyboard::Space)
 	{
 		if (state == 2)
@@ -676,7 +676,7 @@ void Missile::turned()
 {	
 	if( turn == true)
 	{	
-		std::cout << "kolla turn blev true och vi står i missile" << std::endl;
+		//std::cout << "kolla turn blev true och vi står i missile" << std::endl;
 		float dive = 2.5f;
 		if(player == 1)
 		{

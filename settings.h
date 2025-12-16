@@ -15,7 +15,7 @@ public:
     int getVolume() const;
 
 private:
-    int volume = 100;
+    int volume;
     SoundManager& soundManager;
 };
 
