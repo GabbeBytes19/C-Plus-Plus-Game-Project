@@ -1,0 +1,3 @@
+velocityX 100.f
+health 100
+stamina 150.f

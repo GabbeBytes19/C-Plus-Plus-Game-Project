@@ -12,13 +12,12 @@ class Player : public GameObjects
 public:
     Player(float pos_x, float pos_y, int id, std::string& input_name);
     ~Player();
-    void swap_projectile();
-    void shoot() const;
-    void move(sf::Vector2f direction);
-    void takeDamage(int amount);
+
     void handle(const sf::Event& event) override;
     void update(sf::Time dt) override;
     void render(sf::RenderWindow& window) override;
+
+    void takeDamage(int amount);
     void set_turn(int state) override; //ändat bool
     sf::FloatRect bounds() const override;
     sf::Vector2f get_position() const override;
@@ -32,10 +31,13 @@ public:
     std::string return_player_name() const;
     int return_player_id() const;
     void set_proj_state(int input_state) const;
-    void play_allowed();
     
 
 private:
+    void load_sprites();
+    void load_projectiles();
+    void load_health();
+
     float velocityX{};
     float velocityY{};
     int activeProjectile{};
@@ -51,7 +53,7 @@ private:
     sf::Sprite health_sprite{};
     int proj_index{};
     std::string name{};
-    bool allowed{};
+    float original_stam{};
 };
 
 #endif
