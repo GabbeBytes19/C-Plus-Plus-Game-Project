@@ -106,8 +106,7 @@ private:
 
     int floor_hit{0};
     bool exploding{false};
-    float explosionTime{0.f};
-
+    
 };
 
 class Missile : public Projectiles
@@ -128,13 +127,17 @@ private:
     sf::Texture missile_texture;
 
     sf::Vector2f direction;
-    float angle;
-    bool turn{false};
-    bool has_been_true{false};
-
+    float angle{};
+    bool turn{};
+    bool has_been_true{};
+    float spawn_angle_P1{};
+    float spawn_angle_P2{};
+    float dive{};
+    float speed_missile{};
    
 
-  
+
+    
     
 };
 

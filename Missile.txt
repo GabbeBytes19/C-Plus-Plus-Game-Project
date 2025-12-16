@@ -1,0 +1,9 @@
+turn false
+ammunition 2
+damage 35
+has_been_true false 
+angle 0.f 
+dive 2.5f
+speed_missile 300
+spawn_angle_P1 45
+spawn_angle_P2 315

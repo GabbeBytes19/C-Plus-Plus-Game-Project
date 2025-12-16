@@ -8,6 +8,9 @@
 #include <math.h>
 #include <numbers>
 #include <random>
+#include <sstream>
+#include <fstream>
+
 
 /////////////////////////Projectiles-Klassen//////////////////////////////////
 Projectiles::Projectiles(float deg, float pow, int ammo, float dmg,int players)
@@ -65,11 +68,9 @@ void Projectiles::setup()
 
 void Projectiles::handle(const sf::Event& event)
 {	
-	//std::cout << ammunition << "Ammo i Projectiles::handle" << std::endl;
-
 	if ( event.type == sf::Event::KeyPressed )
 
-		{	//std::cout << ammunition << "nu har vi tryckt på något och kolla vad ammo är" << std::endl;
+		{	
 			if( ammunition > 0)
 			{
 				if ( event.key.code == sf::Keyboard::Space)
@@ -403,12 +404,61 @@ void Bomb::spawn_projectile()
 //////////////////////////////Missile-Klassen/////////////////////
 
 Missile::Missile(float deg, float pow,int players)
-    :Projectiles(deg,pow,2,35,players)
-{
+    :Projectiles(deg,pow,ammunition,damage,players)
+{	
 
 	if (!missile_texture.loadFromFile("images/missile.png"))
     {
 	std::cout << "Fel:" << std::endl;
+    }
+
+
+	std::ifstream file{"Missile.txt"};
+    std::string rad{};
+    std::string name{};
+    std::string value{};
+
+    if (!file) 
+    {
+        throw std::logic_error("Kunde inte öppna filen för Misseiles värde");
+    }
+
+    while(getline(file, rad))
+    {
+        std::stringstream ss{rad};
+        ss >> name >> value;
+		if (name == "ammunition") ammunition= std::stoi(value);
+		else if (name == "damage") damage = std::stoi(value);
+		else if (name == "dive") dive = std::stof(value);
+		else if (name == "speed_missile") speed_missile = std::stoi(value);
+		else if (name == "spawn_angle_P1") spawn_angle_P1 = std::stoi(value);
+		else if (name == "spawn_angle_P2") spawn_angle_P2 = std::stoi(value);
+		else if (name == "turn") 
+		{
+			if(value == "false")
+			{
+				turn = false;
+			}
+			else
+			{
+				turn = true;
+			}
+
+		}
+
+		else if(name == "has_been_true") 
+		{
+			if(value == "false")
+				{
+					has_been_true = false;
+				}
+				else
+				{
+					has_been_true = true;
+				}
+		}
+		else if(name == "angle") angle = std::stoi(value);
+
     }
 	missile.setTexture(missile_texture);
     missile.setScale(0.1,0.1);
@@ -479,7 +529,7 @@ void Missile::update(sf::Time dt)
 		}
 		turned();	
 		
-		float speeds = power * 300;
+		float speeds = power * speed_missile;
 		missile.move(direction * speeds * dt.asSeconds() );
 		
 		angle = std::atan2(direction.y, direction.x) * 180.f / 3.14159f;
@@ -506,7 +556,7 @@ void Missile::turned()
 {	
 	if( turn == true)
 	{	std::cout << "kolla turn blev true och vi står i missile" << std::endl;
-		float dive = 2.5f;
+		//float dive = 2.5f;
 		if(player == 1)
 		{
 			direction.x = dive;
@@ -514,7 +564,7 @@ void Missile::turned()
 		} 
 		else if( player == 2)
 		{
-			direction.x = -1*dive;
+			direction.x = -dive;
 			direction.y = dive;
 		}	
 	}
@@ -554,11 +604,11 @@ void Missile::spawn_projectile()
 	{
 		if (player == 1) 
 		{
-			missile.setRotation(45);
+			missile.setRotation(spawn_angle_P1);
 		}
 		if(player == 2)
 		{
-			missile.setRotation(315);
+			missile.setRotation(spawn_angle_P2);
 		}
 	}
 	shoot_missile();
