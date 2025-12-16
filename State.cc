@@ -64,7 +64,6 @@ void State::update(sf::Time dt)
         {
             if(!gameMusicPlaying)
             {
-                std::cout << "Startar musik";
                 settings.getSoundManager().playTrack("game_music", true);
                 gameMusicPlaying = true;
             }
@@ -77,7 +76,6 @@ void State::update(sf::Time dt)
     {
         if(gameMusicPlaying)
         {
-            std::cout << "Stoppar musik";
             settings.getSoundManager().stop();
             gameMusicPlaying = false;
         }
@@ -498,15 +496,27 @@ int PauseState::get_selected_index()
 MenuState::MenuState(const sf::Vector2u& windowSize, Settings& settings)
     :State(windowSize, settings), texture{}, my_id{"Menu"}
 {
+    if(!texture.loadFromFile("images/menu.png"))
+    {
+        throw runtime_error("Kunde inte ladda menybakgrund");
+    }
+    sprite.setTexture(texture);
     if(!font.loadFromFile("images/font.ttf"))
     {
         throw runtime_error("Kunde inte ladda font");
     }
-    if(!titlefont.loadFromFile("images/font2.ttf"))
+    if(!titlefont.loadFromFile("images/titlefont.ttf"))
     {
         throw runtime_error("Kunde inte ladda titelfont");
     }
+    sf::Vector2u texSize = texture.getSize();
+    float scaleX = static_cast<float>(windowSize.x) / static_cast<float>(texSize.x);
+    float scaleY = static_cast<float>(windowSize.y) / static_cast<float>(texSize.y);
+    sprite.setScale(scaleX, scaleY);
+    sprite.setPosition(0.f, 0.f);
     setup_text(titletext, titlefont, "THE FIGHT OF CORSON", 72, sf::Color(255, 165, 0));
+    titletext.setOutlineColor(sf::Color::Black);
+    titletext.setOutlineThickness(3.f);
     center_origin_text(titletext);
     titletext.setPosition(static_cast<float>(windowSize.x) / 2.f, static_cast<float>(windowSize.y)*0.15f);
     vector<string> labels{ "New game", "Highscore", "Instructions", "Settings", "Quit"};
@@ -545,6 +555,7 @@ void MenuState::render(sf::RenderWindow& window)
     }
     else
     {
+        window.draw(sprite);
         window.draw(titletext);
 
         for (std::size_t i = 0; i < options.size(); ++i)
@@ -671,8 +682,6 @@ void GameState::setup_players()
     players.push_back(player_4);
     object.push_back(player_3);
     object.push_back(player_4);
-
-    std::cout << "windowSize = " << windowSize.x << "x" << windowSize.y << "\n";
 
     //Bakgrund
     if (!backgroundTexture.loadFromFile("images/background.png"))
@@ -956,7 +965,6 @@ void GameState::play_allowed()
 void GameState::next_turn()
 {
     int curr_state{players[0] -> return_state()}; //hämtar player state 
-    std::cout << curr_state << std::endl;
     if (proj_collision)
     {
         players[0] -> set_turn(-1); //Reset:ar nuvarande karaktär
@@ -1041,7 +1049,6 @@ void GameState::wallCollision(GameObjects* const& wall, GameObjects* const& play
 
 void GameState::check_proj_collision(GameObjects* act_proj, GameObjects* obj2)
 {
-    //std::cout << proj_collision << std::endl;
     if (!proj_collision)
     {
         if (auto other_player = dynamic_cast<Player*>(obj2))
@@ -1074,8 +1081,6 @@ void GameState::collid_proj_player(GameObjects* const& act_proj , Player* const&
         proj -> spawn_projectile();
         remove_dead_player();
         next_turn();
-        std::cout << "heeej"<<std::endl;
-        //proj_collision = true;
     }
 }
 
@@ -1085,7 +1090,6 @@ void GameState::collid_act_walls(GameObjects* const& act_proj,ActiveWall* const&
     {
         if (auto curr_proj = dynamic_cast<Projectiles*>(act_proj))
         {
-            std::cout << "vi kollerdearar fortfarande"<<std::endl;
             proj_collision = true;
             curr_proj -> spawn_projectile();
             next_turn();
@@ -1104,7 +1108,6 @@ void GameState::collid_pass_walls(GameObjects* const& act_proj, PassiveWall* con
                 proj_collision = true;
                 curr_proj -> spawn_projectile();
                 next_turn();
-                std::cout << "vägg träffad"<<std::endl;
             }
         }
     }
@@ -1153,7 +1156,6 @@ void GameState::remove_dead_player()
                 auto it = std::find(object.begin(), object.end(), victim);
                 if (it != object.end())
                 {
-                    std::cout << "hitta samma"<<std::endl;
                     object.erase(it);
                 }
                 delete play;
