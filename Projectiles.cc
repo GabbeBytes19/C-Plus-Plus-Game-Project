@@ -569,7 +569,7 @@ void Missile::spawn_projectile()
 
 
 Split::Split(float deg, float pow,int players)
-    :Projectiles(deg,pow,5,20,15,players), prep_missiles{false}, pressed_R{false}
+    :Projectiles(deg,pow,5,20,players), prep_missiles{false}, pressed_R{false}
 {
 
 	if (!drone_texture.loadFromFile("images/drone.png"))
