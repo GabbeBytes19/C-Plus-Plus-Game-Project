@@ -9,10 +9,9 @@ class Projectiles : public GameObjects
 
 public:
 
-    Projectiles(float deg, float pow, int ammo, float dmg, float r,int player);
+    Projectiles(float deg, float pow, int ammo, float dmg,int player);
 
     float area_damage();
-    //float virtual area_damage();
     bool empty_ammo();
     void shoot(sf::Time &dt);
     void projectile_calculate(sf::Time &dt );
@@ -52,12 +51,12 @@ protected:
     bool fired{false};
     int player;
 
-    bool turn;// Lösning så länge
+
     bool drop;//Samma här
     
     bool collided;
 
-    bool zero_ammo{false};
+    
 
 
     sf::Sprite sight;
@@ -95,7 +94,7 @@ public:
     void spawn_projectile() override;
     void give_bounce(sf::Time dt);
     void explode();
-    bool has_bounced;
+    bool has_bounced{false};
 
     void show_ammo() override;
 private:
@@ -106,7 +105,7 @@ private:
     sf::Texture explodes_texture;
 
     int floor_hit{0};
-    bool exploding;
+    bool exploding{false};
     float explosionTime{0.f};
 
 };
@@ -129,6 +128,9 @@ private:
     sf::Texture missile_texture;
 
     sf::Vector2f direction;
+    float angle;
+    bool turn{false};
+    bool has_been_true{false};
 
    
 
