@@ -76,8 +76,7 @@ void Projectiles::set_position(const sf::Vector2f& /*new_pos*/)
 
 float Projectiles::area_damage()
 {
-
-    return 10.0f;
+    return damage;
 }
 
 bool Projectiles::empty_ammo()
@@ -176,7 +175,7 @@ void Projectiles::shoot(sf::Time &dt)
 {
 
 	//std::cout << ammunition << "KOLLA HÄR PRINTAR VI AMMOT" << std::endl;
-if ( state == 0 )
+	if ( state == 0 )
 	{
 			
 	    if ( degree < 280 )
@@ -262,20 +261,20 @@ if ( state == 0 )
 	{	
 		
 
-			sight.setScale(1,1);
+		sight.setScale(1,1);
 
-			if ( fired == false)
-			{
-				float pi = 3.14159265358979323846;
-				float real_angle = 360 - degree;
-				float radius_angle = real_angle * pi/ 180.f;
-				v_y = std::sin(radius_angle) * power*50;
-				v_x = std::cos(radius_angle) * power*50;
-				
-				ammunition -= 1;
-				std::cout <<   ammunition <<"nu prinvar vi ammunution här nere vid shhot" << std::endl;
-				fired = true;
-			}
+		if ( fired == false)
+		{
+			float pi = 3.14159265358979323846;
+			float real_angle = 360 - degree;
+			float radius_angle = real_angle * pi/ 180.f;
+			v_y = std::sin(radius_angle) * power*50;
+			v_x = std::cos(radius_angle) * power*50;
+			
+			ammunition -= 1;
+			std::cout <<   ammunition <<"nu prinvar vi ammunution här nere vid shhot" << std::endl;
+			fired = true;
+		}
 		
 		projectile_calculate(dt);
 		
@@ -347,7 +346,7 @@ void Projectiles::spawn_projectile()
 
 
 Bomb::Bomb(float deg, float pow,int players)
-    :Projectiles(deg,pow,5,50,30,players)
+    :Projectiles(deg,pow,4,15,30,players)
 {
 
  if (!bomb2_texture.loadFromFile("images/bomb2.png"))
@@ -503,13 +502,6 @@ void Bomb::give_bounce(sf::Time dt)
 
 }
 
-
-float Bomb::area_damage()
-{
-	return 50;
-
-}
-
 void Bomb::set_turn(int set_state)
 {
 	state = set_state;
@@ -529,7 +521,7 @@ void Bomb::spawn_projectile()
 //////////////////////////////Missile-Klassen/////////////////////
 
 Missile::Missile(float deg, float pow,int players)
-    :Projectiles(deg,pow,5,30,20,players)
+    :Projectiles(deg,pow,2,35,20,players)
 {
 
 	if (!missile_texture.loadFromFile("images/missile.png"))
@@ -539,7 +531,7 @@ Missile::Missile(float deg, float pow,int players)
 
 
 	missile.setTexture(missile_texture);
-    missile.setScale(0.15,0.15);
+    missile.setScale(0.1,0.1);
     //missile.setPosition(20,540);
 	//missile.setRotation(90); //Tog bort kolla lite
 
@@ -569,7 +561,6 @@ void Missile::handle(const sf::Event& e)
 		if (state == 2)
 		{
 			turn = true;
-			std::cout << "nu sätter vi turn = true i missile med Space vid state = 2 ??" << std::endl;
 		}
 		else 
 		{
@@ -617,11 +608,9 @@ void Missile::update(sf::Time dt)
 			{
 				show_ammo();
 			}
-			std::cout << state << "kolla här nu är vi i statge != 2 i update i missile" << std::endl;
 			Projectiles::update(dt); 
 			return;
 		}
-		std::cout << state << "kolla här state == 3 ? eller 1 eller 0 eller -1" << std::endl;
 		//std::cout << direction.x << " Kolla hur snabba domn är wtf" << direction.y << std::endl;
 		turned();
 		//std::cout << direction.x << " Kolla hur snabba domn är wtf" << direction.y << std::endl;
@@ -682,11 +671,6 @@ void Missile::update(sf::Time dt)
 
 }
 
-float Missile::area_damage()
-{
-	return 30;
-
-}
 
 void Missile::turned()
 {	
@@ -725,8 +709,16 @@ sf::FloatRect Missile::bounds() const
 void Missile::spawn_projectile()
 { 
 	sf::Vector2u size = missile_texture.getSize();
-	missile.setOrigin(size.x / 2, size.y / 2);
-	missile.setPosition(player_pos.x,player_pos.y-80);
+	missile.setOrigin(size.x/2, size.y/2);
+	if(player == 1)
+	{
+		missile.setPosition(player_pos.x+40,player_pos.y-60);
+	}
+	else
+	{
+		missile.setPosition(player_pos.x-40,player_pos.y-60);
+	}
+	
 
 	if( fired == false)
 	{
@@ -749,7 +741,7 @@ void Missile::spawn_projectile()
 
 
 Split::Split(float deg, float pow,int players)
-    :Projectiles(deg,pow,5,20,15,players)
+    :Projectiles(deg,pow,3,20,15,players)
 {
 
 	if (!drone_texture.loadFromFile("images/drone.png"))
@@ -882,10 +874,7 @@ void Split::split_fire()
 	//skapa 3 missiler, ge dem olika vinklar, sätta deras utgångsposition till drönarens position, skjuta dem neråt
 }
 */
-float Split::area_damage()
-{
-	return 20;
-}
+
 sf::FloatRect Split::bounds() const
 {
 	return drone.getGlobalBounds();
@@ -955,14 +944,6 @@ void Default_Weapon::show_ammo()
 {
 	sf::Vector2f projPos{kofot.getPosition()};
 	ammoText.setPosition(projPos.x, projPos.y);
-}
-
-
-
-
-float Default_Weapon::area_damage()
-{
-	return 20;
 }
 
 void Default_Weapon::render(sf::RenderWindow& window)

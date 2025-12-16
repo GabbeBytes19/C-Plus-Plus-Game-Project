@@ -10,7 +10,7 @@ public:
 
     Projectiles(float deg, float pow, int ammo, float dmg, float r,int player);
 
-    float virtual area_damage();
+    float area_damage();
     //float virtual area_damage();
     bool empty_ammo();
     void shoot(sf::Time &dt);
@@ -85,7 +85,6 @@ class Bomb :public Projectiles
 public:
     Bomb(float deg, float pow, int player);
     void bounce();
-    float area_damage() override;
     void render(sf::RenderWindow& window) override;
     void handle(const sf::Event&) override; 
     void update(sf::Time dt) override;
@@ -114,7 +113,6 @@ class Missile : public Projectiles
 {
 public:
     Missile(float deg, float pow,int player);
-    float area_damage() override;
     void render(sf::RenderWindow& window) override;
     void handle(const sf::Event& e) override; 
     void update(sf::Time dt) override;
@@ -144,7 +142,6 @@ public:
     bool have_splitted();
     sf::Vector2f get_split_position();
     void split_fire();
-    float area_damage() override;
     void render(sf::RenderWindow& window) override;
     void handle(const sf::Event& e) override; 
     void update(sf::Time dt) override;
@@ -168,7 +165,6 @@ class Default_Weapon : public Projectiles
 
 public:
     Default_Weapon(float deg, float pow,int player);
-    float area_damage() override;
     void render(sf::RenderWindow& window) override;
     void handle(const sf::Event& e) override; 
     void update(sf::Time dt) override;

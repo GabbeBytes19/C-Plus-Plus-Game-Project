@@ -1146,8 +1146,7 @@ void GameState::collid_proj_player(GameObjects* const& act_proj , Player* const&
     {
         auto* proj = static_cast<Projectiles*>(act_proj);
         float taken_damage {proj -> area_damage()};
-        // other_player->takeDamage(taken_damage);
-        other_player->takeDamage(200);
+        other_player->takeDamage(taken_damage);
         proj_collision = true;
         proj -> spawn_projectile();
         remove_dead_player();

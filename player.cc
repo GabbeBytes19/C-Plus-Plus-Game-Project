@@ -6,7 +6,7 @@ using namespace std;
 
 Player::Player(float pos_x,float pos_y,int id, string& input_name)
     :GameObjects{}, velocityX{100.f}, velocityY{0.f}, activeProjectile{}, projectiles{}, 
-    health{100}, texture{}, player_id{id}, active_turn{-1}, stamina{1000000.f}, onGround{false},
+    health{100}, texture{}, player_id{id}, active_turn{-1}, stamina{150.f}, onGround{false},
     health_texture{}, health_sprite{},proj_index{}, name{input_name}
 {
     if(player_id == 1)
@@ -46,8 +46,6 @@ Player::Player(float pos_x,float pos_y,int id, string& input_name)
     position.y = pos_y;
 
     sprite.setPosition(position.x, position.y);
-
-   
 
 
     GameObjects* test_bomb{new Bomb(360.f, 0.1f,player_id)};
@@ -260,6 +258,17 @@ void Player::update(sf::Time dt)
         proj -> fetch_player_pos(curr_pos);
         projectiles[proj_index] ->update(dt);
     }
+    if(active_turn == 1)
+    {
+        if(player_id == 1)
+        {
+            sprite.setScale(2.f,2.f);
+        }
+        else if(player_id == 2)
+        {
+            sprite.setScale(-2.f,2.f);
+        }
+    }
 
     if(!onGround)
     {
@@ -295,7 +304,6 @@ void Player::set_turn(int state) //ändrat från bool
         std::cout << "jag vill veta om vi ändrar turn till -1" << std::endl;
         projectiles[proj_index] -> set_turn(active_turn);
     }
-    stamina = 1000110.f;
 
 }
 
