@@ -785,12 +785,6 @@ void GameState::update(sf::Time dt)
     {
         return;
     }
-   //sf::Vector2f old_position {(players[player_index] -> get_position())};
-    if (goPause)
-    {
-        std::cout << "Lösningar för att komma till menu" << std::endl;
-    }
-
     for (auto& obj1 : object)
     {
         for (auto& obj2 : object )
@@ -904,10 +898,6 @@ void GameState::handle(sf::RenderWindow& /*window*/, const sf::Event& event)
     {
         if (event.type == sf::Event::KeyPressed)
         {
-            if (event.key.code == sf::Keyboard::Escape)
-            {
-                //goPause = true;
-            }
             if(allowed)
             {
                 if (event.key.code == sf::Keyboard::Space)
