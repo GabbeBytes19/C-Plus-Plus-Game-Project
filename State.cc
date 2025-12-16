@@ -83,14 +83,37 @@ void State::update(sf::Time dt)
 
 void State::render(sf::RenderWindow& window)
 {
+    if(settings.isOpen())
+    {
+        settings.render(window);
+        return;
+    }
     state_stack.top() -> render(window);
-    return;
+    if(instructions_active)
+    {
+        render_instructions(window);
+        return;
+    }
 }
 
 void State::handle(sf::RenderWindow& window, const sf::Event& event)
 {
     if (state_stack.empty())
     {
+        return;
+    }
+    if (settings.isOpen())
+    {
+        settings.handle(window, event);
+        if(event.type == sf::Event::Resized)
+        {
+            settings.applyLayout(window);
+        }
+        return;
+    }
+    if(instructions_active)
+    {
+        handle_instructions(event);
         return;
     }
 
@@ -129,11 +152,13 @@ void State::handle(sf::RenderWindow& window, const sf::Event& event)
                 }
                 else if (idx == 1)
                 {
-                    active_state->open_instructions();
+                    this->open_instructions();
+                    return;
                 }
                 else if (idx == 2)
                 {
-                    settings.set_volume_sfml(window);
+                    settings.open(window);
+                    return;
                 }
                 else if (idx == 3)
                 {
@@ -166,11 +191,13 @@ void State::handle(sf::RenderWindow& window, const sf::Event& event)
                         }
                         else if (idx == 2)
                         {
-                            active_state->open_instructions();
+                            this -> open_instructions();
+                            return;
                         }
                         else if (idx == 3)
                         {
-                            settings.set_volume_sfml(window);
+                            settings.open(window);
+                            return;
                         }
                         else if (idx == 4)
                         {
@@ -299,25 +326,27 @@ void State::save_data(const std::string& filename)
         file <<s.player_name<<" "<<s.win_score<<"\n";
     }
 }
+bool State::instructions_is_open() const
+{
+    return instructions_active;
+}
 
 void State::open_instructions()
 {
-    sf::RenderWindow instructionsWindow(sf::VideoMode(
-        windowSize.x, windowSize.y), "Instructions");
-    if(!texture.loadFromFile("images/background.png"))
+    if(!itexture.loadFromFile("images/background.png"))
     {
         throw runtime_error("Kunde inte ladda bakgrund");
     }
-    sprite.setTexture(texture);
+    isprite.setTexture(itexture);
     if(!font.loadFromFile("images/font.ttf"))
     {
         throw runtime_error("Kunde inte ladda font");
     }
-    sf::Vector2u texSize = texture.getSize();
+    sf::Vector2u texSize = itexture.getSize();
     float scaleX = static_cast<float>(windowSize.x) / static_cast<float>(texSize.x);
     float scaleY = static_cast<float>(windowSize.y) / static_cast<float>(texSize.y);
-    sprite.setScale(scaleX, scaleY);
-    sprite.setPosition(0.f, 0.f);
+    isprite.setScale(scaleX, scaleY);
+    isprite.setPosition(0.f, 0.f);
     vector<string> lines{
         "INSTRUCTIONS", "", "Player1 uses button A and D to move forward and backwards and Player2 uses the arrowbuttons", 
         "", "When it's your turn you start by changing position, thereafter you press SPACE to enter the shootingstate",
@@ -328,8 +357,7 @@ void State::open_instructions()
         "If you press Escape you Pause the game, and if you want to quit you press escape, then go to main menu and then click on Quit in the menu options", "", 
         "To exit Game Intructions: press Escape", "To --cheat-kill-- player2 press buttom k"
     };
-    vector <sf::Text> textLines;
-    textLines.reserve(lines.size());
+    ilines.reserve(lines.size());
     float center_x = static_cast<float>(windowSize.x) / 2.f;
     float start_y = static_cast<float>(windowSize.y) * 0.15f;
     unsigned int baseSize = 24;
@@ -350,9 +378,9 @@ void State::open_instructions()
         text.setFillColor(sf::Color::Black);
         center_origin_text(text);
         text.setPosition(center_x, start_y + static_cast<float>(i)*y_step);
-        textLines.push_back(text);
+        ilines.push_back(text);
     }
-    while (instructionsWindow.isOpen())
+   /* while (instructionsWindow.isOpen())
     {
         sf::Event event;
         while(instructionsWindow.pollEvent(event))
@@ -376,6 +404,34 @@ void State::open_instructions()
             instructionsWindow.draw(t);
         }
         instructionsWindow.display();
+    }
+        */
+    instructions_active = true;
+}
+void State::handle_instructions(const sf::Event& event)
+{
+    if(!instructions_active)
+    {
+        return;
+    }
+    if(event.type == sf::Event::KeyPressed)
+    {
+        if(event.key.code == sf::Keyboard::Escape)
+        {
+            instructions_active = false;
+        }
+    }
+}
+void State::render_instructions(sf::RenderWindow& window)
+{
+    if(!instructions_active)
+    {
+        return;
+    }
+    window.draw(isprite);
+    for(const auto& t: ilines)
+    {
+        window.draw(t);
     }
 }
 
