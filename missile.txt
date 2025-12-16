@@ -1,0 +1,26 @@
+//////////////////////////////Missile-Klassen/////////////////////
+ammo 2
+dmg 35
+radius 20
+missilescale 0.1
+ammopos -60.f
+state2 2
+turnt true
+state-1 -1
+state0 0
+pi 3.14159f
+halfcircle 180.f
+player2 2
+player1 1
+speed 300
+dirybigger_than 0
+missileRotation90f 90.f
+missileRotation360 360
+missilehalfrotate 180
+dive_const 2.5f
+turnf false
+missileorigin 2
+missileposx 40
+missileposy 60
+missileRotation45 45
+missileRotation315 315

@@ -1,0 +1,26 @@
+//////////////////////////////Bomb-Klassen/////////////////////
+ammo 4
+dmg 15
+radius 30
+bomb2scale 0.05
+explodesOrigin 2.f
+explodesscale 10
+state-1 -1
+state0 0
+bomb2pos-50 -50
+bomb2move 5
+player1 1
+player2 2
+floorhit1 1 
+bomb2pos-70 -70
+v_ypos 0.6
+v_xpos 0.8
+floorhit2 2
+bomb2pos-40 -40
+floorhit3 3
+bomb2pos-1000 -1000
+explodingt true
+has_bouncedt true
+gravity 9.82
+y_mov 0.5
+bomb2pos-55 -55

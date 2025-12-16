@@ -1,0 +1,47 @@
+/////////////////////////Projectiles-Klassen//////////////////////////////////
+speed 0.1f
+oscillatef false
+width false
+state -1
+sightOriginx 0
+sightOriginy 1/2
+spriteScale 0.05
+ammotextSize 24
+ammotextThickness 2.f
+empty_ammo 0
+state_update 1
+ammunition0 0
+state0 0
+state2 2
+ammunition0 0
+gravity 20.f
+player1 1
+y_mov -1
+y_mov_cal 0.5
+player2 2
+degree_less_than 280
+degree_more_than 360
+oscillatet true
+sightRotation 180.f
+state1 1
+power_less_than 0.5
+widthf false
+powerplus 0.001
+power_more_than 1.5
+widtht true
+sightscaley 1
+sightscalex 1
+firedf false
+pi 3.14159265358979323846
+real_angle 360
+v_y 50
+ammunition1 1
+firedt true
+state-1 -1
+v_x0 0
+v_y0 0
+x_movement0 0
+y_movement0 0
+spritepos -20
+
+
