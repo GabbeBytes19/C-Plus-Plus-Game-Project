@@ -99,6 +99,7 @@ public:
 
 private:
     sf::Texture texture{};
+    sf::Sprite sprite{};
     std::string my_id{};
     sf::Font font{};
     sf::Font titlefont{};
