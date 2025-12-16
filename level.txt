@@ -1,4 +1,7 @@
-# format: size(x,y): pos(x,y) 
+# format: size(x,y): pos(x,y)
+How_to_generate_map: 1
+# -1000 = random map, 0 = map_A, 1 = map_B, 2 = map_C, 3 = map_D
+
 # Segment 0
 A: (120,50): (0,1030)
 B: (200,40): (0,1040)
@@ -11,7 +14,7 @@ B: (150,20): (200,1060)
 C: (100,50): (400,1030)
 D: (250,40): (80,1040)
 
-# Segment 2
+# Segment 2s
 A: (140,60): (320,1020)
 B: (80,30): (350,1050)
 C: (80,40): (500,1040)
