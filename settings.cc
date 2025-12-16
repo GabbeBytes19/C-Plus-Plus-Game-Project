@@ -7,37 +7,13 @@ Settings::Settings(SoundManager& sm)
 {
    // soundManager.setVolume(static_cast<float>(volume));
 }
-
-void Settings::set_volume_sfml(sf::RenderWindow& window)
-{
-    sf::Font font;
-    if (!font.loadFromFile("images/font.ttf")) // byt till din font
-        return;
-
-    //Sparar nuvarande volym så man kan ångra med esc
-    int originalVolume = volume;
-    //ser till att volym ligger mellan 0 och 100
-    volume = std::clamp(volume, 0, 100);
-    soundManager.setVolume(static_cast<float>(volume));
-
-    //Variabel som håller koll på om vi reglerar ljduet
-    bool dragging = false;
-
-    //Ritar text
-    sf::Text title("Set volume", font, 28);
-    sf::Text info("Drag the slider / Left/right. Enter=OK  Esc=Cancel", font, 16);
-    sf::Text valueText("", font, 20);
-
-    sf::RectangleShape track; //track = själva baren/linjen
-    sf::CircleShape knob(10.f); //knob = cirkeln man drar i
-    knob.setOrigin(10.f, 10.f);
-
-    //Hjälpfunktion
-    //Körs i början, om fönstrets strl ändras och efter volumändring (så knob hamnar rätt)
-    auto applyLayout = [&]()
+void Settings::applyLayout(sf::RenderWindow& window, 
+                            sf::RectangleShape& track,
+                            sf::CircleShape& knob, sf::Text& title, 
+                            sf::Text& info, sf::Text& valueText)
     {
         //Läser fönstrets strl
-        const auto ws = window.getSize();
+        const sf::Vector2u ws = window.getSize();
         const float W = static_cast<float>(ws.x);
         const float H = static_cast<float>(ws.y);
 
@@ -59,8 +35,32 @@ void Settings::set_volume_sfml(sf::RenderWindow& window)
         knob.setPosition(trackX + t * trackW, trackY + trackH * 0.5f);
     };
 
+void Settings::set_volume_sfml(sf::RenderWindow& window)
+{
+    sf::Font font;
+    if (!font.loadFromFile("images/font.ttf")) // byt till din font
+        return;
+
+    //Sparar nuvarande volym så man kan ångra med esc
+    int originalVolume = volume;
+    //ser till att volym ligger mellan 0 och 100
+    volume = std::clamp(volume, 0, 100);
+    soundManager.setVolume(static_cast<float>(volume));
+
+    //Ritar text
+    sf::Text title("Set volume", font, 28);
+    sf::Text info("Drag the slider / Left/right. Enter=OK  Esc=Cancel", font, 16);
+    sf::Text valueText("", font, 20);
+
+    sf::RectangleShape track; //track = själva baren/linjen
+    sf::CircleShape knob(10.f); //knob = cirkeln man drar i
+    knob.setOrigin(10.f, 10.f);
+
+    track.setFillColor(sf::Color(200, 200, 200));
+    knob.setFillColor(sf::Color::White);
+
     //kör layout en gång innan justering
-    applyLayout();
+    applyLayout(window, track, knob, title, info, valueText);
 
     while (window.isOpen())
     {
@@ -71,7 +71,7 @@ void Settings::set_volume_sfml(sf::RenderWindow& window)
                 window.close();
 
             if (e.type == sf::Event::Resized)
-                applyLayout();
+                applyLayout(window, track, knob, title, info, valueText);
 
             if (e.type == sf::Event::KeyPressed)
             {
@@ -89,13 +89,13 @@ void Settings::set_volume_sfml(sf::RenderWindow& window)
                 {
                     volume = std::max(0, volume - 1);
                     soundManager.setVolume(static_cast<float>(volume));
-                    applyLayout();
+                    applyLayout(window, track, knob, title, info, valueText);
                 }
                 if (e.key.code == sf::Keyboard::Right)
                 {
                     volume = std::min(100, volume + 1);
                     soundManager.setVolume(static_cast<float>(volume));
-                    applyLayout();
+                    applyLayout(window, track, knob, title, info, valueText);
                 }
             }
         }
@@ -111,25 +111,6 @@ void Settings::set_volume_sfml(sf::RenderWindow& window)
         window.display();
     }
 }
-
-/*
-
-    std::cout << "Ange volym: ";
-    int newVolume{};
-    if(!(std::cin >> newVolume))
-    {
-        std::cin.clear();
-        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
-        std::cerr << "Ogiltig inmatning, behålller volym: " << volume <<std::endl;
-        return;
-    }
-    newVolume = std::clamp(newVolume, 0, 100);
-    volume = newVolume;
-
-    soundManager.setVolume(static_cast<float>(volume));
-    std::cout << "Volym satt till: " << volume << std::endl;
-}
-    */
 
 SoundManager& Settings::getSoundManager()
 {
