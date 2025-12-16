@@ -893,12 +893,6 @@ void Split::update(sf::Time dt)
 
 }
 
-
-float Split::area_damage()
-{
-	return 20;
-}
-
 void Split::set_turn(int set_state)
 {
 	state = set_state;
