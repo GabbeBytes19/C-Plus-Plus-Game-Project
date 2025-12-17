@@ -615,10 +615,10 @@ void Missile::spawn_projectile()
 
 
 Split::Split(float deg, float pow,int players)
-    :Projectiles(deg,pow,5,20,players), prep_missiles{false}, pressed_R{false}
+    :Projectiles(deg,pow,2,20,players), prep_missiles{false}, pressed_R{false}
 {
 
-	if (!drone_texture.loadFromFile("images/drone.png"))
+	if (!drone_texture.loadFromFile("images/drone2.png"))
     {
 		std::cout << "Fel:" << std::endl;
     }
@@ -833,7 +833,7 @@ void Split::spawn_projectile()
 {   
 	collision_amount = 0;
 	pressed_R = false;
-	drone.setPosition(player_pos.x,player_pos.y -170);
+	drone.setPosition(player_pos.x,player_pos.y-60);
 	Projectiles::spawn_projectile();
 }
 
