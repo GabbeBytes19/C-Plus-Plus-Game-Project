@@ -18,7 +18,8 @@ public:
     void setup();
     void new_shot();
     int get_ammo() const;
-    
+    bool parseBool(const std::string& value);
+
    
     bool have_collieded() const;
     void handle(const sf::Event&) override; 
@@ -29,7 +30,6 @@ public:
     
     sf::Vector2f get_position() const override;
     void set_position(const sf::Vector2f& new_pos) override;
-    void set_turn(int state) override;
     int return_state() override;
 
     void virtual spawn_projectile();
@@ -42,37 +42,33 @@ protected:
     float power;
     int ammunition;
     float damage;
-    float radius;
-
-    float speed;
-    bool oscillate;
-    bool width;
+    float speed{};
+    bool oscillate{};
+    bool width{};
     int state;
-    bool fired{false};
-    int player;
-
-
-    bool drop;
     
+
+    int player;
+   
+    sf::Sprite sight;
+    sf::Texture texture;
+    sf::Sprite sprite;
+    bool drop;
     bool collided;
 
     
-
-
-    sf::Sprite sight;
-
-    sf::Texture texture;
-
-
-    sf::Sprite sprite;
-
-    float v_y{0};
-	float v_x{0};
-    float x_movement{0};
-	float y_movement{0};
-    float y_movement_no_gravitation{0};
+    float spriteScale{};
+    int ammotextSize{};
+    float ammotextThickness{};
+    float gravity{};
+    float pi{};
+    bool fired{};
+    float v_y{};
+	float v_x{};
+    float x_movement{};
+	float y_movement{};
+    float y_movement_no_gravitation{};
     sf::Vector2f player_pos{}; 
-
     sf::Font font{};
 	sf::Text ammoText{};
   
@@ -106,7 +102,14 @@ private:
 
     int floor_hit{0};
     bool exploding{false};
-    
+    int ammo{};
+    int dmg{};
+    float bomb2scale{};
+    int explodesscale{};
+    float v_ypos{};
+    float v_xpos{};
+    int bomb2pos{};
+    float gravity{};    
 };
 
 class Missile : public Projectiles
@@ -180,9 +183,16 @@ private:
     sf::Vector2f missile_center_velocity;
     sf::Vector2f missile_right_velocity;
 
-    bool prep_missiles;
-    bool pressed_R;
+    bool prep_missiles{};
+    bool pressed_R{};
     int collision_amount{0};
+    float dronescale{};
+    float missilelcrscale{};
+    int lvelo{};
+    int cvelo{};
+    int rvelo{};
+    int moveangle{};
+    int outofrange{};
 
 
 
