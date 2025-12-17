@@ -2,19 +2,45 @@
 #include <limits>
 #include <algorithm>
 
+using namespace std;
 Settings::Settings(SoundManager& sm)
-    :volume(50), soundManager(sm)
+    :volume(50), originalVolume(50), soundManager(sm)
 {}
-void Settings::applyLayout(sf::RenderWindow& window, 
-                            sf::RectangleShape& track,
-                            sf::CircleShape& knob, sf::Text& title, 
-                            sf::Text& info, sf::Text& valueText)
+void Settings::setup_text(sf::Text& text, const sf::Font& font, const std::string& str, unsigned int charSize, sf::Color color)
+{
+    text.setFont(font);
+    text.setString(str);
+    text.setCharacterSize(charSize);
+    text.setFillColor(color);
+}
+void Settings::center_origin_text(sf::Text& text)
+{
+    sf::FloatRect bounds = text.getLocalBounds();
+    text.setOrigin(bounds.left + bounds.width / 2.f,
+    bounds.top + bounds.height / 2.f);
+}
+void Settings::applyLayout(sf::RenderWindow& window)
     {
+        if(!texture.loadFromFile("images/background.png"))
+        {
+            throw runtime_error("Kunde inte ladda bakgrund");
+        }
+        sprite.setTexture(texture);
         //Läser fönstrets strl
         const sf::Vector2u ws = window.getSize();
         const float W = static_cast<float>(ws.x);
         const float H = static_cast<float>(ws.y);
 
+        sf::Vector2u texSize = texture.getSize();
+        sprite.setScale(W / texSize.x, H / texSize.y);
+        sprite.setPosition(0.f, 0.f);
+
+        setup_text(titletext, titlefont, "SETTINGS", 72, sf::Color(255, 165, 0));
+        titletext.setOutlineColor(sf::Color::Black);
+        titletext.setOutlineThickness(3.f);
+        center_origin_text(titletext);
+        titletext.setPosition(W / 2.f, H*0.15f);
+        
         //Justerar size på slider-spåret
         const float trackW = std::max(260.f, W * 0.70f);
         const float trackH = 6.f;
@@ -31,86 +57,94 @@ void Settings::applyLayout(sf::RenderWindow& window,
         info.setFillColor(sf::Color::Black);
         valueText.setPosition(trackX, H * 0.72f);
         valueText.setFillColor(sf::Color::Black);
+        valueText.setOutlineThickness(3.f);
+        valueText.setOutlineColor(sf::Color::White);
 
         float t = std::clamp(volume, 0, 100) / 100.f;
         knob.setPosition(trackX + t * trackW, trackY + trackH * 0.5f);
     };
 
-void Settings::set_volume_sfml(sf::RenderWindow& window)
+void Settings::open(sf::RenderWindow& window)
 {
-    sf::Font font;
     if (!font.loadFromFile("images/font.ttf")) // byt till din font
-        return;
-
-    //Sparar nuvarande volym så man kan ångra med esc
-    int originalVolume = volume;
+    {
+        throw runtime_error("Kunde inte ladda font");
+    }
+    if(!texture.loadFromFile("images/background.png"))
+    {
+        throw runtime_error("Kunde inte ladda bakgrund");
+    }
+    sprite.setTexture(texture);
+    if(!titlefont.loadFromFile("images/titlefont.ttf"))
+    {
+        throw runtime_error("Kunnde inte ladda titelfont");
+    }
+    originalVolume = volume;
     //ser till att volym ligger mellan 0 och 100
     volume = std::clamp(volume, 0, 100);
     soundManager.setVolume(static_cast<float>(volume));
+    setup_text(title, font, "Set volume", 28, sf::Color::Black);
+    setup_text(info, font, "Change volume=Left/right. Enter=OK  Esc=Cancel", 20, sf::Color::Black);
+    setup_text(valueText, font, "", 24, sf::Color::Black);
 
-    //Ritar text
-    sf::Text title("Set volume", font, 28);
-    sf::Text info("Drag the slider / Left/right. Enter=OK  Esc=Cancel", font, 16);
-    sf::Text valueText("", font, 20);
-
-    sf::RectangleShape track; //track = själva baren/linjen
-    sf::CircleShape knob(10.f); //knob = cirkeln man drar i
     knob.setOrigin(10.f, 10.f);
-
     track.setFillColor(sf::Color(173, 216, 230));
     knob.setFillColor(sf::Color::Blue);
 
+    active = true;
     //kör layout en gång innan justering
-    applyLayout(window, track, knob, title, info, valueText);
+    applyLayout(window);
+}
 
-    while (window.isOpen())
+void Settings::handle(sf::RenderWindow& window, const sf::Event& e)
+{
+    if(!active)
     {
-        sf::Event e{};
-        while (window.pollEvent(e))
-        {
-            if (e.type == sf::Event::Closed)
-                window.close();
-
-            if (e.type == sf::Event::Resized)
-                applyLayout(window, track, knob, title, info, valueText);
-
-            if (e.type == sf::Event::KeyPressed)
-            {
-                if (e.key.code == sf::Keyboard::Escape)
-                {
-                    volume = originalVolume;
-                    soundManager.setVolume(static_cast<float>(volume));
-                    return;
-                }
-                if (e.key.code == sf::Keyboard::Enter)
-                {
-                    return;
-                }
-                if (e.key.code == sf::Keyboard::Left)
-                {
-                    volume = std::max(0, volume - 1);
-                    soundManager.setVolume(static_cast<float>(volume));
-                    applyLayout(window, track, knob, title, info, valueText);
-                }
-                if (e.key.code == sf::Keyboard::Right)
-                {
-                    volume = std::min(100, volume + 1);
-                    soundManager.setVolume(static_cast<float>(volume));
-                    applyLayout(window, track, knob, title, info, valueText);
-                }
-            }
-        }
-
-        valueText.setString("Volym: " + std::to_string(volume) + " %");
-
-        window.clear(sf::Color::White);
-        window.draw(title);
-        window.draw(info);
-        window.draw(track);
-        window.draw(knob);
-        window.draw(valueText);
-        window.display();
+        return;
     }
+    if (e.type == sf::Event::KeyPressed)
+    {
+        if (e.key.code == sf::Keyboard::Escape)
+        {
+            volume = originalVolume;
+            soundManager.setVolume(static_cast<float>(volume));
+            active = false;
+        }
+        if (e.key.code == sf::Keyboard::Enter)
+        {
+            active = false;
+        }
+        if (e.key.code == sf::Keyboard::Left)
+        {
+            volume = std::max(0, volume - 1);
+            soundManager.setVolume(static_cast<float>(volume));
+            applyLayout(window);
+        }
+        if (e.key.code == sf::Keyboard::Right)
+        {
+            volume = std::min(100, volume + 1);
+            soundManager.setVolume(static_cast<float>(volume));
+            applyLayout(window);
+        }
+    }
+}
+void Settings::render(sf::RenderWindow& window)
+{
+    if(!active)
+    {
+        return;
+    }
+    valueText.setString("Volym: " + std::to_string(volume) + " %");
+
+    window.clear();
+    window.draw(sprite);
+    window.draw(titletext);
+    window.draw(title);
+    window.draw(info);
+    window.draw(track);
+    window.draw(knob);
+    window.draw(valueText);
+    window.display();
 }
 
 SoundManager& Settings::getSoundManager()
@@ -121,4 +155,8 @@ SoundManager& Settings::getSoundManager()
 int Settings:: getVolume() const
 {
     return volume;
+}
+bool Settings::isOpen() const
+{
+    return active;
 }

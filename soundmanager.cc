@@ -10,7 +10,7 @@ void SoundManager::addTrack(const std::string& id, const std::string& filename)
 {
     m_tracks[id] = filename;
 }
-
+//https://www.sfml-dev.org/documentation/2.6.0/classsf_1_1SoundStream.php#afdc08b69cab5f243d9324940a85a1144
 void SoundManager::playTrack(const std::string& id, bool loop)
 {
     auto it = m_tracks.find(id); 
