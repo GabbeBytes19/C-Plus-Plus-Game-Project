@@ -211,7 +211,6 @@ void Projectiles::shoot(sf::Time &dt)
 			v_y = std::sin(radius_angle) * power*50;
 			v_x = std::cos(radius_angle) * power*50;		
 			ammunition -= 1;
-			//std::cout <<   ammunition <<"nu prinvar vi ammunution här nere vid shhot" << std::endl;
 			fired = true;
 		}
 		
@@ -341,9 +340,6 @@ void Bomb::update(sf::Time dt)
 }
 void Bomb::bounce()
 {
-	//std::cout << has_bounced << std::endl;
-	//std::cout << floor_hit << std::endl;
-
 	has_bounced = false;
 	floor_hit += 1;
 	if (floor_hit == 1)
@@ -481,7 +477,7 @@ void Missile::render(sf::RenderWindow& window)
 void Missile::handle(const sf::Event& e)
 {
 	Projectiles::new_shot();
-	//std::cout << state << std::endl;
+
 	if( e.key.code == sf::Keyboard::Space)
 	{
 		if (state == 2)
@@ -549,13 +545,13 @@ void Missile::update(sf::Time dt)
 				missile.setRotation(180-angle);
 			}
 		}
-		std::cout << angle << "Kolla vi står i Missiles::update och kollar angle" << std::endl;
+	
 }
 
 void Missile::turned()
 {	
 	if( turn == true)
-	{	std::cout << "kolla turn blev true och vi står i missile" << std::endl;
+	{
 		//float dive = 2.5f;
 		if(player == 1)
 		{
@@ -837,9 +833,6 @@ void Split::spawn_projectile()
 {   
 	collision_amount = 0;
 	pressed_R = false;
-	//prep_missiles = false; 
-	//drop = false;
-	//std::cout << "kolla drop är false i SPlit" << std::endl;
 	drone.setPosition(player_pos.x,player_pos.y -170);
 	Projectiles::spawn_projectile();
 }
