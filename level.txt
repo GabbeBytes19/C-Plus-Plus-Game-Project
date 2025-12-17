@@ -1,5 +1,5 @@
 # format: size(x,y): pos(x,y)
-How_to_generate_map: 1
+How_to_generate_map: -1000
 # -1000 = random map, 0 = map_A, 1 = map_B, 2 = map_C, 3 = map_D
 
 # Segment 0

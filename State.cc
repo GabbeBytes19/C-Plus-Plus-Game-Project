@@ -724,7 +724,8 @@ GameState::GameState(const sf::Vector2u& windowSize, Settings& settings)
 {
     float xSize = windowSize.x;
     float ySize = windowSize.y;
-    if (!backgroundTexture.loadFromFile("images/background.png"))
+    if (!backgroundTexture.loadFromFile("images/background.png")) //Bakgrund: https://gandalfhardcore.itch.io/free-pixel-art-sidescroller-asset-pack-32x32-city
+
     {
         throw runtime_error("Kunde inte ladda bakgrund");
     }
@@ -807,9 +808,9 @@ void GameState::setup_players()
         floorHeight = 40.f;
     }
     
-    sf::Vector2f wallSize(40.f, 200.f);
+    sf::Vector2f wallSize(20.f, 150.f);
     sf::Vector2f wallPos(
-        (xSize - wallSize.x) / 2.f,
+        (xSize / 2.f)- wallSize.x / 2.f,
         ySize - floorHeight - wallSize.y
     );
 

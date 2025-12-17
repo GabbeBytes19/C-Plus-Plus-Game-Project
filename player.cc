@@ -131,7 +131,7 @@ void Player::set_position(const sf::Vector2f& new_pos)
     onGround = true;
 }
 
-void Player::health_pos()
+void Player::health_pos() //Håller healthbaren över karaktärens huvud
 {
     sf::Vector2f player_pos{get_position()};
     sf::FloatRect bounds = sprite.getGlobalBounds();
@@ -148,7 +148,7 @@ void Player::health_pos()
     }
 }
 
-void Player::updateHealthTexture()
+void Player::updateHealthTexture() //Ändrar spriten på hjärtat när karaktären tagit tillräckligt med damage
 {
     if((health > 60) and (health <= 80))
     {
@@ -199,7 +199,7 @@ void Player::takeDamage(int amount)
 
 }
 
-void Player::handle(const sf::Event& event)
+void Player::handle(const sf::Event& event) //Byta vapen på Q, skickar ner handle till projektilen
 {
     if (event.type == sf::Event::KeyPressed)
     {
@@ -226,7 +226,7 @@ void Player::update(sf::Time dt)
     
     if (active_turn != -1) //ändrat
     {
-        if(stamina > 0)
+        if(stamina > 0) //Kan röra på sig så länge den har stamina
         {
             if(player_id == 1 and active_turn == 0)
             {
@@ -259,7 +259,7 @@ void Player::update(sf::Time dt)
                 } 
             }
         }
-        else
+        else //Vänder karaktären till mitten när man får slut på stamina
         {
             if(player_id == 1)
             {
@@ -271,12 +271,13 @@ void Player::update(sf::Time dt)
             }
         } 
 
+        //Kör update på projektilen och skickar med sin position till projektilen
         auto* proj = static_cast<Projectiles*>(projectiles[proj_index]);
         sf::Vector2f curr_pos = get_position();
         proj -> fetch_player_pos(curr_pos);
         projectiles[proj_index] ->update(dt);
     }
-    if(active_turn == 1)
+    if(active_turn == 1) //Vänder karaktären mot mitten när man börjar skjuta
     {
         if(player_id == 1)
         {
@@ -288,7 +289,7 @@ void Player::update(sf::Time dt)
         }
     }
 
-    if(!onGround)
+    if(!onGround) //Gravitation
     {
         velocityY += gravity * dt.asSeconds();
         sprite.move(0, velocityY * dt.asSeconds()); 
@@ -351,7 +352,7 @@ sf::FloatRect Player::bounds() const
     return sprite.getGlobalBounds();
 }
 
-void Player::next_proj()
+void Player::next_proj() //Byter till nästa projektil i listan
 {
     int curr_state {projectiles[proj_index]->return_state()};
     if (curr_state == 0)
