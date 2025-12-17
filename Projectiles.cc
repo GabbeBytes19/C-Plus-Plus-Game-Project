@@ -12,28 +12,87 @@
 #include <fstream>
 
 
+
 /////////////////////////Projectiles-Klassen//////////////////////////////////
 Projectiles::Projectiles(float deg, float pow, int ammo, float dmg,int players)
-    :degree(deg),power(pow),ammunition(ammo),damage(dmg),speed(0.1f),
-      oscillate(false),width(false),state(-1),player{players},sight{},texture{},player_pos{}, font{}, ammoText{}
+    :degree(deg),power(pow),ammunition(ammo),damage(dmg),speed(),
+      oscillate(),width(),state(-1),player{players},sight{},texture{},player_pos{}, font{}, ammoText{}
 {
     if (!texture.loadFromFile("images/arrow.png"))
     {
 	std::cout << "Fel:" << std::endl;
     }
+		std::ifstream file{"Projectiles.txt"};
+		std::string row{};
+		std::string name{};
+		std::string value{};
+
+	if (!file) 
+	{
+    	throw std::logic_error("Kunde inte öppna filen för Projectiles värde");
+	}
+
+	while (std::getline(file, row))
+	{
+		std::stringstream ss{row};
+		ss >> name >> value;
+
+		if (name == "speed")
+			speed = std::stof(value);
+
+		else if (name == "oscillate")
+			oscillate = parseBool(value);
+
+		else if (name == "width")
+			width = parseBool(value);
+
+		else if (name == "spriteScale")
+			spriteScale = std::stof(value);
+
+		else if (name == "ammotextSize")
+			ammotextSize = std::stoi(value);
+
+		else if (name == "ammotextThickness")
+			ammotextThickness = std::stof(value);
+
+		else if (name == "gravity")
+			gravity = std::stof(value);
+
+		else if (name == "pi")
+			pi = std::stod(value);
+
+		else if (name == "fired")
+			fired = parseBool(value);
+
+		else if (name == "v_y")
+			v_y = std::stoi(value);
+		
+		else if (name == "v_x")
+			v_x = std::stoi(value);
+
+		else if (name == "x_movement")
+			x_movement = std::stoi(value);
+
+		else if (name == "y_movement")
+			y_movement = std::stoi(value);
+
+		else if (name == "y_movement_no_gravitation")
+			y_movement_no_gravitation = std::stoi(value);
+	}
+
 
     sight.setTexture(texture);
 	sf::Vector2u size = texture.getSize();
 	sight.setPosition(player_pos.x,player_pos.y);
   	sight.setOrigin(0, size.y / 2);
-	sprite.setScale(0.05,0.05);
+	sprite.setScale(spriteScale, spriteScale);
 	if(!font.loadFromFile("images/font.ttf"))
     {
         throw std::runtime_error("Kunde inte ladda font för ammo");
     }
 	ammoText.setFont(font);
-	ammoText.setCharacterSize(24);
-	ammoText.setOutlineThickness(2.f);
+	ammoText.setCharacterSize(ammotextSize);
+	ammoText.setOutlineThickness(ammotextThickness);
 	ammoText.setOutlineColor(sf::Color::Black);
 	ammoText.setFillColor(sf::Color::White);
 }
@@ -41,9 +100,21 @@ bool Projectiles::have_collieded() const
 {
 	return collided;
 }
-
+bool Projectiles::parseBool(const std::string& value)
+{
+	if(value == "false")
+	{
+		return false;
+	}
+	else
+	{
+		return true;
+	}
+    
+}
 void Projectiles::show_ammo() 
 {}
+
 
 sf::Vector2f Projectiles::get_position() const
 {
@@ -109,12 +180,10 @@ void Projectiles::render(sf::RenderWindow& window)
 void Projectiles::projectile_calculate(sf::Time &dt )
 
 {	
- 	float gravity = 20.f;
- 	//float gravity = 9.82;
 	if ( player == 1)
 	{	
 		x_movement = (v_x * dt.asSeconds());
-		y_movement = -1 * (v_y * dt.asSeconds() - (gravity* dt.asSeconds() * dt.asSeconds())*0.5);
+		y_movement = -(v_y * dt.asSeconds() - (gravity* dt.asSeconds() * dt.asSeconds())*0.5);
 		v_y -= gravity * dt.asSeconds();
 	}
 	if ( player == 2)
@@ -205,7 +274,6 @@ void Projectiles::shoot(sf::Time &dt)
 
 		if ( fired == false)
 		{
-			float pi = 3.14159265358979323846;
 			float real_angle = 360 - degree;
 			float radius_angle = real_angle * pi/ 180.f;
 			v_y = std::sin(radius_angle) * power*50;
@@ -223,11 +291,7 @@ void Projectiles::new_shot()
 {	
 	if( state  == -1)
 	{
-		fired = false;
-		v_x = 0;
-		v_y = 0;
-		x_movement = 0;
-		y_movement = 0;		
+		fired = false;	
 		if (player == 1)
 		{	
 			sight.setPosition(player_pos.x,player_pos.y);
@@ -247,8 +311,6 @@ int Projectiles::return_state()
 	return state;
 }
 
-void Projectiles::set_turn(int /*state*/)
-{}
 void Projectiles::fetch_player_pos(sf::Vector2f fetch_pos)
 {
 	player_pos = fetch_pos;
@@ -269,7 +331,7 @@ void Projectiles::spawn_projectile()
 //////////////////////////////Bomb-Klassen/////////////////////
 
 Bomb::Bomb(float deg, float pow,int players)
-    :Projectiles(deg,pow,4,15,players)
+    :Projectiles(deg,pow,0,0,players)
 {
  if (!bomb2_texture.loadFromFile("images/bomb2.png"))
     {
@@ -280,6 +342,46 @@ Bomb::Bomb(float deg, float pow,int players)
 	{
 		std::cout << "Fel:" << std::endl;
 	}
+	std::ifstream file{"bomb.txt"};
+		std::string row{};
+		std::string name{};
+		std::string value{};
+
+	if (!file)
+	{
+		throw std::logic_error("Kunde inte öppna filen för Bomb värden");
+	}
+
+	while (std::getline(file, row))
+	{
+		std::stringstream ss{row};
+		ss >> name >> value;
+
+		if (name == "ammo")
+			ammunition = std::stoi(value);
+
+		else if (name == "dmg")
+			damage = std::stof(value);
+
+		else if (name == "bomb2scale")
+			bomb2scale = std::stof(value);
+
+		else if (name == "explodesscale")
+			explodesscale = std::stof(value);
+
+		else if (name == "v_ypos")
+			v_ypos = std::stof(value);
+
+		else if (name == "v_xpos")
+			v_xpos = std::stof(value);
+
+		else if (name == "bomb2pos")
+			bomb2pos = std::stoi(value);
+
+		else if (name == "gravity")
+			gravity = std::stof(value);
+	}
+
     bomb2.setTexture(bomb2_texture);
     bomb2.setScale(0.05,0.05);
 
@@ -350,15 +452,15 @@ void Bomb::bounce()
 	{
 		sf::Vector2f positions = bomb2.getPosition();
 		bomb2.setPosition(positions.x,positions.y - 70); 
-		v_y = -1*v_y *0.6;
-		v_x = v_x * 0.8;	
+		v_y = -v_y *v_ypos;
+		v_x = v_x * v_xpos;	
 	}
 	else if(floor_hit == 2)
 	{
 		sf::Vector2f positions = bomb2.getPosition();
 		bomb2.setPosition(positions.x,positions.y - 40); 
-		v_y = -1*v_y *0.6;
-		v_x = v_x * 0.8;
+		v_y = -v_y *v_ypos;
+		v_x = v_x * v_xpos;
 
 	}
 	else if( floor_hit ==  3)
@@ -378,7 +480,6 @@ void Bomb::explode()
 }
 void Bomb::give_bounce(sf::Time dt)
 {
-	float gravity = 9.82;
 	x_movement = (v_x * dt.asSeconds());
 	y_movement = -1 * (v_y* dt.asSeconds() - (gravity* dt.asSeconds() * dt.asSeconds())*0.5);
 	v_y -= gravity * dt.asSeconds();
@@ -619,7 +720,7 @@ void Missile::spawn_projectile()
 
 
 Split::Split(float deg, float pow,int players)
-    :Projectiles(deg,pow,5,20,players), prep_missiles{false}, pressed_R{false}
+    :Projectiles(deg,pow,0, 0, players), prep_missiles{}, pressed_R{}
 {
 
 	if (!drone_texture.loadFromFile("images/drone.png"))
@@ -631,8 +732,57 @@ Split::Split(float deg, float pow,int players)
     {
 		std::cout << "Fel:" << std::endl;
     }
+	std::ifstream file{"split.txt"};
+		std::string row{};
+		std::string name{};
+		std::string value{};
+
+		if (!file)
+		{
+			throw std::logic_error("Kunde inte öppna filen för Split värden");
+		}
+
+		while (std::getline(file, row))
+		{
+			std::stringstream ss{row};
+			ss >> name >> value;
+
+			if (name == "ammo")
+				ammunition = std::stoi(value);
+
+			else if (name == "dmg")
+				damage = std::stof(value);
+
+			else if (name == "prep_missiles")
+				prep_missiles = parseBool(value);
+
+			else if (name == "pressedR")
+				pressed_R = parseBool(value);
+
+			else if (name == "dronescale")
+				dronescale = std::stof(value);
+
+			else if (name == "missilelcrscale")
+				missilelcrscale = std::stof(value);
+
+			else if (name == "lvelo")
+				lvelo = std::stoi(value);
+
+			else if (name == "cvelo")
+				cvelo = std::stoi(value);
+
+			else if (name == "rvelo")
+				rvelo = std::stoi(value);
+
+			else if (name == "moveangle")
+				moveangle = std::stoi(value);
+
+			else if (name == "outofrange")
+				outofrange = std::stoi(value);
+		}
+
 	drone.setTexture(drone_texture);
-    drone.setScale(0.5,0.5);
+    drone.setScale(dronescale, dronescale);
     
 	sf::Vector2u size_missile = missile_texture.getSize();
 	
@@ -641,13 +791,13 @@ Split::Split(float deg, float pow,int players)
 	missile_right.setOrigin(size_missile.x/2, size_missile.y / 2);
 
 	missile_left.setTexture(missile_texture);
-	missile_left.setScale(0.05, 0.05);
+	missile_left.setScale(missilelcrscale, missilelcrscale);
 	
 	missile_center.setTexture(missile_texture);
-	missile_center.setScale(0.05, 0.05);
+	missile_center.setScale(missilelcrscale, missilelcrscale);
 	
 	missile_right.setTexture(missile_texture);
-	missile_right.setScale(0.05, 0.05);
+	missile_right.setScale(missilelcrscale, missilelcrscale);
 }
 
 void Split::render(sf::RenderWindow& window)
@@ -706,14 +856,14 @@ void Split::drop_missiles()
 {
 	if(prep_missiles == true)
 	{
-		missile_left_velocity.x = std::cos(120);
-		missile_left_velocity.y = std::sin(120);
+		missile_left_velocity.x = std::cos(lvelo);
+		missile_left_velocity.y = std::sin(lvelo);
 
-		missile_center_velocity.x = std::cos(90);
-		missile_center_velocity.y = std::sin(90);
+		missile_center_velocity.x = std::cos(cvelo);
+		missile_center_velocity.y = std::sin(cvelo);
 
-		missile_right_velocity.x = std::cos(60);
-		missile_right_velocity.y = std::sin(60);
+		missile_right_velocity.x = std::cos(rvelo);
+		missile_right_velocity.y = std::sin(rvelo);
 
 		missile_left_velocity.x = std::abs(missile_left_velocity.x);
 		missile_left_velocity.y = std::abs(missile_left_velocity.y);
@@ -731,9 +881,9 @@ void Split::drop_missiles()
 		}
 		else if (player == 2)
 		{
-			missile_left.move(cos(90)*missile_left_velocity.x *1, sin(90)*missile_left_velocity.y * 1);
-			missile_center.move(cos(90)*missile_center_velocity.x *1, sin(90)*missile_center_velocity.y *1);
-			missile_right.move(cos(90)*missile_right_velocity.x *1, sin(90)*missile_right_velocity.y *1);
+			missile_left.move(cos(moveangle)*missile_left_velocity.x *1, sin(moveangle)*missile_left_velocity.y * 1);
+			missile_center.move(cos(moveangle)*missile_center_velocity.x *1, sin(moveangle)*missile_center_velocity.y *1);
+			missile_right.move(cos(moveangle)*missile_right_velocity.x *1, sin(moveangle)*missile_right_velocity.y *1);
 		}
 	}
 	else
@@ -794,15 +944,15 @@ void Split::remove_splits(int index)
 {
 	if(index == 0)
 	{
-		missile_left.setPosition(10000,10000);
+		missile_left.setPosition(outofrange,outofrange);
 	}
 	else if(index == 1)
 	{
-		missile_center.setPosition(10000,10000);
+		missile_center.setPosition(outofrange,outofrange);
 	}
 	else if (index == 2)
 	{
-		missile_right.setPosition(10000,10000);
+		missile_right.setPosition(outofrange,outofrange);
 	}
 	collision_amount += 1;
 }
