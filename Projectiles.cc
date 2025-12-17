@@ -139,22 +139,20 @@ void Projectiles::handle(const sf::Event& event)
 {	
 	if ( event.type == sf::Event::KeyPressed )
 
+		if(event.key.code == sf::Keyboard::Space)
 		{	
-			if( ammunition > 0)
+			if (state == -1 and !fired)
 			{
-				if ( event.key.code == sf::Keyboard::Space)
-				{	
-					if (!fired)
-					{
-						state += 1;
-					}				
-				}
+				state += 1;
+			}
+			else if(ammunition != 0)
+			{
+				if (!fired)
+				{
+					state += 1;
+				}				
 			}
 			
-			if ( ammunition == 0)
-			{
-				state = 0;
-			}
 		}
 }
 
@@ -285,8 +283,8 @@ void Projectiles::shoot(sf::Time &dt)
 		
 	}
 }
-void Projectiles::new_shot()
 
+void Projectiles::new_shot()
 {
 	if( state  == -1)
 	{
@@ -324,8 +322,8 @@ void Projectiles::spawn_projectile()
 {
 	if(ammunition > 0)
 	{
-	sprite.setPosition(player_pos.x-20,player_pos.y-20);
-	sight.setPosition(player_pos);
+		sprite.setPosition(player_pos.x-20,player_pos.y-20);
+		sight.setPosition(player_pos);
 	}
 }
 
@@ -396,18 +394,18 @@ Bomb::Bomb(float deg, float pow,int players)
     explodes.setScale(10,10);
 }
 
- void Bomb::render(sf::RenderWindow& window)
- {
+void Bomb::render(sf::RenderWindow& window)
+{
 	window.draw(bomb2);
 	if(exploding)
 	{
 		window.draw(explodes);
 	}
 	Projectiles::render(window);
- }
+}
 
- void Bomb::handle(sf::Event const& event)
- {
+void Bomb::handle(sf::Event const& event)
+{
 	Projectiles::new_shot();
 	if (state == -1 or state == 0)
 	{
@@ -445,6 +443,7 @@ void Bomb::update(sf::Time dt)
 		show_ammo();
 	}
 }
+
 void Bomb::bounce()
 {
 	has_bounced = false;
@@ -619,7 +618,7 @@ void Missile::shoot_missile()
 }
 
 void Missile::update(sf::Time dt)
- {	
+{	
 		if( state != 2)
 		{
 			if(state == 0)
