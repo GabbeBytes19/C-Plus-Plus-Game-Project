@@ -40,11 +40,10 @@ Projectiles::Projectiles(float deg, float pow, int ammo, float dmg,int players)
 		if (name == "speed")
 			speed = std::stof(value);
 
-		else if (name == "oscillate")
-			oscillate = parseBool(value);
+		else if (name == "oscillate") oscillate  = (value=="true");
+	
+		else if (name == "width") width = (value == "true");
 
-		else if (name == "width")
-			width = parseBool(value);
 
 		else if (name == "spriteScale")
 			spriteScale = std::stof(value);
@@ -61,8 +60,7 @@ Projectiles::Projectiles(float deg, float pow, int ammo, float dmg,int players)
 		else if (name == "pi")
 			pi = std::stod(value);
 
-		else if (name == "fired")
-			fired = parseBool(value);
+		else if (name == "fired") fired = (value == "true");
 
 		else if (name == "v_y")
 			v_y = std::stoi(value);
@@ -161,7 +159,8 @@ void Projectiles::handle(const sf::Event& event)
 }
 
 void Projectiles::update(sf::Time dt)
-{
+{	
+	
 	shoot(dt);
 }
 
@@ -287,10 +286,16 @@ void Projectiles::shoot(sf::Time &dt)
 	}
 }
 void Projectiles::new_shot()
-{	
+
+{
 	if( state  == -1)
 	{
 		fired = false;	
+		v_y = 0;
+		v_x = 0;
+		x_movement = 0;
+		y_movement = 0;
+		
 		if (player == 1)
 		{	
 			sight.setPosition(player_pos.x,player_pos.y);
