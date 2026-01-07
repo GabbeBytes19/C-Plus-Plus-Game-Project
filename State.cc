@@ -29,22 +29,6 @@ State::~State()
     }
 };
 
-void State::init_game()
-{
-    SoundManager& sm = settings.getSoundManager();
-    sm.addTrack("game_music", "images/music.wav");
-    sm.playTrack("game_music", true);
-    State* play_state = new GameState(windowSize, settings) ; 
-    state_stack.push(play_state);
-    match_won = false;
-}
-
-void State::pause_game()
-{
-    State* pause_state = new PauseState(windowSize, settings);
-    state_stack.push(pause_state);
-}
-
 void State:: go_menu()
 {
     State* menu_state = new MenuState(windowSize, settings);
@@ -55,26 +39,6 @@ void State::update(sf::Time dt)
 {
     check_win_cond();
     State* active = state_stack.top();
-    string id = active -> find_id();
-    if (auto act_state= dynamic_cast<GameState*>(active))
-    {
-        if (act_state -> return_active_game())
-        {
-            if(!gameMusicPlaying)
-            {
-                settings.getSoundManager().playTrack("game_music", true);
-                gameMusicPlaying = true;
-            }
-        }
-    }
-    else
-    {
-        if(gameMusicPlaying)
-        {
-            settings.getSoundManager().stop();
-            gameMusicPlaying = false;
-        }
-    }
     active -> update(dt);
 }
 
@@ -91,6 +55,27 @@ void State::render(sf::RenderWindow& window)
         render_instructions(window);
         return;
     }
+}
+
+State* State::makeState(std::string requested_state)
+{
+    if (requested_state == "Game")
+    {
+        SoundManager& sm = settings.getSoundManager();
+        sm.addTrack("game_music", "images/music.wav");
+        sm.playTrack("game_music", true);
+        match_won = false;
+        return new GameState(windowSize, settings) ; 
+    }
+    if (requested_state == "Pause")
+    {
+        return new PauseState(windowSize, settings);
+    }
+    if (requested_state == "Menu")
+    {
+        return new MenuState(windowSize, settings);
+    }
+    return nullptr;
 }
 
 void State::handle(sf::RenderWindow& window, const sf::Event& event)
@@ -114,112 +99,43 @@ void State::handle(sf::RenderWindow& window, const sf::Event& event)
         return;
     }
 
-    State* active_state = state_stack.top();
-    if (event.type == sf::Event::KeyPressed)
+    State* active = state_stack.top();
+    active->handle(window, event);
+
+    StateAction a = active->consumeAction();
+
+    switch (a.type)
     {
-        const std::string id = active_state->find_id();
+        case StateActionType::Push:
+            state_stack.push(makeState(a.target));
+            break;
 
-        if (id == "Game")
-        {
-            if (event.key.code == sf::Keyboard::Escape)
-            {
-                pause_game();
-            }
-            if(event.key.code == sf::Keyboard::Enter)
-            {
-                if(auto* gameover = dynamic_cast<GameState*>(active_state))
-                {
-                    if(gameover -> is_game_over())
-                    {
-                        go_menu();
-                    }
-                }
-            }
-        }
-        else if (id == "Pause")
-        {
-            if (event.key.code == sf::Keyboard::Enter)
-            {
-                int idx = active_state->get_selected_index();
+        case StateActionType::Pop:
+            delete state_stack.top();
+            state_stack.pop();
+            break;
 
-                if (idx == 0)
-                {
-                    delete state_stack.top();
-                    state_stack.pop();
-                }
-                else if (idx == 1)
-                {
-                    this->open_instructions();
-                    return;
-                }
-                else if (idx == 2)
-                {
-                    settings.open(window);
-                    return;
-                }
-                else if (idx == 3)
-                {
-                    go_menu();
-                }
-            }
-        }
-        else if (id == "Menu")
-        {
-            if (event.key.code == sf::Keyboard::Enter)
-            {
-                if (auto* menu = dynamic_cast<MenuState*>(active_state))
-                {
-                    // Om vi redan visar highscore: ignorera Space
-                    if (menu->showhighscore_active)
-                    {
-                        // Gör inget, ESC hanteras i MenuState::handle
-                    }
-                    else
-                    {
-                        int idx = menu->get_selected_index();
+        case StateActionType::Replace:
+            delete state_stack.top();
+            state_stack.pop();
+            state_stack.push(makeState(a.target));
+            break;
 
-                        if (idx == 0)
-                        {
-                            init_game();
-                        }
-                        else if (idx == 1)
-                        {
-                            menu->showhighscore();
-                        }
-                        else if (idx == 2)
-                        {
-                            this -> open_instructions();
-                            return;
-                        }
-                        else if (idx == 3)
-                        {
-                            settings.open(window);
-                            return;
-                        }
-                        else if (idx == 4)
-                        {
-                            request_quit();
-                        }
-                    }
-                }
-            }
-        }
+        case StateActionType::Quit:
+            quit_requested = true;
+            break;
+
+        case StateActionType::OpenSettings:
+            settings.open(window);
+            break;
+
+        case StateActionType::OpenInstructions:
+            open_instructions();
+            break;
+
+        default:
+            break;
     }
-
-    if (!state_stack.empty())
-    {
-        state_stack.top()->handle(window, event);
-    }
-}
-   
-std::string State::find_id()
-{
-    return "";
-}
-
-void State::request_quit()
-{
-    quit_requested = true;
 }
 
 bool State::wants_quit()
@@ -415,7 +331,6 @@ void State::check_win_cond()
                     {
                         Player* winner {game -> return_last_play()};
                         std::string name {winner -> return_player_name()};
-                        //std::cout << "spelare" << name << std::endl;
                         update_data(name);
                         game -> set_game_over(name);
                         match_won = true; 
@@ -440,9 +355,32 @@ void State::setup_text(sf::Text& text, const sf::Font& font, const std::string& 
     text.setFillColor(color);
 }
 
+StateAction State::consumeAction()
+{
+   // StateAction test1{StateActionType::None,"Game"}; 
+    StateAction out = pending;
+    pending = StateAction{}; // reset till None
+    return out;
+}
+
+bool State::hasPendingAction() const
+{
+    return pending.type != StateActionType::None;
+}
+
+void State::requestAction(const StateAction& a)
+{
+    if (pending.type == StateActionType::None)
+    {
+        pending = a;
+    }
+}
+
+
+
 ////////////////////
 PauseState::PauseState(const sf::Vector2u& windowSize, Settings& settings)
-    :State(windowSize, settings), texture{}, my_id{"Pause"}
+    :State(windowSize, settings), texture{}
 {
     if(!texture.loadFromFile("images/background.png"))
     {
@@ -514,6 +452,13 @@ void PauseState::handle(sf::RenderWindow& /*window*/, const sf::Event& event)
 {
     if (event.type == sf::Event::KeyPressed)
     {
+        if (event.key.code == sf::Keyboard::Enter)
+        {
+            if (selected_index == 0) State::requestAction({StateActionType::Pop,"None"});
+            if (selected_index == 1) State::requestAction({StateActionType::OpenInstructions,"None"});
+            if (selected_index == 2) State::requestAction({StateActionType::OpenSettings,"None"});
+            if (selected_index == 3) State::requestAction({StateActionType::Replace,"Menu"});
+        }
         if (event.key.code == sf::Keyboard::Up)
         {
             selected_index--;
@@ -527,22 +472,11 @@ void PauseState::handle(sf::RenderWindow& /*window*/, const sf::Event& event)
                 selected_index = 0;
         }
     }
-    return;
-}
-
-string PauseState::find_id() 
-{
-    return my_id;
-}
-
-int PauseState::get_selected_index()
-{
-    return selected_index;
 }
 
 //////////////////////////////
 MenuState::MenuState(const sf::Vector2u& windowSize, Settings& settings)
-    :State(windowSize, settings), my_id{"Menu"}
+    :State(windowSize, settings)
 {
     if(!mtexture.loadFromFile("images/menu.png"))
     {
@@ -628,13 +562,20 @@ void MenuState::handle(sf::RenderWindow& /*window*/, const sf::Event& event)
 {
     if (event.type == sf::Event::KeyPressed)
     {
+        if (event.key.code == sf::Keyboard::Enter)
+        {
+            if (selected_index == 0) State::requestAction({StateActionType::Replace,"Game"});
+            if (selected_index == 1) showhighscore();
+            if (selected_index == 2) State::requestAction({StateActionType::OpenInstructions,"None"});
+            if (selected_index == 3) State::requestAction({StateActionType::OpenSettings,"None"});
+            if (selected_index == 4) State::requestAction({StateActionType::Quit,"None"});
+        }
         if (showhighscore_active)
         {
             if (event.key.code == sf::Keyboard::Escape)
             {
                 showhighscore_active = false;
             }
-            return;
         }
 
         if (event.key.code == sf::Keyboard::Up)
@@ -708,18 +649,9 @@ void MenuState::showhighscore()
     showhighscore_active = true;
 }
 
-string MenuState::find_id() 
-{
-    return my_id;
-}
-
-int MenuState::get_selected_index()
-{
-    return selected_index;
-}
 /////////////////////////////
 GameState::GameState(const sf::Vector2u& windowSize, Settings& settings)
-    :State(windowSize, settings), object{} , my_id{"Game"}, proj_collision{false}, backgroundTexture{}, 
+    :State(windowSize, settings), object{} , proj_collision{false}, backgroundTexture{}, 
     backgroundSprite{}, current_player{1}, allowed{false}
 {
     float xSize = windowSize.x;
@@ -865,7 +797,11 @@ void GameState::update(sf::Time dt)
 {
     if(!game_started)
     {
-        return;
+        if(gameMusicPlaying)
+        {
+            settings.getSoundManager().stop();
+            gameMusicPlaying = false;
+        }
     }
     if(game_over)
     {
@@ -890,6 +826,14 @@ void GameState::update(sf::Time dt)
     for (GameObjects* obj : object) //tar in alla spel objekt, och uppdaterar
     {
         obj->update(dt); 
+    }
+    if (game_started)
+    {
+        if(!gameMusicPlaying)
+        {
+            settings.getSoundManager().playTrack("game_music", true);
+            gameMusicPlaying = true;
+        }
     }
 }
 
@@ -972,34 +916,42 @@ void GameState::handle(sf::RenderWindow& /*window*/, const sf::Event& event)
                     currentInput.clear();
                     inputText.setString("");
                     setup_players();
-                }
+                }     
             }
         }
     }
     else if(event.type == sf::Event::KeyPressed)
     {
-        if (event.type == sf::Event::KeyPressed)
+        if (event.key.code == sf::Keyboard::Escape)
         {
-            if(allowed)
+            State::requestAction({StateActionType::Push, "Pause"});
+        }
+        else if(event.key.code==sf::Keyboard::Enter)
+        {
+            if(game_over) //bytte till bool då vi nu är i GameState
             {
-                if (event.key.code == sf::Keyboard::Space)
-                {
-                    proj_collision = false;
-                    next_turn();
-                }  
-            }     
-            if (event.key.code == sf::Keyboard::K)
-            {
-                cheat_kill_all_players();
+                State::requestAction({StateActionType::Push, "Menu"});
             }
         }
-        if(allowed)
+        else if(allowed)
         {
-            for (GameObjects* obj : object) //tar in alla spel objekt, och skickar med input
+            if (event.key.code == sf::Keyboard::Space)
             {
-                obj->handle(event); 
-            } 
+                proj_collision = false;
+                next_turn();
+            }  
+        }     
+        if (event.key.code == sf::Keyboard::K)
+        {
+            cheat_kill_all_players();
         }
+    }
+    if(allowed)
+    {
+        for (GameObjects* obj : object) //tar in alla spel objekt, och skickar med input
+        {
+            obj->handle(event); 
+        } 
     }
 }
 
@@ -1038,11 +990,6 @@ void GameState::next_turn()
         players[0] -> set_turn(curr_state + 1);
         curr_state = players[0]->return_state();
     }
-}
-
-string GameState::find_id()
-{
-    return my_id;
 }
 
 void GameState::check_map_collision(GameObjects* player, GameObjects* obj2)
@@ -1449,5 +1396,6 @@ int GameState::get_type_of_map() const
 {
     return type_of_map;
 }
+
 
 

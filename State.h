@@ -19,6 +19,15 @@
 
 class Setiings;
 
+enum class StateActionType { None, Push, Pop, Replace, 
+    Quit,OpenSettings, OpenInstructions };
+
+struct StateAction {
+    StateActionType type = StateActionType::None;
+    std::string target; // "Pause", "Menu", "Game", ...
+};
+
+
 class State
 {
 public:
@@ -29,12 +38,7 @@ public:
     virtual void update(sf::Time dt);
     virtual void render(sf::RenderWindow& window);
     virtual void handle(sf::RenderWindow& window, const sf::Event& event); //ref? const?
-    void init_game();
-    void pause_game();
     void go_menu();
-    virtual std::string find_id();
-    virtual int get_selected_index() {return 100000;}
-    void request_quit();
     bool wants_quit();
     void load_data_from_files(const std::string& filename);
     void sort_data();
@@ -49,10 +53,16 @@ public:
     virtual void center_origin_text(sf::Text& text);
     virtual void setup_text(sf::Text& text, const sf::Font& font, const std::string& str, unsigned int charSize, sf::Color color);
 
+    StateAction consumeAction();      // manager hämtar + nollställer
+    bool hasPendingAction() const;    // valfritt men ofta skönt
+
 private:
+    StateAction pending{};
+    State* makeState(std::string requested_state);
     bool match_won {};
 
 protected:
+    void requestAction(const StateAction& a); // states sätter request
     sf::Sprite sprite{};
     sf::Texture texture{};
     sf::Vector2u windowSize;
@@ -68,7 +78,6 @@ protected:
     std::vector<Score> highscore_list {};
     bool quit_requested = false;
     sf::Font font{};
-    bool gameMusicPlaying = false;
     bool instructions_active = false;
     sf::Texture itexture;
     sf::Sprite isprite;
@@ -83,13 +92,9 @@ public:
     void render(sf::RenderWindow& window) override;
     void handle(sf::RenderWindow& /*window*/, const sf::Event& event) override;  //ref? const?
 
-    std::string find_id() override;
-    int get_selected_index() override;
-
 private:
     sf::Texture texture{};
     sf::Sprite sprite{};
-    std::string my_id{};
     sf::Font font{};
     sf::Font titlefont{};
     std::vector<sf::Text> options{};
@@ -104,9 +109,6 @@ public:
     void update(sf::Time dt) override;
     void render(sf::RenderWindow& window) override;
     void handle(sf::RenderWindow& /*window*/, const sf::Event& event) override;
-
-    std::string find_id() override;
-    int get_selected_index() override;
     void showhighscore();
     bool showhighscore_active = false;
 
@@ -115,7 +117,6 @@ private:
     sf::Sprite msprite{};
     sf::Texture htexture{};
     sf::Sprite hsprite{};
-    std::string my_id{};
     sf::Font font{};
     sf::Font titlefont{};
     std::vector<sf::Text> options{};
@@ -134,7 +135,6 @@ public:
     void render(sf::RenderWindow& window) override;
     void handle(sf::RenderWindow& /*window*/, const sf::Event& event) override; 
 
-    std::string find_id() override;
     void gameover();
     void save_score(); //&score
     void generate_map();
@@ -176,7 +176,6 @@ private:
     std::vector<std::string> patternLines; 
     void next_turn();
     std::size_t player_index = 0;
-    std::string my_id{};
     bool game_started = false;
     sf::Font nameFont;
     sf::Text promptText;
@@ -198,4 +197,5 @@ private:
     int type_of_map {};
     int current_player{};
     bool allowed{};
+    bool gameMusicPlaying = false;
 };
